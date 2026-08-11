@@ -11,6 +11,7 @@ import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/providers/invoice_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:invoiso/services/backend_services.dart';
 import 'package:invoiso/services/export_service.dart';
 import 'package:invoiso/services/invoice_pdf_services.dart';
 import 'package:invoiso/services/pdf_service.dart';
@@ -611,18 +612,22 @@ class _InvoiceManagementScreenState
     ));
 
     try {
+      final dateFmt = await BackendServices.settings.getDateFormat();
+      final settings = await PDFService.fetchPdfSettings(datePattern: dateFmt.key);
       final String path;
       if (saveMode == 'zip') {
         path = await ExportService.exportInvoicesToZip(
           selected,
           zipSavePath!,
           onProgress: (done, _) => progress.value = done,
+          settings: settings,
         );
       } else {
         path = await ExportService.exportInvoicesToPdfFolder(
           selected,
           onProgress: (done, _) => progress.value = done,
           outputDirectory: outputDir,
+          settings: settings,
         );
       }
       if (mounted) {
@@ -909,7 +914,10 @@ class _InvoiceManagementScreenState
 
       try {
         // Fetch PDF settings once for the entire batch.
-        final settings = await PDFService.fetchPdfSettings();
+        final dateFmt = await BackendServices.settings.getDateFormat();
+        final settings = await PDFService.fetchPdfSettings(
+          datePattern: dateFmt.key,
+        );
         final String path;
         if (saveMode == 'zip') {
           path = await ExportService.exportInvoicesToZip(
