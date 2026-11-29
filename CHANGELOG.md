@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 — 2026-11-30
+
+### Changed
+- **Shorter product rows.** The Product / Service tag sits next to the name instead of on its own line, so about half again as many products fit on screen.
+
 ## 1.1.1 — 2026-11-30
 
 ### Changed
