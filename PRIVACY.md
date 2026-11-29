@@ -1,6 +1,6 @@
 # CrizaVoise Privacy Policy
 
-Version 2026-11-10.3 · Effective 10 November 2026
+Version 2026-11-29.1 · Effective 29 November 2026
 
 This policy explains how **CrizaVoise by Criza Labs** (the "**Software**") handles information. In short: **your business data stays on your device. We do not collect, see, sell or share it.**
 
@@ -30,9 +30,10 @@ We only receive information **if you choose to send it to us**:
 ## 5. Internet use by the Software
 The Software works **offline**. It does not send your data anywhere. It connects to the internet only:
 - when **you** open a link (for example https://criza.dev) or share a document through another app such as email or WhatsApp. That app's own privacy policy then applies;
-- in time-limited **test builds** only, to read the current date from https://criza.dev so the test period can be enforced. No data is sent with that request.
+- in time-limited **test builds** only, to read the current date from https://criza.dev so the test period can be enforced. No data is sent with that request;
+- to **check for updates**: once a day, and when you press "Check now", it asks GitHub (api.github.com, run by GitHub, Inc.) for the number of the newest CrizaVoise version. Nothing about you, your business or your documents is sent; like any website, GitHub sees your internet (IP) address. You can turn the daily check off in Settings → App info. Updates are never installed on their own: you choose to download and install them.
 
-Automatic update checks and usage analytics are switched off.
+Usage analytics are switched off.
 
 ## 6. Security
 - Passwords are stored as salted hashes, never as plain text.

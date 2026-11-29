@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — 2026-11-29
+
+### Fixed
+- **First run no longer gets stuck on the recovery code screen.** After creating an account, "Continue" did nothing; it now opens the setup wizard. If you were stuck on 1.0.0: close the app, open it again and sign in with the account you created.
+
+### New
+- **Update check.** Once a day the app checks for a newer version and offers it; Settings → App info has "Check now" and a switch to turn the daily check off. Installing over the old version keeps all your data. The Privacy Policy explains what is checked (version number only), so you are asked to accept it again once.
+
 ## 1.0.0 — 2026-11-10
 
 First release of **CrizaVoise by Criza Labs**.

@@ -6825,4 +6825,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get a11ySend => 'Send';
+
+  @override
+  String get appInfoAutoUpdateLabel => 'Check for updates automatically';
+
+  @override
+  String get appInfoAutoUpdateHelp =>
+      'Once a day the app asks GitHub for the newest version number. Nothing about you or your business is sent. Install an update from the download page; your data stays.';
 }

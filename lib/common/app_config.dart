@@ -8,7 +8,7 @@ class AppConfig {
 
   /// Product name, exactly as written in the brand sheet.
   static const name = "CrizaVoise";
-  static const version = "v1.0.0";
+  static const version = "v1.0.1";
 
   /// Maker credit line. Never imply Criza Labs wrote the original codebase.
   static const maker = "Criza Labs";
@@ -55,7 +55,7 @@ class AppConfig {
   /// when either changes materially: users are asked to accept again.
   static const termsAsset = "TERMS.md";
   static const privacyAsset = "PRIVACY.md";
-  static const termsVersion = "2026-11-10.4";
+  static const termsVersion = "2026-11-29.1";
 
   /// Online licence check (tool/license-admin `/api/v1/status`). null = off:
   /// the app makes no licence network calls. Set to the hosted URL (e.g.

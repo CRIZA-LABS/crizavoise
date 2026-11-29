@@ -127,11 +127,17 @@ class PdfLayout {
 }
 
 class UpdateConfig {
-  /// Off until Criza Labs publishes a CrizaVoise release feed. When it does,
-  /// set [releasesApiUrl] (GitHub-style "latest release" JSON) and turn this on.
-  static const enableUpdateCheck = false;
-  static const releasesApiUrl = '';
-  static const downloadUrl = AppConfig.website;
+  /// Asks GitHub for the latest public release (tag name only; nothing about
+  /// the user or their data is sent). Automatic once a day from the dashboard
+  /// unless turned off in Settings -> App info ([SettingKey.autoUpdateCheck]);
+  /// "Check now" always works. Disclosed in PRIVACY.md section 5.
+  static const enableUpdateCheck = true;
+  static const releasesApiUrl =
+      'https://api.github.com/repos/CRIZA-LABS/crizavoise/releases/latest';
+
+  /// The download page lists the installer for each platform. Installing over
+  /// the old version keeps all data (same app ID and data folder).
+  static const downloadUrl = 'https://voise.criza.dev/download/';
 }
 
 class TestBuildConfig {

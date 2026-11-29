@@ -6795,4 +6795,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get a11ySend => 'भेजें';
+
+  @override
+  String get appInfoAutoUpdateLabel => 'अपडेट अपने-आप जाँचें';
+
+  @override
+  String get appInfoAutoUpdateHelp =>
+      'दिन में एक बार ऐप GitHub से नया वर्ज़न नंबर पूछता है। आपकी या आपके व्यापार की कोई जानकारी नहीं भेजी जाती। अपडेट डाउनलोड पेज से इंस्टॉल करें; आपका डेटा सुरक्षित रहता है।';
 }

@@ -30,7 +30,7 @@ dart run flutter_launcher_icons        # regenerate icons from assets/brand/icon
 - Contrast is enforced by `test/theme_contrast_test.dart` (WCAG AA, both themes).
 
 ## Decisions (don't revisit without asking the owner)
-- Version **1.0.0**. App ID **`dev.criza.crizavoise`**. Binary **`crizavoise.exe`**. Windows data dir **`%APPDATA%\Criza Labs\CrizaVoise\`** (it comes from `windows/runner/Runner.rc` CompanyName/ProductName; changing those moves user data).
+- Version **1.0.1** (bump `pubspec.yaml`, `AppConfig.version`, `installer.iss` and CHANGELOG together; CI takes the tag). App ID **`dev.criza.crizavoise`**. Binary **`crizavoise.exe`**. Windows data dir **`%APPDATA%\Criza Labs\CrizaVoise\`** (it comes from `windows/runner/Runner.rc` CompanyName/ProductName; changing those moves user data).
 - **Legacy data migration:** `lib/migration/legacy_data_migration.dart`.
   - `main()` runs `runCopyPhase()` before any DB or SharedPreferences access. It zips the old dir into `backups/` and then COPIES it.
   - `SplashScreen` calls `finalizeAfterSuccessfulOpen()` after the DB opens, which deletes the old dir.
@@ -55,7 +55,7 @@ dart run flutter_launcher_icons        # regenerate icons from assets/brand/icon
   - **Admin app:** `tool/license-admin` (Node 22+, Hono, WebCrypto, node:sqlite; data in `.secrets/admin/`; `npm start` → http://127.0.0.1:8787; `npm test`). Written to move to Cloudflare Workers + D1 + Access later. Keys must stay byte-compatible with `license_codec.dart`.
   - **Online check:** `lib/licensing/online_check.dart`, dormant while `AppConfig.licenseCheckUrl` is null. Signed status "CVSTAT1|" from `/api/v1/status`, on each app start when online. Lenient: offline or no answer keeps the current state; only revoked/moved → `LicenseKind.licenseRevoked`; a later active answer undoes it.
 - **Accounts:** first run → `CreateAccountScreen` replaces the seeded admin/admin. Recovery codes are stored hashed in `users.recovery_hash` (DB v60). Forgot password = recovery code or a Criza Labs reset code (`generate.dart reset`).
-- **No network calls without the owner's OK.** The update check is disabled (`UpdateConfig`). The FAQ is bundled-only. Analytics, donate and review links were removed. The only remaining request is the test-build clock (`TestBuildConfig.clockUrl`), which runs only on CI test builds.
+- **No network calls without the owner's OK.** Approved 2026-11-29: the update check (`UpdateConfig`, GitHub latest-release API, tag only; daily from the dashboard unless `SettingKey.autoUpdateCheck` is off, plus "Check now" in App info; Download opens voise.criza.dev/download/). Disclosed in PRIVACY.md section 5. The FAQ is bundled-only. Analytics, donate and review links were removed. The only remaining request is the test-build clock (`TestBuildConfig.clockUrl`), which runs only on CI test builds.
 - **Legal:** `TERMS.md` + `PRIVACY.md` (bundled assets, installed next to the exe). `TermsAcceptanceScreen` gates login until `AppConfig.termsVersion` is accepted (stored per installation via `TermsService`); bump the version when either document changes materially. Have a lawyer review before charging.
 - PDF credit is `AppConfig.pdfCredit` ("Powered by CrizaVoise · criza.dev"), hidden by `SettingKey.showInvoiceFooterBranding`.
 

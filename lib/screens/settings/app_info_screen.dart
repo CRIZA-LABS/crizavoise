@@ -32,6 +32,16 @@ class AppInfoScreen extends ConsumerStatefulWidget {
 }
 
 class _AppInfoScreenState extends ConsumerState<AppInfoScreen> {
+  bool _autoUpdateCheck = true;
+
+  @override
+  void initState() {
+    super.initState();
+    UpdateService.autoCheckEnabled().then((on) {
+      if (mounted) setState(() => _autoUpdateCheck = on);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).primaryColor;
@@ -428,6 +438,17 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen> {
                   ],
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _autoUpdateCheck,
+              title: Text(l10n.appInfoAutoUpdateLabel),
+              subtitle: Text(l10n.appInfoAutoUpdateHelp),
+              onChanged: (on) async {
+                setState(() => _autoUpdateCheck = on);
+                await UpdateService.setAutoCheck(on);
+              },
             ),
           ],
         ),

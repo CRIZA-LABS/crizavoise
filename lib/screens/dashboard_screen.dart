@@ -243,6 +243,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Future<void> _checkForUpdates() async {
+    if (!await UpdateService.autoCheckEnabled()) return;
     final info = await UpdateService.checkForUpdate();
     if (info == null) return;
     if (info.hasUpdate && mounted) setState(() => _hasUpdate = true);

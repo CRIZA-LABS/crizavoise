@@ -6765,4 +6765,11 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get a11ySend => 'મોકલો';
+
+  @override
+  String get appInfoAutoUpdateLabel => 'અપડેટ આપમેળે તપાસો';
+
+  @override
+  String get appInfoAutoUpdateHelp =>
+      'દિવસમાં એક વાર ઍપ GitHub પાસેથી નવું વર્ઝન નંબર પૂછે છે. તમારી કે તમારા વ્યવસાયની કોઈ માહિતી મોકલાતી નથી. અપડેટ ડાઉનલોડ પેજ પરથી ઇન્સ્ટોલ કરો; તમારો ડેટા સુરક્ષિત રહે છે.';
 }

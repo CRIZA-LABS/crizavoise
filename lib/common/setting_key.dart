@@ -22,6 +22,7 @@ enum SettingKey {
   lastUpdateCheck, // ISO timestamp of last GitHub release API call
   lastKnownLatestVersion, // latest version tag returned by last API call
   lastNotifiedVersion, // version for which the update dialog was last shown
+  autoUpdateCheck, // 'false' turns off the daily automatic update check (default on)
   dateFormat, // date display pattern: 'dd/MM/yyyy' | 'MM/dd/yyyy' | 'dd MMM yyyy' | 'yyyy-MM-dd'
   showInvoiceFooterBranding, // show the "Powered by CrizaVoise" credit (AppConfig.pdfCredit) in PDF footers
   pdfThemeColor, // custom PDF accent/theme color as #RRGGBB
@@ -171,6 +172,8 @@ extension SettingKeyExtension on SettingKey {
         return 'last_known_latest_version';
       case SettingKey.lastNotifiedVersion:
         return 'last_notified_version';
+      case SettingKey.autoUpdateCheck:
+        return 'auto_update_check';
       case SettingKey.dateFormat:
         return 'date_format';
       case SettingKey.showInvoiceFooterBranding:

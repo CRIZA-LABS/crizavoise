@@ -80,6 +80,18 @@ class UpdateService {
     return null;
   }
 
+  /// The daily automatic check (dashboard). On unless the person turned it off.
+  static Future<bool> autoCheckEnabled() async {
+    try {
+      return await BackendServices.settings.getSetting(SettingKey.autoUpdateCheck) != 'false';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setAutoCheck(bool on) =>
+      BackendServices.settings.setSetting(SettingKey.autoUpdateCheck, on ? 'true' : 'false');
+
   /// Returns true if the update dialog should be shown for [info].
   static Future<bool> shouldNotify(UpdateInfo info) async {
     if (!info.hasUpdate) return false;

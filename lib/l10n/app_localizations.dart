@@ -11508,6 +11508,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send'**
   String get a11ySend;
+
+  /// No description provided for @appInfoAutoUpdateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates automatically'**
+  String get appInfoAutoUpdateLabel;
+
+  /// No description provided for @appInfoAutoUpdateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day the app asks GitHub for the newest version number. Nothing about you or your business is sent. Install an update from the download page; your data stays.'**
+  String get appInfoAutoUpdateHelp;
 }
 
 class _AppLocalizationsDelegate
