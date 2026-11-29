@@ -8,6 +8,7 @@ import 'package:crizavoise/common/app_config.dart';
 import 'package:crizavoise/common/setting_key.dart';
 import 'package:crizavoise/database/company_registry_service.dart';
 import 'package:crizavoise/database/database_helper.dart';
+import 'package:crizavoise/database/sqlite_loader.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/providers/locale_provider.dart';
 import 'package:crizavoise/providers/purchase_bills_settings_provider.dart';
@@ -72,8 +73,10 @@ Future<void> main() async {
   };
 
   if (!Platform.isAndroid) {
+    crizaSqliteInit();
     sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
+    // The database runs in a background isolate; crizaSqliteInit runs there too (Linux library lookup).
+    databaseFactory = createDatabaseFactoryFfi(ffiInit: crizaSqliteInit);
   }
   WidgetsFlutterBinding.ensureInitialized();
   registerFallbackNumberSymbols();

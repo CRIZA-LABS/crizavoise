@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 — 2026-11-29
+
+### Fixed
+- **Linux: the database now opens on a standard Ubuntu.** The app looked only for the SQLite developer file, which a normal Ubuntu install doesn't have, so the Ubuntu 22.04 package could fail to start. It now also uses the system's runtime library.
+- macOS builds now state their real minimum, macOS 12 (Monterey).
+
 ## 1.0.2 — 2026-11-29
 
 ### New
