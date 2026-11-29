@@ -1759,7 +1759,7 @@
   "addonsStateError": "त्रुटि ({code})",
   "whatsAppSentDirect": "{name} को WhatsApp पर भेजा गया।",
   "productBarcodeLabel": "बारकोड",
-  "productBarcodeHelper": "बारकोड स्कैनर से यहाँ स्कैन करें या पैक पर छपा नंबर लिखें। बिल बनाते समय स्कैन करने से यह प्रोडक्ट जुड़ जाता है।",
+  "productBarcodeHelper": "स्कैन करें या पैक पर छपा नंबर लिखें।",
   "productBarcodeTaken": "यह बारकोड किसी दूसरे प्रोडक्ट में पहले से है।",
   "addonsSearchProducts": "प्रोडक्ट खोजें",
   "addonsCreate": "बनाएँ",

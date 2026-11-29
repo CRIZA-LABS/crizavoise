@@ -6896,8 +6896,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get productBarcodeLabel => 'बारकोड';
 
   @override
-  String get productBarcodeHelper =>
-      'बारकोड स्कैनर से यहाँ स्कैन करें या पैक पर छपा नंबर लिखें। बिल बनाते समय स्कैन करने से यह प्रोडक्ट जुड़ जाता है।';
+  String get productBarcodeHelper => 'स्कैन करें या पैक पर छपा नंबर लिखें।';
 
   @override
   String get productBarcodeTaken =>

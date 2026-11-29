@@ -6989,8 +6989,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get productBarcodeLabel => 'Barcode';
 
   @override
-  String get productBarcodeHelper =>
-      'Scan it here with a barcode scanner, or type the number printed on the pack. Scanning it while billing adds this product.';
+  String get productBarcodeHelper => 'Scan it, or type the number on the pack.';
 
   @override
   String get productBarcodeTaken => 'Another product already has this barcode.';

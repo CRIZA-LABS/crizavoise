@@ -29,6 +29,7 @@ import 'package:crizavoise/screens/auth/forgot_password_screen.dart';
 import 'package:crizavoise/screens/auth/login_screen.dart';
 import 'package:crizavoise/screens/auth/recovery_code_screen.dart';
 import 'package:crizavoise/screens/settings/addons_screen.dart';
+import 'package:crizavoise/widgets/product_form.dart';
 import 'package:crizavoise/screens/settings/license_screen.dart';
 import 'package:crizavoise/screens/dashboard_screen.dart';
 import 'package:crizavoise/services/backend_services.dart';
@@ -166,6 +167,17 @@ void main() {
       'forgot_password': () => const ForgotPasswordScreen(),
       'license': () => const LicenseScreen(),
       'addons': () => const AddonsScreen(),
+      // The New product form as its dialog shows it (480 px wide, scrolling).
+      'product_form': () => Scaffold(
+            body: Center(
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: SizedBox(width: 480, height: 760, child: SingleChildScrollView(child: ProductForm(user: admin))),
+                ),
+              ),
+            ),
+          ),
     };
     for (final e in authScreens.entries) {
       testWidgets('${e.key} · $m', (tester) async {

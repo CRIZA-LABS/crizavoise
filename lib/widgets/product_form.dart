@@ -365,13 +365,18 @@ class ProductFormState extends ConsumerState<ProductForm> {
               _nameController, l10n.fieldNameLabel, Icons.inventory_2,
               maxLength: 100, onSubmitted: widget.onSubmitted),
           const SizedBox(height: 16),
-          QuickCodeField(
-            controller: _quickCodeController,
-            nameController: _nameController,
-            errorText: _quickCodeError,
-          ),
-          const SizedBox(height: 16),
-          BarcodeField(controller: _barcodeController, errorText: _barcodeError),
+          // Two short codes side by side: saves a full row in a long form.
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: QuickCodeField(
+                controller: _quickCodeController,
+                nameController: _nameController,
+                errorText: _quickCodeError,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: BarcodeField(controller: _barcodeController, errorText: _barcodeError)),
+          ]),
           if (_columnsConfig.aliasName) ...[
             const SizedBox(height: 16),
             _buildFormField(_aliasNameController,

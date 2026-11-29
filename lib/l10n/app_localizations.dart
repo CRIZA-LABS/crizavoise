@@ -11680,7 +11680,7 @@ abstract class AppLocalizations {
   /// No description provided for @productBarcodeHelper.
   ///
   /// In en, this message translates to:
-  /// **'Scan it here with a barcode scanner, or type the number printed on the pack. Scanning it while billing adds this product.'**
+  /// **'Scan it, or type the number on the pack.'**
   String get productBarcodeHelper;
 
   /// No description provided for @productBarcodeTaken.

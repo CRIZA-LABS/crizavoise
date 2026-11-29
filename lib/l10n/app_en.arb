@@ -3908,7 +3908,7 @@
   "whatsAppSentDirect": "Sent to {name} on WhatsApp.",
   "@whatsAppSentDirect": {"placeholders": {"name": {"type": "String"}}},
   "productBarcodeLabel": "Barcode",
-  "productBarcodeHelper": "Scan it here with a barcode scanner, or type the number printed on the pack. Scanning it while billing adds this product.",
+  "productBarcodeHelper": "Scan it, or type the number on the pack.",
   "productBarcodeTaken": "Another product already has this barcode.",
   "addonsSearchProducts": "Search products",
   "addonsCreate": "Create",

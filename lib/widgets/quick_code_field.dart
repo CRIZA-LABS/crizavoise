@@ -50,7 +50,7 @@ class QuickCodeField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: l10n.productQuickCodeLabel,
         helperText: readOnly ? null : l10n.productQuickCodeHelper,
-        helperMaxLines: 2,
+        helperMaxLines: 3,
         errorText: errorText,
         prefixIcon: const Icon(Icons.bolt_outlined),
         suffixIcon: readOnly

@@ -3042,19 +3042,25 @@ class _ProductManagementScreenV2State
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              QuickCodeField(
-                                controller: quickCtrl,
-                                nameController: nameCtrl,
-                                excludeProductId: product.id,
-                                readOnly: !isEdit,
-                                errorText: quickError,
-                              ),
-                              const SizedBox(height: 16),
-                              BarcodeField(
-                                controller: barcodeCtrl,
-                                readOnly: !isEdit,
-                                errorText: barcodeError,
-                              ),
+                              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Expanded(
+                                  child: QuickCodeField(
+                                    controller: quickCtrl,
+                                    nameController: nameCtrl,
+                                    excludeProductId: product.id,
+                                    readOnly: !isEdit,
+                                    errorText: quickError,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: BarcodeField(
+                                    controller: barcodeCtrl,
+                                    readOnly: !isEdit,
+                                    errorText: barcodeError,
+                                  ),
+                                ),
+                              ]),
                               if (_columnsConfig.description) ...[
                                 const SizedBox(height: 16),
                                 field(
