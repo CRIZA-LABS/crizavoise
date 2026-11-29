@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 — 2026-11-30
+
+### New
+- **Add-on keys for one computer.** Settings → Add-ons shows this computer's code (with a Copy button), and "Get a key" includes it. A key made for that code works only on that computer; keys without a code keep working anywhere. The add-ons check the code themselves.
+
 ## 1.1.3 — 2026-11-30
 
 ### Changed
