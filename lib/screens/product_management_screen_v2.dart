@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:crizavoise/addons/addon_actions.dart';
 import 'package:crizavoise/widgets/barcode_field.dart';
+import 'package:crizavoise/theme/tokens.dart';
 import 'package:crizavoise/common/app_config.dart';
 import 'package:crizavoise/widgets/product_photo.dart';
 import 'package:crizavoise/common/constants.dart';
@@ -2094,20 +2095,11 @@ class _ProductManagementScreenV2State
           child: TextField(
             focusNode: _searchFocusNode,
             onChanged: _onSearchChangedV2,
+            // Borders and corners come from the app theme, like every other field.
             decoration: InputDecoration(
               hintText: l10n.productMgmtSearchHint,
               prefixIcon: const Icon(Icons.search, size: 20),
               isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-                  borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant)),
-              enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-                  borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant)),
             ),
           ),
         ),
@@ -2165,11 +2157,16 @@ class _ProductManagementScreenV2State
                 child: _menuButtonLookV2(Icons.swap_vert,
                     l10n.customerMgmtSortWithLabel(currentLabel)),
               ),
+              // Column settings as icon buttons (with tooltips) keep the toolbar on one row.
               if (widget.user.isAdmin())
-                OutlinedButton.icon(
+                IconButton.outlined(
+                  tooltip: l10n.productMgmtCustomizeColumnsLabel,
                   onPressed: _openColumnsSettingsV2,
-                  icon: const Icon(Icons.tune, size: 16),
-                  label: Text(l10n.productMgmtCustomizeColumnsLabel),
+                  icon: const Icon(Icons.tune, size: 18),
+                  style: IconButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(CvRadius.control)),
+                    side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                  ),
                 ),
               PopupMenuButton<String>(
                 tooltip: l10n.productMgmtShowColumnsLabel,
@@ -2190,8 +2187,14 @@ class _ProductManagementScreenV2State
                     if (_listColumnFieldEnabled(key))
                       _listColMenuItemV2(key, _listColLabel(l10n, key)),
                 ],
-                child: _menuButtonLookV2(Icons.view_column_outlined,
-                    l10n.productMgmtShowColumnsLabel),
+                child: Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(CvRadius.control),
+                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                  ),
+                  child: const Icon(Icons.view_column_outlined, size: 18),
+                ),
               ),
               IconButton(
                 tooltip: _showStatsCardsV2

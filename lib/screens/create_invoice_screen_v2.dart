@@ -4341,6 +4341,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     );
   }
 
+  // Compact outlined buttons (icon + label in one line) instead of large tinted squares: lighter, half the height.
+  // [color] is kept for callers; enabled buttons use the normal text colour, disabled ones the theme's muted look.
   Widget _buildActionButton({
     required IconData icon,
     required String label,
@@ -4348,37 +4350,18 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     required VoidCallback? onPressed,
     String? tooltip,
   }) {
-    return Column(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: onPressed != null
-                ? color.withValues(alpha: 0.1)
-                : Theme.of(context).colorScheme.outlineVariant,
-            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-          ),
-          child: IconButton(
-            icon: Icon(icon),
-            color: onPressed != null
-                ? color
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-            iconSize: 28,
-            onPressed: onPressed,
-            tooltip: tooltip ?? label,
-          ),
+    return Tooltip(
+      message: tooltip ?? label,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+        label: Text(label),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
         ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: onPressed != null
-                ? color
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -7881,9 +7864,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           return Row(
             children: [
               SizedBox(width: bookend),
+              // Most of the row goes to the five actions (View ... WhatsApp) so they stay on one line;
+              // Save Draft (flex 1) and Create (flex 2) get the rest.
               Expanded(
+                flex: 4,
                 child: Wrap(
-                  spacing: 10,
+                  spacing: 8,
                   runSpacing: 8,
                   children: [
                     _buildActionButton(
@@ -7972,6 +7958,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
               ],
               const SizedBox(width: 12),
               Flexible(
+                flex: 2, // the Create button keeps its full label
                 child: Tooltip(
                   message: 'Shortcut: Ctrl+s',
                   child: ElevatedButton.icon(

@@ -79,7 +79,8 @@ class AppTheme {
       surfaceTint: Colors.transparent,
     );
     final text = _textTheme(p);
-    final shapeMd = RoundedRectangleBorder(borderRadius: BorderRadius.circular(CvRadius.md));
+    final shapeMd = RoundedRectangleBorder(borderRadius: BorderRadius.circular(CvRadius.control));
+    final controlRadius = BorderRadius.circular(CvRadius.control);
     const minTap = Size(64, CvSpace.tap);
     final focusRing = WidgetStateProperty.resolveWith<BorderSide?>((s) =>
         s.contains(WidgetState.focused) ? BorderSide(color: p.focus, width: 2) : null);
@@ -154,7 +155,7 @@ class AppTheme {
           minimumSize: const WidgetStatePropertyAll(minTap),
           shape: WidgetStatePropertyAll(shapeMd),
           side: WidgetStateProperty.resolveWith((s) => BorderSide(
-              color: s.contains(WidgetState.focused) ? p.focus : p.borderStrong,
+              color: s.contains(WidgetState.focused) ? p.focus : p.border,
               width: s.contains(WidgetState.focused) ? 2 : 1)),
           foregroundColor: WidgetStatePropertyAll(p.text),
           textStyle: WidgetStatePropertyAll(text.labelLarge),
@@ -173,24 +174,36 @@ class AppTheme {
         filled: true,
         fillColor: p.surface2,
         isDense: false,
-        contentPadding: const EdgeInsets.symmetric(horizontal: CvSpace.md, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         labelStyle: TextStyle(color: p.textMuted),
         hintStyle: TextStyle(color: p.textMuted),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(CvRadius.sm),
-          borderSide: BorderSide(color: p.borderStrong),
+        // Soft resting border, clear focus ring; same corners as the buttons beside them.
+        border: OutlineInputBorder(borderRadius: controlRadius, borderSide: BorderSide(color: p.border)),
+        enabledBorder: OutlineInputBorder(borderRadius: controlRadius, borderSide: BorderSide(color: p.border)),
+        disabledBorder: OutlineInputBorder(
+            borderRadius: controlRadius, borderSide: BorderSide(color: p.border.withValues(alpha: 0.5))),
+        focusedBorder: OutlineInputBorder(borderRadius: controlRadius, borderSide: BorderSide(color: p.primary, width: 1.6)),
+        errorBorder: OutlineInputBorder(borderRadius: controlRadius, borderSide: BorderSide(color: p.danger)),
+        focusedErrorBorder: OutlineInputBorder(borderRadius: controlRadius, borderSide: BorderSide(color: p.danger, width: 1.6)),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(shapeMd),
+          side: WidgetStatePropertyAll(BorderSide(color: p.border)),
+          visualDensity: VisualDensity.compact,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(CvRadius.sm),
-          borderSide: BorderSide(color: p.borderStrong),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(CvRadius.sm),
-          borderSide: BorderSide(color: p.primary, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(CvRadius.sm),
-          borderSide: BorderSide(color: p.danger),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: p.surface2,
+        surfaceTintColor: Colors.transparent,
+        elevation: 3,
+        shape: RoundedRectangleBorder(borderRadius: controlRadius, side: BorderSide(color: p.border)),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(p.surface2),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: controlRadius, side: BorderSide(color: p.border))),
         ),
       ),
       snackBarTheme: SnackBarThemeData(

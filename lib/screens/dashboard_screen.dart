@@ -3239,50 +3239,35 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                              fontWeight: FontWeight.w500),
-                        ),
-                      ),
-                      if (subtitle?.isNotEmpty ?? false) ...[
-                        const SizedBox(width: 4),
-                        Icon(Icons.warning_amber_rounded,
-                            size: 11, color: subtitleColor ?? CvSwatch.danger),
-                        const SizedBox(width: 2),
-                        Flexible(
-                          child: Text(
-                            subtitle!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 10,
-                                color: subtitleColor ?? CvSwatch.danger,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ],
-                    ],
+                  // Label, value and warning each get their own line, so none of them is cut off.
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant, fontWeight: FontWeight.w500),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontSize: 18, color: scheme.onSurface),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18, color: scheme.onSurface),
                   ),
+                  if (subtitle?.isNotEmpty ?? false) ...[
+                    const SizedBox(height: 4),
+                    Row(children: [
+                      Icon(Icons.warning_amber_rounded, size: 13, color: subtitleColor ?? CvSwatch.danger),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, color: subtitleColor ?? CvSwatch.danger, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ]),
+                  ],
                 ],
               ),
             ),

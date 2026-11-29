@@ -151,8 +151,11 @@ class CvSpace {
 
 class CvRadius {
   static const sm = 8.0;
-  static const md = 14.0;
-  static const lg = 20.0;
+
+  /// Buttons, text fields, menus, segmented buttons: one size so controls side by side line up.
+  static const control = 12.0;
+  static const md = 16.0; // cards and panels
+  static const lg = 22.0; // dialogs and sheets
   static const pill = 999.0;
 }
 
