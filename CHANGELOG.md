@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1 — 2026-11-30
+
+### Changed
+- **Softer, more consistent look.** Buttons, text fields and menus share one corner size, with gentler borders and a clear focus ring.
+- **Invoices list:** a light header like the other lists, plain action icons instead of boxed buttons, and the due date with its Overdue tag shown in full. Amounts are never cut off.
+- **Products:** search, filter, sort and column settings fit on one row.
+- **New invoice:** View, Preview, Download, Print and WhatsApp are compact buttons on one line, and Create keeps its full label.
+
+### Fixed
+- Dashboard tiles no longer cut off their labels ("Outstanding") or warnings ("1 out of stock", "3 overdue").
+
 ## 1.1.0 — 2026-11-30
 
 ### New
