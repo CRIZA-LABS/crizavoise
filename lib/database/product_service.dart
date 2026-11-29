@@ -196,8 +196,8 @@ class ProductService {
           .replaceAll('%', r'\%')
           .replaceAll('_', r'\_');
       parts.add(r"(name LIKE ? ESCAPE '\' OR alias_name LIKE ? ESCAPE '\' "
-          r"OR hsncode LIKE ? ESCAPE '\' OR quick_code LIKE ? ESCAPE '\')");
-      args.addAll(['%$q%', '%$q%', '%$q%', '%$q%']);
+          r"OR hsncode LIKE ? ESCAPE '\' OR quick_code LIKE ? ESCAPE '\' OR barcode LIKE ? ESCAPE '\')");
+      args.addAll(['%$q%', '%$q%', '%$q%', '%$q%', '%$q%']);
     }
     switch (tab) {
       case 'product':
@@ -430,6 +430,7 @@ class ProductQuickCode {
     final like = '%$esc%';
     final fields = [
       'quick_code',
+      'barcode',
       'name',
       'alias_name',
       'hsncode',
@@ -440,10 +441,31 @@ class ProductQuickCode {
     // extra bind arguments.
     final lit = q.replaceAll("'", "''");
     final litEsc = esc.replaceAll("'", "''");
-    final rank = "CASE WHEN LOWER(COALESCE(quick_code, '')) = '$lit' THEN 0 "
+    final rank = "CASE WHEN LOWER(COALESCE(quick_code, '')) = '$lit' OR LOWER(COALESCE(barcode, '')) = '$lit' THEN 0 "
         "WHEN LOWER(COALESCE(quick_code, '')) LIKE '$litEsc%' ESCAPE '\\' THEN 1 "
         "WHEN LOWER(name) LIKE '$litEsc%' ESCAPE '\\' THEN 2 ELSE 3 END";
     return (where: where, args: List<Object?>.filled(fields.length, like), rank: rank);
+  }
+
+  /// The one product whose barcode or quick code is exactly [code], or null (none, or more than one). Used when
+  /// Enter is pressed in a product search: a barcode scanner types the code and Enter faster than the search
+  /// results can refresh, so the exact match is looked up directly instead of taking the first shown result.
+  static Future<Product?> exactMatch(String code) async {
+    final c = code.trim();
+    if (c.isEmpty) return null;
+    final db = await DatabaseHelper().database;
+    final rows = await db.rawQuery(
+        'SELECT * FROM products WHERE barcode = ? OR quick_code = ? COLLATE NOCASE LIMIT 2', [c, c]);
+    return rows.length == 1 ? Product.fromMap(rows.first) : null;
+  }
+
+  /// Is [barcode] on another product? Exact match (barcodes are printed codes, not typed by the shop).
+  static Future<bool> barcodeTaken(String barcode, {String? excludeProductId}) async {
+    final c = barcode.trim();
+    if (c.isEmpty) return false;
+    final db = await DatabaseHelper().database;
+    final rows = await db.rawQuery('SELECT id FROM products WHERE barcode = ?', [c]);
+    return rows.any((r) => r['id'] != excludeProductId);
   }
 
   /// Is [code] used by another product? Case-insensitive.

@@ -20,7 +20,7 @@ class DatabaseHelper {
   static String? get path => _path;
   static Database? _database;
   static String _dbFileName = 'invoice_manager.db';
-  final dbVersion = 62;
+  final dbVersion = 63;
 
   /// Startup only, before anything has opened a connection yet — just points
   /// at the right file for the first `_initDB()` call. No close/reopen, so
@@ -111,11 +111,13 @@ class DatabaseHelper {
         price_includes_tax INTEGER DEFAULT 0,
         last_purchase_date TEXT,
         low_stock_limit INTEGER,
-        quick_code TEXT
+        quick_code TEXT,
+        barcode TEXT
       )
     ''');
     await db.execute(
         'CREATE INDEX IF NOT EXISTS idx_products_quick_code ON products(quick_code COLLATE NOCASE)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_products_barcode ON products(barcode)');
 
     await db.execute('''
       CREATE TABLE product_metadata (
@@ -1415,6 +1417,20 @@ class DatabaseHelper {
       // Product photos, kept apart from products so lists stay light.
       await _runMigrationStep(db, 62, 'create_product_photos', () async {
         await db.execute(productPhotosTable);
+      });
+    }
+
+    if (oldVersion < 63) {
+      // Barcodes (EAN-13, UPC, Code 128 ...) printed on the pack; a USB or Bluetooth scanner types them at the
+      // counter. Kept apart from quick codes, which are short and made up by the shop.
+      final hasBarcode = (await db.rawQuery('PRAGMA table_info(products)')).any((c) => c['name'] == 'barcode');
+      if (!hasBarcode) {
+        await _runMigrationStep(db, 63, 'add_barcode_to_products', () async {
+          await db.execute('ALTER TABLE products ADD COLUMN barcode TEXT');
+        });
+      }
+      await _runMigrationStep(db, 63, 'index_products_barcode', () async {
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_products_barcode ON products(barcode)');
       });
     }
   }

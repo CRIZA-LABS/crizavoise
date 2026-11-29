@@ -10,6 +10,7 @@ import 'package:crizavoise/widgets/product_photo.dart';
 import 'package:crizavoise/database/product_photo_service.dart';
 import 'package:crizavoise/common/constants.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
+import 'package:crizavoise/widgets/barcode_field.dart';
 import 'package:crizavoise/widgets/quick_code_field.dart';
 import 'package:crizavoise/models/product.dart';
 import 'package:crizavoise/models/user.dart';
@@ -71,6 +72,8 @@ class ProductFormState extends ConsumerState<ProductForm> {
   final _hsnCodeController = TextEditingController();
   final _quickCodeController = TextEditingController();
   String? _quickCodeError;
+  final _barcodeController = TextEditingController();
+  String? _barcodeError;
   Uint8List? _pendingPhoto; // saved after the product is created
   final _taxRateController = TextEditingController(text: '18');
   final _customUnitController = TextEditingController();
@@ -158,6 +161,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
       _lowStockLimitController,
       _hsnCodeController,
       _quickCodeController,
+      _barcodeController,
       _taxRateController,
       _customUnitController,
       _storageLocationController,
@@ -200,6 +204,11 @@ class ProductFormState extends ConsumerState<ProductForm> {
     if (!mounted) return null;
     setState(() => _quickCodeError = codeError);
     if (codeError != null) return null;
+    final barcode = _barcodeController.text.trim();
+    final barcodeError = await BarcodeField.uniqueError(context, barcode);
+    if (!mounted) return null;
+    setState(() => _barcodeError = barcodeError);
+    if (barcodeError != null) return null;
 
     final duplicate = await productRepo.findDuplicateByName(name);
     if (!mounted) return null;
@@ -231,6 +240,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
             : int.parse(_stockController.text.trim()),
         hsncode: _hsnCodeController.text.trim(),
         quickCode: quickCode.isEmpty ? null : quickCode,
+        barcode: barcode.isEmpty ? null : barcode,
         tax_rate: int.parse(_taxRateController.text.trim()),
         type: _newItemType,
         defaultDiscount:
@@ -292,6 +302,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
       _lowStockLimitController,
       _hsnCodeController,
       _quickCodeController,
+      _barcodeController,
       _customUnitController,
       _storageLocationController,
       _containerNumberController,
@@ -359,6 +370,8 @@ class ProductFormState extends ConsumerState<ProductForm> {
             nameController: _nameController,
             errorText: _quickCodeError,
           ),
+          const SizedBox(height: 16),
+          BarcodeField(controller: _barcodeController, errorText: _barcodeError),
           if (_columnsConfig.aliasName) ...[
             const SizedBox(height: 16),
             _buildFormField(_aliasNameController,

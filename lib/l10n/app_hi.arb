@@ -1757,5 +1757,8 @@
   "addonsGet": "ऐड-ऑन पाएँ: {email}",
   "addonsStateReady": "लिंक है {number}",
   "addonsStateError": "त्रुटि ({code})",
-  "whatsAppSentDirect": "{name} को WhatsApp पर भेजा गया।"
+  "whatsAppSentDirect": "{name} को WhatsApp पर भेजा गया।",
+  "productBarcodeLabel": "बारकोड",
+  "productBarcodeHelper": "बारकोड स्कैनर से यहाँ स्कैन करें या पैक पर छपा नंबर लिखें। बिल बनाते समय स्कैन करने से यह प्रोडक्ट जुड़ जाता है।",
+  "productBarcodeTaken": "यह बारकोड किसी दूसरे प्रोडक्ट में पहले से है।"
 }

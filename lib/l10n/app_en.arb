@@ -3906,5 +3906,8 @@
   "addonsStateError": "Error ({code})",
   "@addonsStateError": {"placeholders": {"code": {"type": "String"}}},
   "whatsAppSentDirect": "Sent to {name} on WhatsApp.",
-  "@whatsAppSentDirect": {"placeholders": {"name": {"type": "String"}}}
+  "@whatsAppSentDirect": {"placeholders": {"name": {"type": "String"}}},
+  "productBarcodeLabel": "Barcode",
+  "productBarcodeHelper": "Scan it here with a barcode scanner, or type the number printed on the pack. Scanning it while billing adds this product.",
+  "productBarcodeTaken": "Another product already has this barcode."
 }

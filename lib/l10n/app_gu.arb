@@ -306,5 +306,8 @@
   "addonsGet": "ઍડ-ઑન મેળવો: {email}",
   "addonsStateReady": "લિંક છે {number}",
   "addonsStateError": "ભૂલ ({code})",
-  "whatsAppSentDirect": "{name}ને WhatsApp પર મોકલ્યું."
+  "whatsAppSentDirect": "{name}ને WhatsApp પર મોકલ્યું.",
+  "productBarcodeLabel": "બારકોડ",
+  "productBarcodeHelper": "બારકોડ સ્કૅનરથી અહીં સ્કૅન કરો અથવા પૅક પર છપાયેલો નંબર લખો. બિલ બનાવતી વખતે સ્કૅન કરવાથી આ પ્રોડક્ટ ઉમેરાય છે.",
+  "productBarcodeTaken": "આ બારકોડ બીજી પ્રોડક્ટમાં પહેલેથી છે."
 }

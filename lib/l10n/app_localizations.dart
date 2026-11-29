@@ -11670,6 +11670,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent to {name} on WhatsApp.'**
   String whatsAppSentDirect(String name);
+
+  /// No description provided for @productBarcodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get productBarcodeLabel;
+
+  /// No description provided for @productBarcodeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan it here with a barcode scanner, or type the number printed on the pack. Scanning it while billing adds this product.'**
+  String get productBarcodeHelper;
+
+  /// No description provided for @productBarcodeTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another product already has this barcode.'**
+  String get productBarcodeTaken;
 }
 
 class _AppLocalizationsDelegate

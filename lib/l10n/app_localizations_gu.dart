@@ -6861,4 +6861,14 @@ class AppLocalizationsGu extends AppLocalizations {
   String whatsAppSentDirect(String name) {
     return '$nameને WhatsApp પર મોકલ્યું.';
   }
+
+  @override
+  String get productBarcodeLabel => 'બારકોડ';
+
+  @override
+  String get productBarcodeHelper =>
+      'બારકોડ સ્કૅનરથી અહીં સ્કૅન કરો અથવા પૅક પર છપાયેલો નંબર લખો. બિલ બનાવતી વખતે સ્કૅન કરવાથી આ પ્રોડક્ટ ઉમેરાય છે.';
+
+  @override
+  String get productBarcodeTaken => 'આ બારકોડ બીજી પ્રોડક્ટમાં પહેલેથી છે.';
 }

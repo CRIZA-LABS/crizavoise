@@ -6995,4 +6995,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String whatsAppSentDirect(String name) {
     return 'Sent to $name on WhatsApp.';
   }
+
+  @override
+  String get productBarcodeLabel => 'Barcode';
+
+  @override
+  String get productBarcodeHelper =>
+      'Scan it here with a barcode scanner, or type the number printed on the pack. Scanning it while billing adds this product.';
+
+  @override
+  String get productBarcodeTaken => 'Another product already has this barcode.';
 }

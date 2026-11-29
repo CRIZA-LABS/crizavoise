@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:crizavoise/widgets/barcode_field.dart';
 import 'package:crizavoise/common/app_config.dart';
 import 'package:crizavoise/widgets/product_photo.dart';
 import 'package:crizavoise/common/constants.dart';
@@ -925,6 +926,7 @@ class _ProductManagementScreenV2State
         final purchasePriceStr = getField(row, 'purchase_price');
         final aliasNameStr = getField(row, 'alias_name');
         final quickCodeRaw = getField(row, 'quick_code').trim().toUpperCase();
+        final barcodeRaw = getField(row, 'barcode').trim();
         final unitStr = getField(row, 'unit');
         final unlimitedStockStr = getField(row, 'unlimited_stock');
         final priceIncludesTaxStr = getField(row, 'price_includes_tax');
@@ -953,6 +955,13 @@ class _ProductManagementScreenV2State
                 excludeProductId: existing?.id)) {
           quickCode = quickCodeRaw;
         }
+        // Same for a barcode: kept only when no other product has it.
+        String? barcode = existing?.barcode;
+        if (barcodeRaw.isNotEmpty &&
+            barcodeRaw.length <= 48 &&
+            !await ProductQuickCode.barcodeTaken(barcodeRaw, excludeProductId: existing?.id)) {
+          barcode = barcodeRaw;
+        }
         final product = Product(
           id: existing?.id ?? const Uuid().v4(),
           name: name,
@@ -968,6 +977,7 @@ class _ProductManagementScreenV2State
               : (purchasePrice < 0 ? 0.0 : purchasePrice),
           aliasName: aliasNameStr.isEmpty ? null : aliasNameStr,
           quickCode: quickCode,
+          barcode: barcode,
           unit: unitStr,
           unlimitedStock: unlimitedStock,
           priceIncludesTax: priceIncludesTax,
@@ -1261,6 +1271,7 @@ class _ProductManagementScreenV2State
           'purchase_price',
           'alias_name',
           'quick_code',
+          'barcode',
           'unit',
           'unlimited_stock',
           'price_includes_tax',
@@ -1289,6 +1300,7 @@ class _ProductManagementScreenV2State
             _hidePurchasePrice ? '' : p.purchasePrice,
             p.aliasName ?? '',
             p.quickCode ?? '',
+            p.barcode ?? '',
             p.unit,
             p.unlimitedStock ? 1 : 0,
             p.priceIncludesTax ? 1 : 0,
@@ -2712,6 +2724,8 @@ class _ProductManagementScreenV2State
     final aliasCtrl = TextEditingController(text: product.aliasName ?? '');
     final quickCtrl = TextEditingController(text: product.quickCode ?? '');
     String? quickError;
+    final barcodeCtrl = TextEditingController(text: product.barcode ?? '');
+    String? barcodeError;
     final descCtrl = TextEditingController(text: product.description);
     final hsnCtrl = TextEditingController(text: product.hsncode);
     final priceCtrl = TextEditingController(text: product.price.toString());
@@ -2832,6 +2846,11 @@ class _ProductManagementScreenV2State
                     excludeProductId: product.id);
             setDialogState(() => quickError = codeError);
             if (codeError != null) return;
+            final barcode = barcodeCtrl.text.trim();
+            if (!dialogContext.mounted) return;
+            final barcodeIssue = await BarcodeField.uniqueError(dialogContext, barcode, excludeProductId: product.id);
+            setDialogState(() => barcodeError = barcodeIssue);
+            if (barcodeIssue != null) return;
             final price = double.parse(priceCtrl.text.trim());
             final purchasePrice =
                 double.tryParse(purchaseCtrl.text.trim()) ?? 0.0;
@@ -2858,6 +2877,7 @@ class _ProductManagementScreenV2State
                     ? null
                     : aliasCtrl.text.trim(),
                 quickCode: quick.isEmpty ? null : quick,
+                barcode: barcode.isEmpty ? null : barcode,
                 unit: unit.trim(),
                 unlimitedStock:
                     _stockLocked ? product.unlimitedStock : unlimitedStock,
@@ -3021,6 +3041,12 @@ class _ProductManagementScreenV2State
                                 excludeProductId: product.id,
                                 readOnly: !isEdit,
                                 errorText: quickError,
+                              ),
+                              const SizedBox(height: 16),
+                              BarcodeField(
+                                controller: barcodeCtrl,
+                                readOnly: !isEdit,
+                                errorText: barcodeError,
                               ),
                               if (_columnsConfig.description) ...[
                                 const SizedBox(height: 16),

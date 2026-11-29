@@ -31,6 +31,7 @@ import 'package:crizavoise/models/invoice_list_filter.dart';
 import 'package:crizavoise/utils/formatters.dart';
 import 'package:crizavoise/models/invoice_item.dart';
 import 'package:crizavoise/models/product.dart';
+import 'package:crizavoise/database/product_service.dart';
 import 'package:crizavoise/models/refund.dart';
 import 'package:crizavoise/models/additional_cost.dart';
 import 'package:crizavoise/models/custom_field_def.dart';
@@ -6480,7 +6481,14 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   _highlightedProductIndexV2 = 0;
                 });
               },
-              onSubmitted: (_) {
+              onSubmitted: (text) async {
+                // Scanned barcode or typed quick code: exact match first (see ProductQuickCode.exactMatch).
+                final exact = await ProductQuickCode.exactMatch(text);
+                if (!mounted) return;
+                if (exact != null) {
+                  _selectProductFromDropdownV2(exact);
+                  return;
+                }
                 if (_showProductDropdownV2 && filteredProducts.isNotEmpty) {
                   final index = _highlightedProductIndexV2.clamp(
                       0, filteredProducts.length - 1);
