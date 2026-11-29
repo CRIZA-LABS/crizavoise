@@ -28,6 +28,7 @@ import 'package:crizavoise/screens/auth/create_account_screen.dart';
 import 'package:crizavoise/screens/auth/forgot_password_screen.dart';
 import 'package:crizavoise/screens/auth/login_screen.dart';
 import 'package:crizavoise/screens/auth/recovery_code_screen.dart';
+import 'package:crizavoise/screens/settings/addons_screen.dart';
 import 'package:crizavoise/screens/settings/license_screen.dart';
 import 'package:crizavoise/screens/dashboard_screen.dart';
 import 'package:crizavoise/services/backend_services.dart';
@@ -120,6 +121,7 @@ void main() {
 
   setUpAll(() async {
     if (!_enabled) return;
+    HttpOverrides.global = null; // the add-ons screen loads the real store catalog
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
     tmp = Directory.systemTemp.createTempSync('cv_shots');
@@ -163,12 +165,21 @@ void main() {
           code: 'K7QM-2XPA-9DWE-4HTC', username: 'owner', onDone: () {}, onLater: () {}),
       'forgot_password': () => const ForgotPasswordScreen(),
       'license': () => const LicenseScreen(),
+      'addons': () => const AddonsScreen(),
     };
     for (final e in authScreens.entries) {
       testWidgets('${e.key} · $m', (tester) async {
         await _pumpApp(tester, e.value(), mode);
+        if (e.key == 'addons') {
+          // The store catalog comes over the network: wait for it, up to ~15 s.
+          for (var i = 0; i < 50 && find.byType(CircularProgressIndicator).evaluate().isNotEmpty; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+        }
         await _shot(tester, '${e.key}_$m');
         await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(minutes: 1)); // let request time-outs run out
       }, skip: !_enabled, variant: _windows);
     }
 
