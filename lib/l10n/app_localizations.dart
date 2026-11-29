@@ -11874,6 +11874,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This computer\'s code: {code}'**
   String addonsDeviceCode(String code);
+
+  /// No description provided for @reportsNavGstReturnsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GST returns'**
+  String get reportsNavGstReturnsLabel;
+
+  /// No description provided for @gstReturnsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GST returns'**
+  String get gstReturnsTitle;
+
+  /// No description provided for @gstReturnsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from your invoices for GSTR-1 and GSTR-3B. Give the export to your accountant and check it before filing; CrizaVoise does not file returns.'**
+  String get gstReturnsIntro;
+
+  /// No description provided for @gstPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get gstPrevMonth;
+
+  /// No description provided for @gstNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get gstNextMonth;
+
+  /// No description provided for @gstExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export for accountant'**
+  String get gstExportButton;
+
+  /// No description provided for @gstExportPickFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to save the GST files'**
+  String get gstExportPickFolder;
+
+  /// No description provided for @gstTaxableValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxable value'**
+  String get gstTaxableValue;
+
+  /// No description provided for @gstTotalTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Total tax'**
+  String get gstTotalTax;
+
+  /// No description provided for @gstPurchaseTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax on purchases'**
+  String get gstPurchaseTax;
+
+  /// No description provided for @gstColCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get gstColCustomer;
+
+  /// No description provided for @gstColInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get gstColInvoice;
+
+  /// No description provided for @gstColTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get gstColTax;
+
+  /// No description provided for @gstB2csTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales to customers without GSTIN (B2C small)'**
+  String get gstB2csTitle;
+
+  /// No description provided for @gstColPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place of supply'**
+  String get gstColPlace;
+
+  /// No description provided for @gstColRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get gstColRate;
+
+  /// No description provided for @gstB2clTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Large inter-state sales without GSTIN (B2C large)'**
+  String get gstB2clTitle;
+
+  /// No description provided for @gstNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit and debit notes'**
+  String get gstNotesTitle;
+
+  /// No description provided for @gstHsnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN summary'**
+  String get gstHsnTitle;
+
+  /// No description provided for @gstColQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get gstColQty;
+
+  /// No description provided for @gstDocsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents issued'**
+  String get gstDocsTitle;
+
+  /// No description provided for @gstColType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get gstColType;
+
+  /// No description provided for @gstColFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get gstColFrom;
+
+  /// No description provided for @gstColTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get gstColTo;
+
+  /// No description provided for @gstColCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get gstColCount;
+
+  /// No description provided for @gstNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing this month.'**
+  String get gstNothing;
+
+  /// No description provided for @gstB2bTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales to registered customers (B2B): {count}'**
+  String gstB2bTitle(int count);
+
+  /// No description provided for @gstExportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved the GST files in {path}'**
+  String gstExportDone(String path);
 }
 
 class _AppLocalizationsDelegate

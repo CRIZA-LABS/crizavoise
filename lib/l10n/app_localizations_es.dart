@@ -7112,4 +7112,94 @@ class AppLocalizationsEs extends AppLocalizations {
   String addonsDeviceCode(String code) {
     return 'This computer\'s code: $code';
   }
+
+  @override
+  String get reportsNavGstReturnsLabel => 'GST returns';
+
+  @override
+  String get gstReturnsTitle => 'GST returns';
+
+  @override
+  String get gstReturnsIntro =>
+      'Worked out from your invoices for GSTR-1 and GSTR-3B. Give the export to your accountant and check it before filing; CrizaVoise does not file returns.';
+
+  @override
+  String get gstPrevMonth => 'Previous month';
+
+  @override
+  String get gstNextMonth => 'Next month';
+
+  @override
+  String get gstExportButton => 'Export for accountant';
+
+  @override
+  String get gstExportPickFolder => 'Choose where to save the GST files';
+
+  @override
+  String get gstTaxableValue => 'Taxable value';
+
+  @override
+  String get gstTotalTax => 'Total tax';
+
+  @override
+  String get gstPurchaseTax => 'Tax on purchases';
+
+  @override
+  String get gstColCustomer => 'Customer';
+
+  @override
+  String get gstColInvoice => 'Invoice';
+
+  @override
+  String get gstColTax => 'Tax';
+
+  @override
+  String get gstB2csTitle => 'Sales to customers without GSTIN (B2C small)';
+
+  @override
+  String get gstColPlace => 'Place of supply';
+
+  @override
+  String get gstColRate => 'Rate';
+
+  @override
+  String get gstB2clTitle =>
+      'Large inter-state sales without GSTIN (B2C large)';
+
+  @override
+  String get gstNotesTitle => 'Credit and debit notes';
+
+  @override
+  String get gstHsnTitle => 'HSN summary';
+
+  @override
+  String get gstColQty => 'Quantity';
+
+  @override
+  String get gstDocsTitle => 'Documents issued';
+
+  @override
+  String get gstColType => 'Type';
+
+  @override
+  String get gstColFrom => 'From';
+
+  @override
+  String get gstColTo => 'To';
+
+  @override
+  String get gstColCount => 'Count';
+
+  @override
+  String get gstNothing => 'Nothing this month.';
+
+  @override
+  String gstB2bTitle(int count) {
+    return 'Sales to registered customers (B2B): $count';
+  }
+
+  @override
+  String gstExportDone(String path) {
+    return 'Saved the GST files in $path';
+  }
 }

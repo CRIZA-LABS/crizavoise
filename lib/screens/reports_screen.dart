@@ -6,6 +6,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:crizavoise/screens/reports/gst_returns_view.dart';
 import 'package:crizavoise/common/common.dart';
 import 'package:crizavoise/common/constants.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -778,6 +779,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     (Icons.list_alt_outlined, Icons.list_alt),
     (Icons.calendar_today_outlined, Icons.calendar_today),
     (Icons.warehouse_outlined, Icons.warehouse),
+    (Icons.assignment_outlined, Icons.assignment), // GST returns
   ];
 
   String _presetLabel(_DatePreset preset) {
@@ -804,6 +806,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       5 => l10n.navQuotations,
       6 => l10n.reportsNavInvoiceStatusLabel,
       7 => l10n.reportsNavDailyReportLabel,
+      9 => l10n.reportsNavGstReturnsLabel,
       _ => l10n.reportsNavInventoryLabel,
     };
   }
@@ -1061,6 +1064,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       6 => _buildInvoiceStatus(),
       7 => _buildDailyReport(),
       8 => _buildInventoryValuation(),
+      9 => const GstReturnsView(), // loads its own month
       _ => const SizedBox.shrink(),
     };
   }

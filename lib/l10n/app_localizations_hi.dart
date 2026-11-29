@@ -7020,4 +7020,93 @@ class AppLocalizationsHi extends AppLocalizations {
   String addonsDeviceCode(String code) {
     return 'इस कंप्यूटर का कोड: $code';
   }
+
+  @override
+  String get reportsNavGstReturnsLabel => 'GST रिटर्न';
+
+  @override
+  String get gstReturnsTitle => 'GST रिटर्न';
+
+  @override
+  String get gstReturnsIntro =>
+      'आपके बिलों से GSTR-1 और GSTR-3B के लिए तैयार। एक्सपोर्ट अपने अकाउंटेंट को दें और फाइल करने से पहले जाँच लें; CrizaVoise रिटर्न फाइल नहीं करता।';
+
+  @override
+  String get gstPrevMonth => 'पिछला महीना';
+
+  @override
+  String get gstNextMonth => 'अगला महीना';
+
+  @override
+  String get gstExportButton => 'अकाउंटेंट के लिए एक्सपोर्ट';
+
+  @override
+  String get gstExportPickFolder => 'GST फ़ाइलें कहाँ सेव करें चुनें';
+
+  @override
+  String get gstTaxableValue => 'कर योग्य मूल्य';
+
+  @override
+  String get gstTotalTax => 'कुल टैक्स';
+
+  @override
+  String get gstPurchaseTax => 'खरीद पर टैक्स';
+
+  @override
+  String get gstColCustomer => 'ग्राहक';
+
+  @override
+  String get gstColInvoice => 'बिल';
+
+  @override
+  String get gstColTax => 'टैक्स';
+
+  @override
+  String get gstB2csTitle => 'बिना GSTIN ग्राहकों को बिक्री (B2C स्मॉल)';
+
+  @override
+  String get gstColPlace => 'आपूर्ति का स्थान';
+
+  @override
+  String get gstColRate => 'दर';
+
+  @override
+  String get gstB2clTitle => 'बिना GSTIN बड़ी अंतर-राज्य बिक्री (B2C लार्ज)';
+
+  @override
+  String get gstNotesTitle => 'क्रेडिट और डेबिट नोट';
+
+  @override
+  String get gstHsnTitle => 'HSN सारांश';
+
+  @override
+  String get gstColQty => 'मात्रा';
+
+  @override
+  String get gstDocsTitle => 'जारी दस्तावेज़';
+
+  @override
+  String get gstColType => 'प्रकार';
+
+  @override
+  String get gstColFrom => 'से';
+
+  @override
+  String get gstColTo => 'तक';
+
+  @override
+  String get gstColCount => 'संख्या';
+
+  @override
+  String get gstNothing => 'इस महीने कुछ नहीं।';
+
+  @override
+  String gstB2bTitle(int count) {
+    return 'पंजीकृत ग्राहकों को बिक्री (B2B): $count';
+  }
+
+  @override
+  String gstExportDone(String path) {
+    return 'GST फ़ाइलें $path में सेव हुईं';
+  }
 }

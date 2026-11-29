@@ -138,6 +138,21 @@ class Invoice {
         invoiceDiscountValue: invoiceDiscountValue,
       );
 
+  /// Each line's GST figures, the same numbers the invoice prints: value before tax (after line discounts), rate
+  /// and tax. Per-item, invoice-wide and no-tax modes all handled. Used by the GST returns report.
+  List<({InvoiceItem item, double taxable, double ratePercent, double tax})> gstLines() => [
+        for (final item in items)
+          () {
+            final a = item._amountsForInvoice(taxMode: taxMode, globalTaxRatePercent: taxRate * 100);
+            final rate = switch (taxMode) {
+              TaxMode.perItem => item.product.tax_rate.toDouble(),
+              TaxMode.global => taxRate * 100,
+              TaxMode.none => 0.0,
+            };
+            return (item: item, taxable: a.lineTotal, ratePercent: rate, tax: a.lineTotal * rate / 100);
+          }(),
+      ];
+
   double get subtotal => _totals.subtotal;
 
   double get grossSubtotal => _totals.grossSubtotal;

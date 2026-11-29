@@ -29,6 +29,7 @@ import 'package:crizavoise/screens/auth/forgot_password_screen.dart';
 import 'package:crizavoise/screens/auth/login_screen.dart';
 import 'package:crizavoise/screens/auth/recovery_code_screen.dart';
 import 'package:crizavoise/screens/settings/addons_screen.dart';
+import 'package:crizavoise/screens/reports/gst_returns_view.dart';
 import 'package:crizavoise/widgets/product_form.dart';
 import 'package:crizavoise/screens/settings/license_screen.dart';
 import 'package:crizavoise/screens/dashboard_screen.dart';
@@ -167,6 +168,7 @@ void main() {
       'forgot_password': () => const ForgotPasswordScreen(),
       'license': () => const LicenseScreen(),
       'addons': () => const AddonsScreen(),
+      'gst_returns': () => const Scaffold(body: GstReturnsView()),
       // The New product form as its dialog shows it (480 px wide, scrolling).
       'product_form': () => Scaffold(
             body: Center(

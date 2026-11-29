@@ -64,7 +64,7 @@ Future<void> seedDemoData() async {
       date: now.subtract(Duration(days: 3 + i * 9)),
       dueDate: now.subtract(Duration(days: 3 + i * 9 - 15)),
       type: 'Invoice',
-      taxRate: 5,
+      taxRate: 0.05, // a fraction, as the app stores it (5%)
     );
     await InvoiceService.insertInvoice(inv);
     if (i.isEven) {
