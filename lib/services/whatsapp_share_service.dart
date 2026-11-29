@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:crizavoise/addons/addon_host.dart';
 import 'package:crizavoise/common/common.dart';
 import 'package:crizavoise/database/invoice_number_service.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
@@ -99,6 +100,19 @@ class WhatsAppShareService {
           numberText: '$prefix${invoice.invoiceNumber ?? invoice.id}',
           upiId: upi);
       final phone = normalizePhone(invoice.customer.phone, currencyCode: invoice.currencyCode);
+
+      // WhatsApp Link add-on (optional, paid): send straight to the customer's chat when it is linked. Anything
+      // else, or any failure, falls back to the normal flow below.
+      if (phone != null && await AddonHost.instance.whatsAppReady()) {
+        final error = await AddonHost.instance.sendWhatsApp(
+            phoneDigits: phone, filePath: file.path, fileName: p.basename(file.path), caption: message);
+        if (error == null) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.whatsAppSentDirect(invoice.customer.name))));
+          return;
+        }
+        messenger.showSnackBar(SnackBar(
+            content: Text(error == 'not_on_whatsapp' ? l10n.whatsAppDirectNotOnWhatsApp : l10n.whatsAppDirectFailed)));
+      }
 
       await revealInFolder(file);
       await launchUrl(whatsAppUri(phone, message), mode: LaunchMode.externalApplication);

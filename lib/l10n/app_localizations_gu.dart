@@ -6783,4 +6783,82 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get aboutSupportCoffeeLabel =>
       'મફત અને ઓપન સોર્સ. ગમ્યું? એક કૉફી પીવડાવો';
+
+  @override
+  String get settingsNavAddonsLabel => 'ઍડ-ઑન';
+
+  @override
+  String get addonsIntro =>
+      'ઍડ-ઑન CrizaVoiseમાં વધારાની સુવિધાઓ ઉમેરે છે. દરેક ઍડ-ઑન ઍડ-ઑન ફોલ્ડરમાં ફોલ્ડર તરીકે ઇન્સ્ટોલ થાય છે અને પોતાની લાઇસન્સ કીથી ખૂલે છે. તેમના વિના પણ CrizaVoise એ જ રીતે ચાલે છે.';
+
+  @override
+  String get addonsOpenFolder => 'ઍડ-ઑન ફોલ્ડર ખોલો';
+
+  @override
+  String get addonsReload => 'ફરી લોડ કરો';
+
+  @override
+  String get addonsNone => 'હજી કોઈ ઍડ-ઑન ઇન્સ્ટોલ નથી.';
+
+  @override
+  String get addonsLicenseKey => 'લાઇસન્સ કી';
+
+  @override
+  String get addonsAutoStart => 'CrizaVoise સાથે શરૂ કરો';
+
+  @override
+  String get addonsStart => 'શરૂ કરો';
+
+  @override
+  String get addonsStop => 'બંધ કરો';
+
+  @override
+  String get addonsUnlink => 'અનલિંક કરો';
+
+  @override
+  String get addonsStartFailed =>
+      'ઍડ-ઑન શરૂ ન થયું. તેનું ફોલ્ડર અને લાઇસન્સ કી તપાસો.';
+
+  @override
+  String get addonsStateStopped => 'બંધ';
+
+  @override
+  String get addonsStateLocked => 'માન્ય લાઇસન્સ કી જોઈએ';
+
+  @override
+  String get addonsStateStarting => 'શરૂ થાય છે…';
+
+  @override
+  String get addonsStateQr => 'QR કોડ સ્કૅન કરો';
+
+  @override
+  String get addonsScanHelp =>
+      'ફોનમાં WhatsApp ખોલો → Settings → Linked devices → Link a device, અને આ કોડ સ્કૅન કરો. આ ફક્ત એક જ વાર કરવાનું છે.';
+
+  @override
+  String get whatsAppDirectFailed =>
+      'સીધું મોકલી ન શકાયું, તેથી WhatsApp ખૂલે છે.';
+
+  @override
+  String get whatsAppDirectNotOnWhatsApp => 'આ નંબર WhatsApp પર નથી.';
+
+  @override
+  String addonsGet(String email) {
+    return 'ઍડ-ઑન મેળવો: $email';
+  }
+
+  @override
+  String addonsStateReady(String number) {
+    return 'લિંક છે $number';
+  }
+
+  @override
+  String addonsStateError(String code) {
+    return 'ભૂલ ($code)';
+  }
+
+  @override
+  String whatsAppSentDirect(String name) {
+    return '$nameને WhatsApp પર મોકલ્યું.';
+  }
 }

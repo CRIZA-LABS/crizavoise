@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:crizavoise/addons/addon_host.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/widgets/license_banner.dart';
 import 'package:crizavoise/screens/auth/my_account_dialog.dart';
@@ -134,6 +135,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     // Load PDF fonts in the background so the first preview is instant.
     if (!Platform.environment.containsKey('FLUTTER_TEST')) {
       Future.delayed(const Duration(seconds: 2), PdfFontService.warmUp);
+      // Optional add-ons the person switched on (Settings -> Add-ons).
+      Future.delayed(const Duration(seconds: 3), AddonHost.instance.startAutoStartAddons);
     }
     SessionManager.initialize(_onSessionTimeout);
     if (ref.read(appEditionConfigProvider).enableUpdateCheck) {

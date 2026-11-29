@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:crizavoise/screens/settings/addons_screen.dart';
 import 'package:crizavoise/common/app_config.dart';
 import 'package:crizavoise/common/constants.dart';
 import 'package:crizavoise/common/common.dart';
@@ -52,6 +53,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const _idAccessibility = 9;
   static const _idCompanies = 10;
   static const _idLicense = 11;
+  static const _idAddons = 12;
 
   int _selectedIndex = 0;
   int? _highlightCustomIndex;
@@ -101,6 +103,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _idProductColumns,
       _idCustomize,
       _idAccessibility,
+      if (!cfg.isCloud) _idAddons,
       if (!cfg.isCloud && AppConfig.licensingEnabled) _idLicense,
       _idSoftwareInfo,
     ];
@@ -234,6 +237,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return const AccessibilityScreen();
       case _idLicense:
         return const LicenseScreen();
+      case _idAddons:
+        return const AddonsScreen();
       case _idCompanies:
         return CompanyManagementScreen(currentUser: widget.currentUser);
       default:
@@ -307,6 +312,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 icon: const Icon(Icons.accessibility_new_rounded),
                 label: Text(l10n.settingsNavAccessibilityLabel),
               ),
+              if (!cfg.isCloud)
+                NavigationRailDestination(
+                  icon: const Icon(Icons.extension_outlined),
+                  label: Text(l10n.settingsNavAddonsLabel),
+                ),
               if (!cfg.isCloud && AppConfig.licensingEnabled)
                 NavigationRailDestination(
                   icon: const Icon(Icons.workspace_premium_outlined),

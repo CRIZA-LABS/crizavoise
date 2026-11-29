@@ -1,8 +1,8 @@
 # CrizaVoise Terms of Use
 
-Version 2026-11-10.4 · Effective 10 November 2026
+Version 2026-11-29.2 · Effective 29 November 2026
 
-These Terms are an agreement between **you** (the person or business using CrizaVoise) and **Criza Labs** ("**we**", "**us**"), the makers of **CrizaVoise by Criza Labs** (the "**Software**"). By installing, opening or using the Software, you agree to these Terms and to our Privacy Policy. If you use the Software for a business, you confirm you are allowed to accept these Terms for that business. **If you do not agree, do not install or use the Software.**
+These Terms are an agreement between **you** (the person or business using CrizaVoise) and **Criza Labs**, the business operated by AbrarAli S. and AkbarAli N. (India) at https://criza.dev ("**Criza Labs**", "**we**", "**us**"), the makers of **CrizaVoise by Criza Labs** (the "**Software**"). By installing, opening or using the Software, you agree to these Terms and to our Privacy Policy. If you use the Software for a business, you confirm you are allowed to accept these Terms for that business. **If you do not agree, do not install or use the Software.**
 
 ## 1. Licence
 1.1 The Software is open source under the **Apache License, Version 2.0** (the LICENSE file that comes with it). Your rights to use, copy, modify and share the code come from that licence, and nothing in these Terms takes them away.
@@ -11,8 +11,9 @@ These Terms are an agreement between **you** (the person or business using Criza
 1.4 These Terms cover your use of official builds from Criza Labs. Sections 3 to 7 apply to anyone who uses the Software.
 
 ## 2. Price
-2.1 **The Software is free.** There is no trial, subscription or licence key.
-2.2 We may offer paid services later, for example support, custom builds or online backup. They will be optional, and we will tell you the price before you pay. The open-source licence of a version you already have is not withdrawn.
+2.1 **The Software is free.** There is no trial or subscription, and it needs no licence key.
+2.2 **Optional paid add-ons.** We sell add-ons, for example **WhatsApp Link**. They are separate programs, not part of the open-source Software and not covered by its Apache licence. Each needs a licence key bought from us, for one business, and is used under the price, period and refund terms we give you when you buy it, together with these Terms. The Software works fully without any add-on.
+2.3 We may offer other paid services, for example support, custom builds or online backup. They will be optional, and we will tell you the price before you pay. The open-source licence of a version you already have is not withdrawn.
 
 ## 3. Your responsibilities
 3.1 **You are responsible for everything you create with the Software.** That includes invoices, quotations, receipts, credit and debit notes, amounts, tax rates, GST details, invoice numbers, customer and product records, and reports. **Check every document before you issue it.**
@@ -54,7 +55,8 @@ You agree to defend, indemnify and hold harmless Criza Labs, its founders, team 
 - any dispute between you and your customers, suppliers, staff or authorities.
 
 ## 8. Third-party products
-The Software works with things we do not control: your operating system, printers, email apps, WhatsApp, file-sharing apps, UPI apps and websites. We are not responsible for them, for what they do with your data, or for their availability.
+8.1 The Software works with things we do not control: your operating system, printers, email apps, WhatsApp, file-sharing apps, UPI apps, GitHub (for update checks) and websites. We are not responsible for them, for what they do with your data, or for their availability.
+8.2 **WhatsApp Link is unofficial.** It links your WhatsApp account the way WhatsApp Web does and is **not made, approved or supported by WhatsApp or Meta**. WhatsApp can change or block it at any time, and **it may restrict or ban numbers** that send unwanted or bulk messages. Use it only to send your own documents to customers who expect them, and follow WhatsApp's terms. You accept these risks; we are not liable for any restriction of your number, messages that are not delivered, or the add-on stopping working.
 
 ## 9. Updates and changes
 9.1 We may update, change or stop the Software or any feature at any time.
@@ -68,14 +70,16 @@ You can stop using the Software at any time. We may stop offering or supporting 
 
 ## 12. Law and disputes
 12.1 These Terms are governed by the laws of **India**.
-12.2 If a dispute is not resolved under section 11, it will be referred to arbitration by a **sole arbitrator** agreed by both parties, or failing agreement appointed under the Arbitration and Conciliation Act, 1996. The arbitration will be held online where possible, in English, with its seat in India. The decision is final and binding. Subject to arbitration, the courts with jurisdiction over Criza Labs's principal place of business in India have exclusive jurisdiction.
+12.2 Subject to applicable law, **the courts in Gujarat, India have exclusive jurisdiction** over any dispute arising from or relating to the Software, any add-on or these Terms, and each side submits to those courts.
 12.3 Claims may be brought only individually, not as part of a class or representative action, to the extent the law allows.
+12.4 Nothing in these Terms limits your rights under the Consumer Protection Act, 2019, including your right to approach a consumer commission, or any other right or remedy that the law does not allow to be excluded.
 
 ## 13. General
 These Terms, the LICENSE and the Privacy Policy are the whole agreement about the Software. If any part is found unenforceable, the rest stays in force, and that part is applied to the maximum extent allowed. If we do not enforce a right, we have not waived it. You may not transfer these Terms. We may transfer them, for example to a company that takes over CrizaVoise. Nothing in these Terms creates a partnership, agency or employment relationship.
 
 ## 14. Contact
-Criza Labs · https://criza.dev
+Criza Labs (AbrarAli S. and AkbarAli N., Co-Founders), Gujarat, India · https://criza.dev
 - General and legal: **info@criza.dev**
 - Support: contact@criza.dev
-- Business and custom builds: connect@criza.dev
+- Business, add-ons and custom builds: connect@criza.dev
+- Phone: +91 72010 91900 or +91 63533 46123

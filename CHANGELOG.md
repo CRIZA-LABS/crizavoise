@@ -5,6 +5,10 @@
 ### New
 - **"Criza" PDF template**, the new house style: a quiet letterhead, the document title with the Criza red dot, an "Amount due" card, a light table with hairline rows and right-aligned numbers, and the thank-you note in the footer. Works with every PDF setting (logo, GST split, UPI QR, bank details, signature, watermark, text sizes). Settings → PDF → Templates.
 - **Support the developer**: a quiet "Buy me a coffee" link in Settings → App info. The app stays free; no popups.
+- **Add-ons** (Settings → Add-ons): optional extras installed as a folder and unlocked with their own licence key. The first is **WhatsApp Link** (paid): link your WhatsApp once with a QR code, then "Share on WhatsApp" sends the bill straight to the customer's chat. Without it, sharing works exactly as before. Ask connect@criza.dev for add-ons.
+
+### Changed
+- **Terms of Use and Privacy Policy** updated to match criza.dev: who Criza Labs is, grievance officers and contact numbers, your data rights, Gujarat courts and the Consumer Protection Act, and new sections on paid add-ons and WhatsApp Link (unofficial; WhatsApp may restrict numbers that spam). You are asked to accept them once.
 
 ## 1.0.1 — 2026-11-29
 

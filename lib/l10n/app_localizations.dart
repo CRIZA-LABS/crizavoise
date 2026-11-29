@@ -11538,6 +11538,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free and open source. Like it? Buy me a coffee'**
   String get aboutSupportCoffeeLabel;
+
+  /// No description provided for @settingsNavAddonsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-ons'**
+  String get settingsNavAddonsLabel;
+
+  /// No description provided for @addonsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-ons add extra features to CrizaVoise. Each one is installed as a folder in the add-ons folder and unlocked with its own licence key. CrizaVoise works the same without them.'**
+  String get addonsIntro;
+
+  /// No description provided for @addonsOpenFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open add-ons folder'**
+  String get addonsOpenFolder;
+
+  /// No description provided for @addonsReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get addonsReload;
+
+  /// No description provided for @addonsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No add-ons installed yet.'**
+  String get addonsNone;
+
+  /// No description provided for @addonsLicenseKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence key'**
+  String get addonsLicenseKey;
+
+  /// No description provided for @addonsAutoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with CrizaVoise'**
+  String get addonsAutoStart;
+
+  /// No description provided for @addonsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get addonsStart;
+
+  /// No description provided for @addonsStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get addonsStop;
+
+  /// No description provided for @addonsUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get addonsUnlink;
+
+  /// No description provided for @addonsStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The add-on could not start. Check its folder and licence key.'**
+  String get addonsStartFailed;
+
+  /// No description provided for @addonsStateStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get addonsStateStopped;
+
+  /// No description provided for @addonsStateLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a valid licence key'**
+  String get addonsStateLocked;
+
+  /// No description provided for @addonsStateStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get addonsStateStarting;
+
+  /// No description provided for @addonsStateQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code'**
+  String get addonsStateQr;
+
+  /// No description provided for @addonsScanHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On your phone, open WhatsApp → Settings → Linked devices → Link a device, and scan this code. You only do this once.'**
+  String get addonsScanHelp;
+
+  /// No description provided for @whatsAppDirectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send directly, so WhatsApp is opening instead.'**
+  String get whatsAppDirectFailed;
+
+  /// No description provided for @whatsAppDirectNotOnWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This number isn\'t on WhatsApp.'**
+  String get whatsAppDirectNotOnWhatsApp;
+
+  /// No description provided for @addonsGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get add-ons: {email}'**
+  String addonsGet(String email);
+
+  /// No description provided for @addonsStateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked {number}'**
+  String addonsStateReady(String number);
+
+  /// No description provided for @addonsStateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error ({code})'**
+  String addonsStateError(String code);
+
+  /// No description provided for @whatsAppSentDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {name} on WhatsApp.'**
+  String whatsAppSentDirect(String name);
 }
 
 class _AppLocalizationsDelegate

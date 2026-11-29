@@ -6813,4 +6813,82 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aboutSupportCoffeeLabel =>
       'मुफ़्त और ओपन सोर्स। पसंद आया? एक कॉफ़ी पिलाइए';
+
+  @override
+  String get settingsNavAddonsLabel => 'ऐड-ऑन';
+
+  @override
+  String get addonsIntro =>
+      'ऐड-ऑन CrizaVoise में अतिरिक्त सुविधाएँ जोड़ते हैं। हर ऐड-ऑन ऐड-ऑन फ़ोल्डर में एक फ़ोल्डर के रूप में इंस्टॉल होता है और अपनी लाइसेंस की से खुलता है। इनके बिना भी CrizaVoise वैसे ही चलता है।';
+
+  @override
+  String get addonsOpenFolder => 'ऐड-ऑन फ़ोल्डर खोलें';
+
+  @override
+  String get addonsReload => 'फिर से लोड करें';
+
+  @override
+  String get addonsNone => 'अभी कोई ऐड-ऑन इंस्टॉल नहीं है।';
+
+  @override
+  String get addonsLicenseKey => 'लाइसेंस की';
+
+  @override
+  String get addonsAutoStart => 'CrizaVoise के साथ शुरू करें';
+
+  @override
+  String get addonsStart => 'शुरू करें';
+
+  @override
+  String get addonsStop => 'बंद करें';
+
+  @override
+  String get addonsUnlink => 'अनलिंक करें';
+
+  @override
+  String get addonsStartFailed =>
+      'ऐड-ऑन शुरू नहीं हो सका। उसका फ़ोल्डर और लाइसेंस की जाँचें।';
+
+  @override
+  String get addonsStateStopped => 'बंद';
+
+  @override
+  String get addonsStateLocked => 'मान्य लाइसेंस की चाहिए';
+
+  @override
+  String get addonsStateStarting => 'शुरू हो रहा है…';
+
+  @override
+  String get addonsStateQr => 'QR कोड स्कैन करें';
+
+  @override
+  String get addonsScanHelp =>
+      'फ़ोन पर WhatsApp खोलें → Settings → Linked devices → Link a device, और यह कोड स्कैन करें। यह सिर्फ़ एक बार करना है।';
+
+  @override
+  String get whatsAppDirectFailed =>
+      'सीधे नहीं भेज सके, इसलिए WhatsApp खुल रहा है।';
+
+  @override
+  String get whatsAppDirectNotOnWhatsApp => 'यह नंबर WhatsApp पर नहीं है।';
+
+  @override
+  String addonsGet(String email) {
+    return 'ऐड-ऑन पाएँ: $email';
+  }
+
+  @override
+  String addonsStateReady(String number) {
+    return 'लिंक है $number';
+  }
+
+  @override
+  String addonsStateError(String code) {
+    return 'त्रुटि ($code)';
+  }
+
+  @override
+  String whatsAppSentDirect(String name) {
+    return '$name को WhatsApp पर भेजा गया।';
+  }
 }

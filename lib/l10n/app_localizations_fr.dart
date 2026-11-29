@@ -6917,4 +6917,82 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aboutSupportCoffeeLabel =>
       'Free and open source. Like it? Buy me a coffee';
+
+  @override
+  String get settingsNavAddonsLabel => 'Add-ons';
+
+  @override
+  String get addonsIntro =>
+      'Add-ons add extra features to CrizaVoise. Each one is installed as a folder in the add-ons folder and unlocked with its own licence key. CrizaVoise works the same without them.';
+
+  @override
+  String get addonsOpenFolder => 'Open add-ons folder';
+
+  @override
+  String get addonsReload => 'Reload';
+
+  @override
+  String get addonsNone => 'No add-ons installed yet.';
+
+  @override
+  String get addonsLicenseKey => 'Licence key';
+
+  @override
+  String get addonsAutoStart => 'Start with CrizaVoise';
+
+  @override
+  String get addonsStart => 'Start';
+
+  @override
+  String get addonsStop => 'Stop';
+
+  @override
+  String get addonsUnlink => 'Unlink';
+
+  @override
+  String get addonsStartFailed =>
+      'The add-on could not start. Check its folder and licence key.';
+
+  @override
+  String get addonsStateStopped => 'Stopped';
+
+  @override
+  String get addonsStateLocked => 'Needs a valid licence key';
+
+  @override
+  String get addonsStateStarting => 'Starting…';
+
+  @override
+  String get addonsStateQr => 'Scan the QR code';
+
+  @override
+  String get addonsScanHelp =>
+      'On your phone, open WhatsApp → Settings → Linked devices → Link a device, and scan this code. You only do this once.';
+
+  @override
+  String get whatsAppDirectFailed =>
+      'Couldn\'t send directly, so WhatsApp is opening instead.';
+
+  @override
+  String get whatsAppDirectNotOnWhatsApp => 'This number isn\'t on WhatsApp.';
+
+  @override
+  String addonsGet(String email) {
+    return 'Get add-ons: $email';
+  }
+
+  @override
+  String addonsStateReady(String number) {
+    return 'Linked $number';
+  }
+
+  @override
+  String addonsStateError(String code) {
+    return 'Error ($code)';
+  }
+
+  @override
+  String whatsAppSentDirect(String name) {
+    return 'Sent to $name on WhatsApp.';
+  }
 }

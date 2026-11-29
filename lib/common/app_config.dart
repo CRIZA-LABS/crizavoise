@@ -60,7 +60,7 @@ class AppConfig {
   /// when either changes materially: users are asked to accept again.
   static const termsAsset = "TERMS.md";
   static const privacyAsset = "PRIVACY.md";
-  static const termsVersion = "2026-11-29.1";
+  static const termsVersion = "2026-11-29.2";
 
   /// Online licence check (tool/license-admin `/api/v1/status`). null = off:
   /// the app makes no licence network calls. Set to the hosted URL (e.g.
