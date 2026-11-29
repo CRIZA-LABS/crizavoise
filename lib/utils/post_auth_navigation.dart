@@ -15,9 +15,15 @@ import 'package:crizavoise/screens/onboarding/onboarding_screen.dart';
 ///
 /// Admins without a recovery code (accounts made before codes existed) are
 /// offered one first; "Later" asks again after two weeks.
-Future<void> navigateAfterAuth(
-    BuildContext context, WidgetRef ref, User user) async {
-  final completed = await ref
+///
+/// Providers are read through [context] (the screen on display now), never
+/// through the `ref` of the screen that started sign-in: after a
+/// pushReplacement that screen is gone, and its `ref` throws ("Cannot use ref
+/// after the widget was disposed"), which left new accounts stuck on the
+/// recovery code screen in 1.0.0.
+Future<void> navigateAfterAuth(BuildContext context, User user) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final completed = await container
       .read(settingsRepositoryProvider)
       .getSetting(SettingKey.onboardingCompleted);
   if (!context.mounted) return;
@@ -26,7 +32,7 @@ Future<void> navigateAfterAuth(
 
   if (user.isAdmin() && await _shouldOfferRecoveryCode(user)) {
     final code = await RecoveryCodeService.createFor(user.id);
-    final company = (await ref.read(companyInfoRepositoryProvider).getCompanyInfo())?.name;
+    final company = (await container.read(companyInfoRepositoryProvider).getCompanyInfo())?.name;
     if (!context.mounted) return;
     Navigator.pushReplacement(
       context,

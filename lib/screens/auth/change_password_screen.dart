@@ -114,7 +114,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         ),
       );
 
-      await navigateAfterAuth(context, ref, updatedUser ?? widget.user);
+      await navigateAfterAuth(context, updatedUser ?? widget.user);
     } catch (e) {
       if (!mounted) return;
       setState(() {

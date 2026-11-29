@@ -85,7 +85,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
           code: code,
           username: username,
           companyName: (company?.isNotEmpty ?? false) ? company : null,
-          onDone: () => navigateAfterAuth(ctx, ref, user),
+          onDone: () => navigateAfterAuth(ctx, user),
         ),
       ));
     } catch (_) {

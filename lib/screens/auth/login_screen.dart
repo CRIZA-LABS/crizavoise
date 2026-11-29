@@ -292,7 +292,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (cfg.isCloud) {
       if (!mounted) return;
-      await navigateAfterAuth(context, ref, user);
+      await navigateAfterAuth(context, user);
     } else if (!user.passwordChanged && !cfg.isCloud) {
       // Force password change
       if (!mounted) return;
@@ -304,7 +304,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       );
     } else {
       if (!mounted) return;
-      await navigateAfterAuth(context, ref, user);
+      await navigateAfterAuth(context, user);
     }
   }
 
