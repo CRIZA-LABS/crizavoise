@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:crizavoise/addons/addon_actions.dart';
 import 'package:crizavoise/common/common.dart';
 import 'package:crizavoise/services/backend_services.dart';
 
@@ -17,8 +18,11 @@ class AddonManifest {
   final List<String> entry;
   final Directory dir;
 
+  /// Raw `actions` from addon.json (see addon_actions.dart).
+  final List<Object?> actions;
+
   AddonManifest._(this.id, this.name, this.version, this.description, this.notice, this.protocol,
-      this.entry, this.dir);
+      this.entry, this.dir, this.actions);
 
   static AddonManifest? read(Directory dir) {
     try {
@@ -34,6 +38,7 @@ class AddonManifest {
         (j['protocol'] as num?)?.toInt() ?? 0,
         entry,
         dir,
+        (j['actions'] as List?) ?? const [],
       );
     } catch (_) {
       return null;
@@ -124,7 +129,8 @@ class AddonHost {
 
   bool isRunning(String id) => _running.containsKey(id);
 
-  Future<void> start(AddonManifest m) async {
+  /// [licenseKeyOverride] is for tests; the app uses the saved key.
+  Future<void> start(AddonManifest m, {String? licenseKeyOverride}) async {
     if (_running.containsKey(m.id)) return;
     final exe = p.join(m.dir.path, m.entry.first);
     final args = [
@@ -136,7 +142,7 @@ class AddonHost {
     final token = args[args.indexOf('--token') + 1];
     final process = await Process.start(exe, args,
         workingDirectory: m.dir.path,
-        environment: {'CRIZAVOISE_ADDON_KEY': await licenseKey(m.id)});
+        environment: {'CRIZAVOISE_ADDON_KEY': licenseKeyOverride ?? await licenseKey(m.id)});
     final ready = Completer<int>();
     process.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
       const tag = 'CRIZAVOISE_ADDON_READY ';
@@ -208,6 +214,18 @@ class AddonHost {
       return j['ok'] == true ? null : (j['error'] as String? ?? 'failed');
     } catch (_) {
       return 'failed';
+    }
+  }
+
+  /// Runs an add-on action (`POST /v1/actions/<id>`); the add-on answers with a PDF or an error code.
+  Future<AddonActionResult> runAction(String addonId, String actionId, Map<String, Object?> payload) async {
+    final r = _running[addonId];
+    if (r == null) return const AddonActionResult(error: 'not_running');
+    try {
+      final res = await _post(r, '/v1/actions/$actionId', payload).timeout(const Duration(minutes: 3));
+      return AddonActionResult.fromBody(res.body);
+    } catch (_) {
+      return const AddonActionResult(error: 'failed');
     }
   }
 

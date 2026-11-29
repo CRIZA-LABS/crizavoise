@@ -23,4 +23,33 @@ void main() {
     expect(host.isRunning(m.id), isFalse);
     expect((await host.status(m.id)).state, 'stopped');
   }, skip: dir == null ? 'set ADDON_DIR to run' : false, timeout: const Timeout(Duration(minutes: 1)));
+
+  // Barcode Labels through the action protocol, with a real licence key:
+  //   LABELS_DIR=.../dist/barcode-labels LABELS_KEY=CVA1... flutter test test/addon_host_e2e_test.dart
+  final labelsDir = Platform.environment['LABELS_DIR'];
+  final labelsKey = Platform.environment['LABELS_KEY'];
+  test('runs the Barcode Labels action and gets a PDF', () async {
+    final m = AddonManifest.read(Directory(labelsDir!))!;
+    final host = AddonHost.instance;
+    await host.start(m, licenseKeyOverride: labelsKey);
+    expect((await host.status(m.id)).state, 'ready');
+    final r = await host.runAction(m.id, 'print-labels', {
+      'items': [
+        {'name': 'Bosch Drill', 'price': 2999, 'barcode': '8901234567890'},
+        {'name': 'Drill bit', 'price': 99, 'quickCode': 'DB8'},
+        {'name': 'No code', 'price': 1},
+      ],
+      'options': {'layout': 'a4-65', 'copies': 'one', 'price': true},
+      'currency': '₹',
+    });
+    expect(r.error, isNull);
+    expect(String.fromCharCodes(r.pdf!.take(5)), '%PDF-');
+    await host.stop(m.id);
+    // A wrong key keeps the action locked.
+    await host.start(m, licenseKeyOverride: 'CVA1.bad.key');
+    expect((await host.status(m.id)).state, 'locked');
+    expect((await host.runAction(m.id, 'print-labels', {'items': []})).error, 'locked');
+    await host.stop(m.id);
+  }, skip: labelsDir == null || labelsKey == null ? 'set LABELS_DIR and LABELS_KEY to run' : false,
+      timeout: const Timeout(Duration(minutes: 1)));
 }

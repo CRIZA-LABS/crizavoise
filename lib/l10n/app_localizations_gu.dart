@@ -6871,4 +6871,20 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get productBarcodeTaken => 'આ બારકોડ બીજી પ્રોડક્ટમાં પહેલેથી છે.';
+
+  @override
+  String get addonsSearchProducts => 'પ્રોડક્ટ શોધો';
+
+  @override
+  String get addonsCreate => 'બનાવો';
+
+  @override
+  String addonsSelectAll(int count) {
+    return 'બધું પસંદ કરો ($count પસંદ કર્યા)';
+  }
+
+  @override
+  String addonsActionFailed(String code) {
+    return 'ઍડ-ઑન આ કરી શક્યું નહીં ($code).';
+  }
 }

@@ -11688,6 +11688,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another product already has this barcode.'**
   String get productBarcodeTaken;
+
+  /// No description provided for @addonsSearchProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get addonsSearchProducts;
+
+  /// No description provided for @addonsCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get addonsCreate;
+
+  /// No description provided for @addonsSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all ({count} selected)'**
+  String addonsSelectAll(int count);
+
+  /// No description provided for @addonsActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The add-on could not do this ({code}).'**
+  String addonsActionFailed(String code);
 }
 
 class _AppLocalizationsDelegate

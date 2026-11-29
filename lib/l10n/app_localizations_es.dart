@@ -6994,4 +6994,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get productBarcodeTaken => 'Another product already has this barcode.';
+
+  @override
+  String get addonsSearchProducts => 'Search products';
+
+  @override
+  String get addonsCreate => 'Create';
+
+  @override
+  String addonsSelectAll(int count) {
+    return 'Select all ($count selected)';
+  }
+
+  @override
+  String addonsActionFailed(String code) {
+    return 'The add-on could not do this ($code).';
+  }
 }

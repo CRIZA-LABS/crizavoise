@@ -3909,5 +3909,11 @@
   "@whatsAppSentDirect": {"placeholders": {"name": {"type": "String"}}},
   "productBarcodeLabel": "Barcode",
   "productBarcodeHelper": "Scan it here with a barcode scanner, or type the number printed on the pack. Scanning it while billing adds this product.",
-  "productBarcodeTaken": "Another product already has this barcode."
+  "productBarcodeTaken": "Another product already has this barcode.",
+  "addonsSearchProducts": "Search products",
+  "addonsCreate": "Create",
+  "addonsSelectAll": "Select all ({count} selected)",
+  "@addonsSelectAll": {"placeholders": {"count": {"type": "int"}}},
+  "addonsActionFailed": "The add-on could not do this ({code}).",
+  "@addonsActionFailed": {"placeholders": {"code": {"type": "String"}}}
 }

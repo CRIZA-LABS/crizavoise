@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:crizavoise/addons/addon_actions.dart';
 import 'package:crizavoise/widgets/barcode_field.dart';
 import 'package:crizavoise/common/app_config.dart';
 import 'package:crizavoise/widgets/product_photo.dart';
@@ -1975,6 +1976,8 @@ class _ProductManagementScreenV2State
                 icon: const Icon(Icons.file_download_outlined, size: 16),
                 label: Text(AppLocalizations.of(context)!.actionExport),
               ),
+              // Actions of installed add-ons, e.g. "Print barcode labels"; hidden when there are none.
+              ProductAddonActionsButton(loadProducts: () => ref.read(productRepositoryProvider).getAllProducts()),
               if (widget.user.isAdmin())
                 PopupMenuButton<String>(
                   tooltip: AppLocalizations.of(context)!

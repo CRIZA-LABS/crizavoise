@@ -6902,4 +6902,20 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get productBarcodeTaken =>
       'यह बारकोड किसी दूसरे प्रोडक्ट में पहले से है।';
+
+  @override
+  String get addonsSearchProducts => 'प्रोडक्ट खोजें';
+
+  @override
+  String get addonsCreate => 'बनाएँ';
+
+  @override
+  String addonsSelectAll(int count) {
+    return 'सभी चुनें ($count चुने गए)';
+  }
+
+  @override
+  String addonsActionFailed(String code) {
+    return 'ऐड-ऑन यह नहीं कर सका ($code)।';
+  }
 }
