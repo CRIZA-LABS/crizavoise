@@ -6984,4 +6984,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String addonsUpdateTo(String version) {
     return 'Update to $version';
   }
+
+  @override
+  String get addonsKeyOtherDevice =>
+      'This key is for another computer. Ask for a key with this computer\'s code (below).';
+
+  @override
+  String get addonsDeviceCodeCopied => 'Computer code copied.';
+
+  @override
+  String addonsDeviceCode(String code) {
+    return 'This computer\'s code: $code';
+  }
 }

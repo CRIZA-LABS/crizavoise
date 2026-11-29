@@ -7008,4 +7008,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String addonsUpdateTo(String version) {
     return '$version पर अपडेट करें';
   }
+
+  @override
+  String get addonsKeyOtherDevice =>
+      'यह की किसी दूसरे कंप्यूटर के लिए है। इस कंप्यूटर के कोड (नीचे) के साथ की माँगें।';
+
+  @override
+  String get addonsDeviceCodeCopied => 'कंप्यूटर कोड कॉपी हो गया।';
+
+  @override
+  String addonsDeviceCode(String code) {
+    return 'इस कंप्यूटर का कोड: $code';
+  }
 }

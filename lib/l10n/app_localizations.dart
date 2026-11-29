@@ -11856,6 +11856,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update to {version}'**
   String addonsUpdateTo(String version);
+
+  /// No description provided for @addonsKeyOtherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is for another computer. Ask for a key with this computer\'s code (below).'**
+  String get addonsKeyOtherDevice;
+
+  /// No description provided for @addonsDeviceCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer code copied.'**
+  String get addonsDeviceCodeCopied;
+
+  /// No description provided for @addonsDeviceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer\'s code: {code}'**
+  String addonsDeviceCode(String code);
 }
 
 class _AppLocalizationsDelegate

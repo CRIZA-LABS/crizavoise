@@ -1788,5 +1788,8 @@
   "addonsKeyValid": "{name} के लिए लाइसेंस: {addons}, {until} तक।",
   "addonsKeyExpired": "यह की {date} को समाप्त हो गई।",
   "addonsInstalledVersion": "इंस्टॉल {version}",
-  "addonsUpdateTo": "{version} पर अपडेट करें"
+  "addonsUpdateTo": "{version} पर अपडेट करें",
+  "addonsKeyOtherDevice": "यह की किसी दूसरे कंप्यूटर के लिए है। इस कंप्यूटर के कोड (नीचे) के साथ की माँगें।",
+  "addonsDeviceCodeCopied": "कंप्यूटर कोड कॉपी हो गया।",
+  "addonsDeviceCode": "इस कंप्यूटर का कोड: {code}"
 }

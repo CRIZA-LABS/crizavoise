@@ -3946,5 +3946,9 @@
   "addonsInstalledVersion": "Installed {version}",
   "@addonsInstalledVersion": {"placeholders": {"version": {"type": "String"}}},
   "addonsUpdateTo": "Update to {version}",
-  "@addonsUpdateTo": {"placeholders": {"version": {"type": "String"}}}
+  "@addonsUpdateTo": {"placeholders": {"version": {"type": "String"}}},
+  "addonsKeyOtherDevice": "This key is for another computer. Ask for a key with this computer's code (below).",
+  "addonsDeviceCodeCopied": "Computer code copied.",
+  "addonsDeviceCode": "This computer's code: {code}",
+  "@addonsDeviceCode": {"placeholders": {"code": {"type": "String"}}}
 }

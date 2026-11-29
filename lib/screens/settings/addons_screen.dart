@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:qr/qr.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:crizavoise/addons/addon_host.dart';
 import 'package:crizavoise/addons/addon_store.dart';
+import 'package:crizavoise/addons/device_code.dart';
 import 'package:crizavoise/common/app_config.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/theme/tokens.dart';
@@ -28,6 +30,7 @@ class _AddonsScreenState extends State<AddonsScreen> {
   late final AddonStore _store = widget.store ?? AddonStore();
   final _keyCtrl = TextEditingController();
   AddonKeyInfo? _key;
+  String? _deviceCode; // this computer's code, for keys locked to it
   StoreCatalog? _catalog;
   String? _storeError; // offline | bad_signature
   bool _loadingStore = true;
@@ -53,6 +56,8 @@ class _AddonsScreenState extends State<AddonsScreen> {
   }
 
   Future<void> _loadKey() async {
+    final code = await thisDeviceCode();
+    if (mounted) setState(() => _deviceCode = code);
     _keyCtrl.text = await _host.sharedKey();
     final info = _keyCtrl.text.trim().isEmpty ? null : await AddonKeyInfo.check(_keyCtrl.text);
     if (mounted) setState(() => _key = info);
@@ -112,7 +117,7 @@ class _AddonsScreenState extends State<AddonsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final text = _keyCtrl.text.trim();
     final info = text.isEmpty ? null : await AddonKeyInfo.check(text);
-    if (info != null && !info.valid && info.reason != 'expired') {
+    if (info != null && !info.valid && info.reason != 'expired' && info.reason != 'other_device') {
       setState(() => _key = info);
       return;
     }
@@ -213,8 +218,10 @@ class _AddonsScreenState extends State<AddonsScreen> {
     }
   }
 
-  void _askForKey(String what) => launchUrl(Uri.parse(
-      'mailto:${AppConfig.businessEmail}?subject=${Uri.encodeComponent('CrizaVoise add-on key: $what')}'));
+  // The email carries this computer's code, so a key can be locked to it.
+  void _askForKey(String what) => launchUrl(Uri.parse('mailto:${AppConfig.businessEmail}'
+      '?subject=${Uri.encodeComponent('CrizaVoise add-on key: $what')}'
+      '${_deviceCode == null ? '' : '&body=${Uri.encodeComponent('Computer code: $_deviceCode')}'}'));
 
   @override
   Widget build(BuildContext context) {
@@ -285,7 +292,11 @@ class _AddonsScreenState extends State<AddonsScreen> {
         line = l10n.addonsKeyValid(k.name ?? '', names, k.expires ?? l10n.addonsKeyNoExpiry);
         color = CrizaTokens.of(context).success;
       } else {
-        line = k.reason == 'expired' ? l10n.addonsKeyExpired(k.expires ?? '') : l10n.addonsKeyInvalid;
+        line = switch (k.reason) {
+          'expired' => l10n.addonsKeyExpired(k.expires ?? ''),
+          'other_device' => l10n.addonsKeyOtherDevice,
+          _ => l10n.addonsKeyInvalid,
+        };
         color = scheme.error;
       }
     }
@@ -316,6 +327,26 @@ class _AddonsScreenState extends State<AddonsScreen> {
           if (line != null) ...[
             const SizedBox(height: CvSpace.sm),
             Text(line, style: TextStyle(color: color)),
+          ],
+          if (_deviceCode != null) ...[
+            const SizedBox(height: CvSpace.sm),
+            Row(children: [
+              Icon(Icons.computer_rounded, size: 18, color: scheme.onSurfaceVariant),
+              const SizedBox(width: CvSpace.xs),
+              Flexible(
+                child: Text(l10n.addonsDeviceCode(_deviceCode!),
+                    style: TextStyle(color: scheme.onSurfaceVariant)),
+              ),
+              IconButton(
+                tooltip: l10n.actionCopy,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.copy_rounded, size: 16),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: _deviceCode!));
+                  _snack(l10n.addonsDeviceCodeCopied);
+                },
+              ),
+            ]),
           ],
         ]),
       ),

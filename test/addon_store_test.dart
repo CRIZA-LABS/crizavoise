@@ -148,6 +148,17 @@ void main() {
     final forged = await AddonKeyInfo.check(await key('*', by: await Ed25519().newKeyPair()), publicKey: publicKey);
     expect([forged.valid, forged.reason], [false, 'signature']);
     expect((await AddonKeyInfo.check('hello')).reason, 'format');
+
+    // Locked to computers: works on a listed one, not elsewhere.
+    Future<String> locked(List<String> codes) async {
+      final payload = utf8.encode(jsonEncode({'a': '*', 'n': 'Shop', 'i': '2026-11-30', 'e': null, 'd': codes}));
+      final sig = await Ed25519().sign(payload, keyPair: keys);
+      return 'CVA1.${base64Url.encode(payload).replaceAll('=', '')}.${base64Url.encode(sig.bytes).replaceAll('=', '')}';
+    }
+    final lockedKey = await locked(['AR7JW-YCMED', 'ZZZZZ-ZZZZZ']);
+    expect((await AddonKeyInfo.check(lockedKey, publicKey: publicKey, thisDevice: 'AR7JW-YCMED')).valid, isTrue);
+    final elsewhere = await AddonKeyInfo.check(lockedKey, publicKey: publicKey, thisDevice: 'AAAAA-BBBBB');
+    expect([elsewhere.valid, elsewhere.reason], [false, 'other_device']);
   });
 
   test('the real store catalog is signed by Criza Labs', () async {

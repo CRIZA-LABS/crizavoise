@@ -337,5 +337,8 @@
   "addonsKeyValid": "{name} માટે લાઇસન્સ: {addons}, {until} સુધી.",
   "addonsKeyExpired": "આ કી {date}એ પૂરી થઈ.",
   "addonsInstalledVersion": "ઇન્સ્ટોલ {version}",
-  "addonsUpdateTo": "{version} પર અપડેટ કરો"
+  "addonsUpdateTo": "{version} પર અપડેટ કરો",
+  "addonsKeyOtherDevice": "આ કી બીજા કમ્પ્યુટર માટે છે. આ કમ્પ્યુટરના કોડ (નીચે) સાથે કી માગો.",
+  "addonsDeviceCodeCopied": "કમ્પ્યુટર કોડ કૉપિ થયો.",
+  "addonsDeviceCode": "આ કમ્પ્યુટરનો કોડ: {code}"
 }

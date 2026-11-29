@@ -6977,4 +6977,16 @@ class AppLocalizationsGu extends AppLocalizations {
   String addonsUpdateTo(String version) {
     return '$version પર અપડેટ કરો';
   }
+
+  @override
+  String get addonsKeyOtherDevice =>
+      'આ કી બીજા કમ્પ્યુટર માટે છે. આ કમ્પ્યુટરના કોડ (નીચે) સાથે કી માગો.';
+
+  @override
+  String get addonsDeviceCodeCopied => 'કમ્પ્યુટર કોડ કૉપિ થયો.';
+
+  @override
+  String addonsDeviceCode(String code) {
+    return 'આ કમ્પ્યુટરનો કોડ: $code';
+  }
 }

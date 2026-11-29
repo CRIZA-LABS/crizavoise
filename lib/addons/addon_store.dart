@@ -9,6 +9,7 @@ import 'package:http/io_client.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:crizavoise/addons/addon_host.dart';
+import 'package:crizavoise/addons/device_code.dart';
 
 /// Add-on public key (Ed25519, raw 32 bytes): signs the store catalog and add-on licence keys. The private key is
 /// kept by Criza Labs (crizavoise-addons/.secrets); this is the same key as in the add-ons' shared/license.js.
@@ -51,12 +52,15 @@ class AddonKeyInfo {
   final bool valid;
   final String? name, expires, reason;
   final List<String> addons; // ids, or ['*'] for every add-on
-  const AddonKeyInfo({required this.valid, this.name, this.expires, this.reason, this.addons = const []});
+  final List<String> devices; // computer codes the key is locked to; empty = any computer
+  const AddonKeyInfo(
+      {required this.valid, this.name, this.expires, this.reason, this.addons = const [], this.devices = const []});
 
   bool covers(String id) => valid && (addons.contains('*') || addons.contains(id));
   bool get expired => expires != null && DateTime.now().toIso8601String().substring(0, 10).compareTo(expires!) > 0;
 
-  static Future<AddonKeyInfo> check(String key, {List<int>? publicKey}) async {
+  /// [thisDevice] is for tests; the app uses this computer's code.
+  static Future<AddonKeyInfo> check(String key, {List<int>? publicKey, String? thisDevice}) async {
     final parts = key.trim().split('.');
     if (parts.length != 3 || parts[0] != 'CVA1') return const AddonKeyInfo(valid: false, reason: 'format');
     try {
@@ -68,10 +72,17 @@ class AddonKeyInfo {
       final j = jsonDecode(utf8.decode(payload)) as Map<String, dynamic>;
       final a = j['a'];
       final ids = a is List ? a.map((e) => e.toString()).toList() : [a.toString()];
-      final info = AddonKeyInfo(valid: true, name: j['n'] as String?, expires: j['e'] as String?, addons: ids);
-      return info.expired
-          ? AddonKeyInfo(valid: false, reason: 'expired', name: info.name, expires: info.expires, addons: ids)
-          : info;
+      final d = j['d'];
+      final devices = d == null ? <String>[] : (d is List ? d : [d]).map((e) => normalizeDeviceCode(e.toString())).toList();
+      final info = AddonKeyInfo(valid: true, name: j['n'] as String?, expires: j['e'] as String?, addons: ids, devices: devices);
+      AddonKeyInfo bad(String reason) =>
+          AddonKeyInfo(valid: false, reason: reason, name: info.name, expires: info.expires, addons: ids, devices: devices);
+      if (info.expired) return bad('expired');
+      if (devices.isNotEmpty) {
+        final mine = thisDevice ?? await thisDeviceCode();
+        if (mine == null || !devices.contains(mine)) return bad('other_device');
+      }
+      return info;
     } catch (_) {
       return const AddonKeyInfo(valid: false, reason: 'format');
     }
