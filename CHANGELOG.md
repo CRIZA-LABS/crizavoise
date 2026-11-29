@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 — 2026-11-30
+
+### Changed
+- **Shorter product form.** Quick code and Barcode sit side by side in the New and Edit product forms, with shorter hints.
+
 ## 1.1.2 — 2026-11-30
 
 ### Changed
