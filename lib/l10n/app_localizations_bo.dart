@@ -6783,4 +6783,15 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get appInfoAutoUpdateHelp =>
       'Once a day the app asks GitHub for the newest version number. Nothing about you or your business is sent. Install an update from the download page; your data stays.';
+
+  @override
+  String get pdfTemplateCrizaName => 'Criza';
+
+  @override
+  String get pdfTemplateCrizaDescription =>
+      'Clean, modern house style: quiet letterhead, amount-due card, light table with aligned numbers.';
+
+  @override
+  String get aboutSupportCoffeeLabel =>
+      'Free and open source. Like it? Buy me a coffee';
 }

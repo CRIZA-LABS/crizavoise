@@ -11,6 +11,9 @@ import 'package:crizavoise/l10n/app_localizations.dart';
 /// live in this static data).
 final templateCatalog = [
   {
+    "template": InvoiceTemplate.criza,
+  },
+  {
     "template": InvoiceTemplate.gridClassic,
   },
   {
@@ -43,6 +46,7 @@ String templateName(BuildContext context, InvoiceTemplate template) {
     InvoiceTemplate.compact => l10n.pdfTemplateCompactName,
     InvoiceTemplate.thermal => l10n.pdfTemplateThermalName,
     InvoiceTemplate.gridClassic => l10n.pdfTemplateGridClassicName,
+    InvoiceTemplate.criza => l10n.pdfTemplateCrizaName,
   };
 }
 
@@ -56,6 +60,7 @@ String templateDescription(BuildContext context, InvoiceTemplate template) {
     InvoiceTemplate.compact => l10n.pdfTemplateCompactDescription,
     InvoiceTemplate.thermal => l10n.pdfTemplateThermalDescription,
     InvoiceTemplate.gridClassic => l10n.pdfTemplateGridClassicDescription,
+    InvoiceTemplate.criza => l10n.pdfTemplateCrizaDescription,
   };
 }
 
@@ -244,6 +249,7 @@ class TemplatePreviewSketch extends StatelessWidget {
         InvoiceTemplate.compact => _compact(),
         InvoiceTemplate.thermal => _thermal(detailed: thermalDetailedTemplate),
         InvoiceTemplate.gridClassic => _gridClassic(),
+        InvoiceTemplate.criza => _criza(),
       },
     );
   }
@@ -364,6 +370,66 @@ class TemplatePreviewSketch extends StatelessWidget {
         _totals(),
         Flexible(child: SizedBox(height: showDetails ? 18 : 2)),
         Container(height: showDetails ? 34 : 7, color: themeColor),
+      ],
+    );
+  }
+
+  Widget _criza() {
+    final d = showDetails;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _line(.6, height: d ? 11 : 3, color: const Color(0xFF121316)),
+                  SizedBox(height: d ? 6 : 2),
+                  _line(.8, height: d ? 5 : 2),
+                ],
+              ),
+            ),
+            SizedBox(width: d ? 16 : 4),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Container(width: d ? 54 : 12, height: d ? 12 : 3, color: const Color(0xFF121316)),
+                SizedBox(width: d ? 3 : 1),
+                Container(
+                  width: d ? 6 : 2,
+                  height: d ? 6 : 2,
+                  decoration: BoxDecoration(color: themeColor, shape: BoxShape.circle),
+                ),
+              ],
+            ),
+          ],
+        ),
+        SizedBox(height: d ? 12 : 3),
+        Container(height: d ? 2 : 1, color: const Color(0xFF121316)),
+        SizedBox(height: d ? 12 : 3),
+        Row(
+          children: [
+            Expanded(child: _line(.5)),
+            Container(
+              width: d ? 90 : 20,
+              height: d ? 30 : 7,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF6F6F7),
+                border: Border(left: BorderSide(color: themeColor, width: d ? 3 : 1)),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: d ? 14 : 3),
+        for (var i = 0; i < 4; i++) ...[
+          _line(1, height: d ? 1 : 0.6, color: const Color(0xFFDCDDE0)),
+          SizedBox(height: d ? 12 : 3),
+        ],
+        const Spacer(),
+        Align(alignment: Alignment.centerRight, child: SizedBox(width: d ? 140 : 30, child: _line(1))),
       ],
     );
   }

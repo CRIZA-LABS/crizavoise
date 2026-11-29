@@ -1154,6 +1154,7 @@ Color _defaultThemeColor(InvoiceTemplate template) {
     InvoiceTemplate.compact => const Color(0xFF000000),
     InvoiceTemplate.thermal => const Color(0xFF000000),
     InvoiceTemplate.gridClassic => const Color(0xFF000000),
+    InvoiceTemplate.criza => const Color(0xFFC8231C),
   };
 }
 

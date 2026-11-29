@@ -8,7 +8,7 @@ class AppConfig {
 
   /// Product name, exactly as written in the brand sheet.
   static const name = "CrizaVoise";
-  static const version = "v1.0.1";
+  static const version = "v1.0.2";
 
   /// Maker credit line. Never imply Criza Labs wrote the original codebase.
   static const maker = "Criza Labs";
@@ -16,6 +16,11 @@ class AppConfig {
   static const madeBy = "Made by Criza Labs";
   static const website = "https://criza.dev";
   static const websiteLabel = "criza.dev";
+
+  /// Optional support for AbrarAli S., who builds CrizaVoise (owner decision
+  /// 2026-11-18/29). One quiet row in Settings -> App info; never a popup.
+  static const supportUrl = "https://buymeacoffee.com/abraralis";
+  static const supportUrlLabel = "buymeacoffee.com/abraralis";
 
   /// In-app support, help, bug reports, "Contact us", the support banner,
   /// error-report screens and the FAQ footer.

@@ -165,6 +165,8 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen> {
                             l10n.appInfoDeveloperLabel, AppConfig.makerCredit),
                         _linkRow(Icons.language_rounded, AppConfig.madeBy,
                             AppConfig.websiteLabel, openCrizaWebsite),
+                        _linkRow(Icons.coffee_rounded, l10n.aboutSupportCoffeeLabel,
+                            AppConfig.supportUrlLabel, openSupportPage),
                       ]),
                     ),
                   ],

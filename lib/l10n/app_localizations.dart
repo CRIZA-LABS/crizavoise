@@ -11520,6 +11520,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Once a day the app asks GitHub for the newest version number. Nothing about you or your business is sent. Install an update from the download page; your data stays.'**
   String get appInfoAutoUpdateHelp;
+
+  /// No description provided for @pdfTemplateCrizaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Criza'**
+  String get pdfTemplateCrizaName;
+
+  /// No description provided for @pdfTemplateCrizaDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean, modern house style: quiet letterhead, amount-due card, light table with aligned numbers.'**
+  String get pdfTemplateCrizaDescription;
+
+  /// No description provided for @aboutSupportCoffeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free and open source. Like it? Buy me a coffee'**
+  String get aboutSupportCoffeeLabel;
 }
 
 class _AppLocalizationsDelegate

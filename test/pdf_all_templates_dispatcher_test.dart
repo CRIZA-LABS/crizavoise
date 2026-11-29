@@ -92,6 +92,8 @@ extension InvoiceTemplateExtension on InvoiceTemplate {
         return 'Thermal Receipt';
       case InvoiceTemplate.gridClassic:
         return 'Grid Classic';
+      case InvoiceTemplate.criza:
+        return 'Criza';
     }
   }
 }

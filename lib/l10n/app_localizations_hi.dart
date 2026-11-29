@@ -6802,4 +6802,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get appInfoAutoUpdateHelp =>
       'दिन में एक बार ऐप GitHub से नया वर्ज़न नंबर पूछता है। आपकी या आपके व्यापार की कोई जानकारी नहीं भेजी जाती। अपडेट डाउनलोड पेज से इंस्टॉल करें; आपका डेटा सुरक्षित रहता है।';
+
+  @override
+  String get pdfTemplateCrizaName => 'क्रिज़ा';
+
+  @override
+  String get pdfTemplateCrizaDescription =>
+      'साफ़ और आधुनिक शैली: सादा लेटरहेड, देय राशि कार्ड, हल्की तालिका और सीधे अंक।';
+
+  @override
+  String get aboutSupportCoffeeLabel =>
+      'मुफ़्त और ओपन सोर्स। पसंद आया? एक कॉफ़ी पिलाइए';
 }

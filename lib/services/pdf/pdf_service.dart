@@ -24,6 +24,7 @@ import 'pdf_widgets.dart';
 import 'pdf_template_classic.dart';
 import 'pdf_template_minimal.dart';
 import 'pdf_template_modern.dart';
+import 'pdf_template_criza.dart';
 import 'pdf_template_executive.dart';
 import 'pdf_template_compact.dart';
 import 'pdf_template_thermal.dart';
@@ -414,6 +415,69 @@ class PDFService {
         ));
       case InvoiceTemplate.minimal:
         pdf.addPage(buildMinimalTemplate(
+          invoice,
+          s.company,
+          currencySymbol,
+          s.prefixFor(invoice.type),
+          showCustomerBusinessName: s.showCustomerBusinessName,
+          showCustomerAddress: s.showCustomerAddress,
+          showCustomerPhone: s.showCustomerPhone,
+          showCustomerEmail: s.showCustomerEmail,
+          showCustomerGstin: s.showCustomerGstin,
+          customerFields: s.customerFields,
+          showTimeInPdf: s.showTimeInPdf,
+          pdfTimeFormat: s.pdfTimeFormat,
+          upiId: effectiveUpiId,
+          showUpiQr: showUpiQr,
+          showGst: s.showGst,
+          showSlNo: s.showSlNo,
+          showQuantity: s.showQuantity,
+          showDiscount: s.showDiscount,
+          showTypeTag: s.showTypeTag,
+          showAliasName: s.showAliasName,
+          showDescription: s.showDescription,
+          descriptionNewLine: s.descriptionNewLine,
+          businessType: s.businessType,
+          bankAccount: effectiveBank,
+          datePattern: s.datePattern,
+          logoPosition: s.logoPosition,
+          logoSizePx: s.logoSizePx,
+          logoBytes: s.logoBytes,
+          thankYouNote: s.thankYouNote,
+          showFooterBranding: s.showFooterBranding,
+          themeColor: s.themeColor,
+          signatureBytes: s.signatureBytes,
+          signaturePosition: s.signaturePosition,
+          signatureSizePx: s.signatureSizePx,
+          previousBalanceDue: effectivePreviousBalance,
+          pageFormat: s.pageFormat,
+          metadataColumns: s.metadataColumns,
+          fontSizeScale: s.fontSizeScale,
+          companyNameScale: s.companyNameScale,
+          docTitleScale: s.docTitleScale,
+          tableHeaderScale: s.tableHeaderScale,
+          tableItemsScale: s.tableItemsScale,
+          totalsScale: s.totalsScale,
+          pdfTheme: pdfTheme,
+          watermarkBytes: s.watermarkBytes,
+          watermarkOpacity: s.watermarkOpacity,
+          watermarkFullPage: s.watermarkFullPage,
+          showCgstSgst: effectiveShowCgstSgst,
+          showIgst: showIgst,
+          showTaxColumn: s.showTaxColumn,
+          showRoundOff: s.showRoundOff,
+          showLeadingZeros: s.showLeadingZeros,
+          showPhone: s.showPhone,
+          showEmail: s.showEmail,
+          showCompanyName: s.showCompanyName,
+          showPan: s.showPan,
+          showFssai: s.showFssai,
+          showWebsite: s.showWebsite,
+          showAddress: s.showAddress,
+          showLogo: s.showLogo,
+        ));
+      case InvoiceTemplate.criza:
+        pdf.addPage(buildCrizaTemplate(
           invoice,
           s.company,
           currencySymbol,

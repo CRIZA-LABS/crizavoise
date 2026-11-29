@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-11-29
+
+### New
+- **"Criza" PDF template**, the new house style: a quiet letterhead, the document title with the Criza red dot, an "Amount due" card, a light table with hairline rows and right-aligned numbers, and the thank-you note in the footer. Works with every PDF setting (logo, GST split, UPI QR, bank details, signature, watermark, text sizes). Settings → PDF → Templates.
+- **Support the developer**: a quiet "Buy me a coffee" link in Settings → App info. The app stays free; no popups.
+
 ## 1.0.1 — 2026-11-29
 
 ### Fixed

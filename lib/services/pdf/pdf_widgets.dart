@@ -791,10 +791,15 @@ pw.Widget buildInvoiceTable(Invoice invoice,
   // gridClassic centers its Sl No/Qty/Price/Tax columns and right-aligns
   // Discount/Total; every other template keeps the default left alignment
   // unchanged.
-  final pw.TextAlign centerOnGridClassic =
+  // criza right-aligns every number column so amounts line up.
+  final bool isCriza = template == InvoiceTemplate.criza;
+  final pw.TextAlign slNoAlign =
       template == InvoiceTemplate.gridClassic ? pw.TextAlign.center : pw.TextAlign.left;
+  final pw.TextAlign centerOnGridClassic = template == InvoiceTemplate.gridClassic
+      ? pw.TextAlign.center
+      : (isCriza ? pw.TextAlign.right : pw.TextAlign.left);
   final pw.TextAlign rightOnGridClassic =
-      template == InvoiceTemplate.gridClassic ? pw.TextAlign.right : pw.TextAlign.left;
+      template == InvoiceTemplate.gridClassic || isCriza ? pw.TextAlign.right : pw.TextAlign.left;
 
   int col = 0;
   final Map<int, pw.TableColumnWidth> colWidths = {
@@ -887,16 +892,21 @@ pw.Widget buildInvoiceTable(Invoice invoice,
   // Header row can be sized separately (PDF section size); defaults to rows.
   final headerFontSize = tableHeaderFontSize ?? tableFontSize;
   final headerRow = pw.TableRow(
-    decoration: (template == InvoiceTemplate.gridClassic) ? null : pw.BoxDecoration(color: headerColor),
+    decoration: (template == InvoiceTemplate.gridClassic)
+        ? null
+        : isCriza
+            ? const pw.BoxDecoration(
+                border: pw.Border(bottom: pw.BorderSide(color: PdfColors.black, width: 0.9)))
+            : pw.BoxDecoration(color: headerColor),
     children: [
       if (showSlNo)
-        buildTableCell('Sl No',
+        buildTableCell(isCriza ? '#' : 'Sl No',
             isHeader: true,
             textColor: textColor,
             fontSize: headerFontSize,
             cellPaddingH: cellPaddingH,
             cellPaddingV: cellPaddingV,
-            textAlign: centerOnGridClassic),
+            textAlign: slNoAlign),
       buildTableCell('Item Name',
           isHeader: true,
           textColor: textColor,
@@ -986,7 +996,7 @@ pw.Widget buildInvoiceTable(Invoice invoice,
 
   final itemWidgets = <pw.Widget>[];
   invoice.items.asMap().forEach((index, item) {
-    final rowColor = (template == InvoiceTemplate.gridClassic)
+    final rowColor = (template == InvoiceTemplate.gridClassic || isCriza)
         ? null
         : (index % 2 == 0 ? PdfColors.white : PdfColors.grey100);
     // Per-line note if typed, else the product's snapshotted description.
@@ -1004,7 +1014,7 @@ pw.Widget buildInvoiceTable(Invoice invoice,
               fontSize: tableFontSize,
               cellPaddingH: cellPaddingH,
               cellPaddingV: cellPaddingV,
-              textAlign: centerOnGridClassic),
+              textAlign: slNoAlign),
         pw.Padding(
           padding: pw.EdgeInsets.symmetric(
             horizontal: cellPaddingH,
@@ -1140,7 +1150,9 @@ pw.Widget buildInvoiceTable(Invoice invoice,
               left: border.left,
               right: border.right,
               verticalInside: border.verticalInside,
-              bottom: isLastItem ? border.bottom : pw.BorderSide.none,
+              // criza has no next-row top border, so each description row
+              // closes its own item with the hairline.
+              bottom: isLastItem || isCriza ? border.bottom : pw.BorderSide.none,
             );
       itemWidgets.add(pw.Table(
         columnWidths: showSlNo

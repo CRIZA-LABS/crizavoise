@@ -31,6 +31,7 @@ enum InvoiceTemplate {
   compact, // A6-optimized compact/receipt template
   thermal, // 80mm/58mm thermal receipt template
   gridClassic, // Bordered grid "old style" bill, adaptive A4/A5/A6
+  criza, // CrizaVoise house style: quiet letterhead, amount-due card, light table (A4)
 }
 
 class ProductUnits {

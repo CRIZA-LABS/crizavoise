@@ -69,6 +69,11 @@ Future<bool> openContact(ContactChannel channel, {String? topic}) async {
 }
 
 /// Opens https://criza.dev in the browser.
+Future<void> openSupportPage() async {
+  await launchUrl(Uri.parse(AppConfig.supportUrl),
+      mode: LaunchMode.externalApplication);
+}
+
 Future<void> openCrizaWebsite() async {
   await launchUrl(Uri.parse(AppConfig.website),
       mode: LaunchMode.externalApplication);
