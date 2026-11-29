@@ -2295,7 +2295,7 @@ class _ProductManagementScreenV2State
   Widget _tableRowV2(Product p, int index) {
     final serial = _currentPage * _pageSize + index + 1;
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+      padding: const EdgeInsets.fromLTRB(12, 9, 4, 9),
       decoration: BoxDecoration(
         border: Border(
           bottom:
@@ -2333,12 +2333,13 @@ class _ProductManagementScreenV2State
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
+                  // Product / Service tag on the name's line: one line per row instead of two.
+                  if (_businessType == BusinessType.both && _columnsConfig.type) ...[
+                    const SizedBox(width: 8),
+                    _typeTagV2(p.type),
+                  ],
+                  const SizedBox(width: 12), // keeps the tag clear of the price column
                 ]),
-                if (_businessType == BusinessType.both && _columnsConfig.type)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: _typeTagV2(p.type),
-                  ),
                 if (_showListCol('aliasName') && (p.aliasName ?? '').isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
