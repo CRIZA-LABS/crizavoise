@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:crizavoise/theme/tokens.dart';
 import 'package:crizavoise/common/common.dart';
 import 'package:crizavoise/common/constants.dart';
 import 'package:crizavoise/domain/invoice_calculator.dart';
-import 'package:crizavoise/theme/screen_colors.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/services/speech_service.dart';
 import 'package:crizavoise/services/whatsapp_share_service.dart';
@@ -2342,16 +2342,19 @@ class _InvoiceManagementScreenV2State
 
   Widget _tableHeaderRowV2(bool isWide) {
     final l10n = AppLocalizations.of(context)!;
-    TextStyle style = const TextStyle(
-        color: Colors.white,
-        fontSize: 12.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.4);
+    final scheme = Theme.of(context).colorScheme;
+    TextStyle style = TextStyle(
+        color: scheme.onSurfaceVariant,
+        fontSize: 11.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.5,
+        overflow: TextOverflow.ellipsis);
     return Container(
       decoration: BoxDecoration(
-        gradient: InvoiceManagementScreenColors.topBarBackgroundGradientColor,
+        color: scheme.surfaceContainerHigh,
+        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
         borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(12), topRight: Radius.circular(12)),
+            topLeft: Radius.circular(CvRadius.md), topRight: Radius.circular(CvRadius.md)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Row(
@@ -2362,41 +2365,41 @@ class _InvoiceManagementScreenV2State
               value: _isAllPageSelected,
               tristate: _isSomePageSelected && !_isAllPageSelected,
               onChanged: (_) => _toggleSelectAll(),
-              activeColor: Colors.white,
-              checkColor: Theme.of(context).primaryColor,
-              side: const BorderSide(color: Colors.white70, width: 2),
             ),
           ),
           SizedBox(
-              width: 60, child: Text(l10n.invoiceMgmtColSlNo, style: style)),
+              width: 60, child: Text(l10n.invoiceMgmtColSlNo.toUpperCase(), maxLines: 1, style: style)),
           Expanded(
               flex: 3,
               child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child:
-                      Text(l10n.invoiceMgmtColInvoiceCustomer, style: style))),
+                      Text(l10n.invoiceMgmtColInvoiceCustomer.toUpperCase(), maxLines: 1, style: style))),
           if (widget.filterType == 'Invoice' && isWide)
-            Expanded(child: Text(l10n.invoiceMgmtColTitle, style: style)),
+            Expanded(child: Text(l10n.invoiceMgmtColTitle.toUpperCase(), maxLines: 1, style: style)),
           if (isWide) ...[
             SizedBox(
-                width: 110, child: Text(l10n.invoiceMgmtColDate, style: style)),
+                width: 140, child: Text(l10n.invoiceMgmtColDate.toUpperCase(), maxLines: 1, style: style)),
             SizedBox(
-                width: 56, child: Text(l10n.invoiceMgmtColItems, style: style)),
+                width: 56, child: Text(l10n.invoiceMgmtColItems.toUpperCase(), maxLines: 1, style: style)),
           ],
-          Expanded(child: Text(l10n.fieldTotalLabel, style: style)),
+          Expanded(flex: 2, child: Text(l10n.fieldTotalLabel.toUpperCase(), maxLines: 1, style: style)),
           if (widget.filterType == 'Invoice') ...[
             SizedBox(
                 width: 76,
-                child: Text(l10n.invoiceMgmtColStatus, style: style)),
-            Expanded(child: Text(l10n.invoiceMgmtColOutstanding, style: style)),
+                child: Text(l10n.invoiceMgmtColStatus.toUpperCase(), maxLines: 1, style: style)),
+            Expanded(
+                flex: 2,
+                child: Text(l10n.invoiceMgmtColOutstanding.toUpperCase(), maxLines: 1, style: style)),
           ],
           if (widget.filterType == 'Quotation')
             SizedBox(
                 width: 96,
-                child: Text(l10n.invoiceMgmtColStatus, style: style)),
+                child: Text(l10n.invoiceMgmtColStatus.toUpperCase(), maxLines: 1, style: style)),
+          const SizedBox(width: 12), // keeps OUTSTANDING clear of ACTIONS
           SizedBox(
-              width: isWide ? 300 : 48,
-              child: Text(l10n.invoiceMgmtColActions, style: style)),
+              width: isWide ? 256 : 48,
+              child: Text(l10n.invoiceMgmtColActions.toUpperCase(), maxLines: 1, style: style)),
         ],
       ),
     );
@@ -2553,7 +2556,7 @@ class _InvoiceManagementScreenV2State
                       color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
           if (isWide) ...[
-            SizedBox(width: 110, child: _buildDateCell(invoice)),
+            SizedBox(width: 140, child: _buildDateCell(invoice)),
             SizedBox(
               width: 56,
               child: Align(
@@ -2575,6 +2578,7 @@ class _InvoiceManagementScreenV2State
             ),
           ],
           Expanded(
+            flex: 2, // amounts are never cut off
             child: Text(
               '${invoice.currencySymbol} ${AmountFormat.money(invoice.total)}',
               overflow: TextOverflow.ellipsis,
@@ -2599,6 +2603,7 @@ class _InvoiceManagementScreenV2State
               ),
             ),
             Expanded(
+              flex: 2, // same as its header: room for "OUTSTANDING" and large amounts
               child: invoice.status == 'declined' ||
                       invoice.paymentStatus == PaymentStatus.paid
                   ? Text('—',
@@ -2626,8 +2631,9 @@ class _InvoiceManagementScreenV2State
                 child: _buildQuotationStatusChip(invoice.status),
               ),
             ),
+          const SizedBox(width: 12),
           SizedBox(
-              width: isWide ? 300 : 48, child: _rowActionsV2(invoice, isWide)),
+              width: isWide ? 256 : 48, child: _rowActionsV2(invoice, isWide)),
         ],
       ),
     );
@@ -3069,24 +3075,20 @@ class _InvoiceManagementScreenV2State
 
   Widget _buildActionButton(
       IconData icon, Color color, String tooltip, VoidCallback? onPressed) {
-    final effectiveColor = onPressed != null
-        ? color
-        : Theme.of(context).colorScheme.onSurfaceVariant;
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(6),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: effectiveColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: effectiveColor.withValues(alpha: 0.2)),
-          ),
-          child: Icon(icon, color: effectiveColor, size: 18),
-        ),
-      ),
+    final scheme = Theme.of(context).colorScheme;
+    // Plain icons (as on Products and Customers): neutral ones in the muted text colour, a status colour kept.
+    final effectiveColor = onPressed == null
+        ? scheme.onSurfaceVariant.withValues(alpha: 0.4)
+        : color == CvSwatch.neutral
+            ? scheme.onSurfaceVariant
+            : color;
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, color: effectiveColor, size: 19),
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+      padding: EdgeInsets.zero,
     );
   }
 
