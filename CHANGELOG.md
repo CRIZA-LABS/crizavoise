@@ -7,6 +7,10 @@
 - **Support the developer**: a quiet "Buy me a coffee" link in Settings → App info. The app stays free; no popups.
 - **Add-ons** (Settings → Add-ons): optional extras installed as a folder and unlocked with their own licence key. The first is **WhatsApp Link** (paid): link your WhatsApp once with a QR code, then "Share on WhatsApp" sends the bill straight to the customer's chat. Without it, sharing works exactly as before. Ask connect@criza.dev for add-ons.
 
+### Fixed
+- **Read aloud works on Windows.** It stayed silent because of an unsupported voice check. It now picks an installed voice for your language, falls back to English (and reads invoices in English) when that voice isn't installed, and the stop button follows the speech.
+- **Sharper PDF previews.** Pages are drawn at about twice the screen resolution, so text is crisp, also when zoomed.
+
 ### Changed
 - **Terms of Use and Privacy Policy** updated to match criza.dev: who Criza Labs is, grievance officers and contact numbers, your data rights, Gujarat courts and the Consumer Protection Act, and new sections on paid add-ons and WhatsApp Link (unofficial; WhatsApp may restrict numbers that spam). You are asked to accept them once.
 

@@ -153,8 +153,11 @@ class _InvoiceManagementScreenV2State
   Future<void> _readAloud(Invoice invoice) async {
     final prefix = await InvoiceNumberService.prefixFor(invoice.type);
     if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context);
+    // No voice for the app language on this PC (Gujarati often isn't installed): say it in English instead of
+    // having an English voice stumble over Gujarati text.
+    var locale = Localizations.localeOf(context);
+    if (!await SpeechService.hasVoiceFor(locale)) locale = const Locale('en');
+    final l10n = lookupAppLocalizations(locale);
     await SpeechService.speak(
         SpeechService.invoiceSentence(l10n, invoice,
             numberText: '$prefix${invoice.invoiceNumber ?? invoice.id}',

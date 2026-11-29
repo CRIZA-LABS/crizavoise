@@ -13,8 +13,12 @@ class PdfBytesViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // PdfPreview's default draws each page at exactly its on-screen size, so text looked soft (and blurry once
+    // zoomed). Render at about twice the screen's resolution instead, capped at 300 dpi to keep memory sensible.
+    final dpi = (2 * 96 * MediaQuery.devicePixelRatioOf(context)).clamp(192.0, 300.0);
     return PdfPreview(
       build: (_) async => bytes,
+      dpi: dpi,
       useActions: false,
       allowPrinting: false,
       allowSharing: false,

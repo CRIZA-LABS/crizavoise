@@ -11,9 +11,11 @@ import 'package:crizavoise/utils/formatters.dart';
 /// totals and screen help can be spoken in the app language.
 class SpeechService {
   static final FlutterTts _tts = FlutterTts();
-  static bool _speaking = false;
+  static bool _handlersSet = false;
 
-  static bool get isSpeaking => _speaking;
+  /// True while speaking; the read-aloud buttons listen to it.
+  static final speaking = ValueNotifier<bool>(false);
+  static bool get isSpeaking => speaking.value;
 
   /// BCP-47 voice tag for the app locale ("hi" -> "hi-IN").
   static String voiceTag(Locale locale) => switch (locale.languageCode) {
@@ -24,28 +26,72 @@ class SpeechService {
         final c => c,
       };
 
-  /// Speaks [text]; falls back to the default voice if the language isn't
-  /// installed. Never throws — speech is a helper, not a requirement.
-  static Future<void> speak(String text, Locale locale) async {
+  /// Each plugin call is tried on its own: the Windows plugin has no isLanguageAvailable, and one unsupported
+  /// call used to abort the whole read-aloud (nothing was spoken on Windows).
+  static Future<T?> _try<T>(Future<T> Function() f) async {
     try {
-      await _tts.stop();
-      final tag = voiceTag(locale);
-      final ok = await _tts.isLanguageAvailable(tag);
-      if (ok == true) await _tts.setLanguage(tag);
-      await _tts.setSpeechRate(0.45); // a little slower than default: clearer
-      _speaking = true;
-      _tts.setCompletionHandler(() => _speaking = false);
-      await _tts.speak(text);
+      return await f();
     } catch (_) {
-      _speaking = false;
+      return null;
     }
   }
 
+  /// Picks an installed voice for [languageCode] (exact region first, e.g. hi-IN, then any hi-*). Returns false
+  /// when this computer has no voice for that language.
+  static Future<bool> _useVoiceFor(Locale locale) async {
+    final voices = await _try(() => _tts.getVoices);
+    if (voices is! List) return false;
+    final tag = voiceTag(locale).toLowerCase();
+    final lang = locale.languageCode.toLowerCase();
+    Map<String, String>? pick;
+    for (final v in voices) {
+      if (v is! Map) continue;
+      final name = v['name']?.toString() ?? '';
+      final loc = (v['locale']?.toString() ?? '').toLowerCase().replaceAll('_', '-');
+      if (loc == tag) {
+        pick = {'name': name, 'locale': v['locale'].toString()};
+        break;
+      }
+      if (pick == null && (loc == lang || loc.startsWith('$lang-'))) {
+        pick = {'name': name, 'locale': v['locale'].toString()};
+      }
+    }
+    if (pick == null) return false;
+    await _try(() => _tts.setVoice(pick!));
+    return true;
+  }
+
+  /// Whether this computer has a voice for [locale] (for choosing what to say).
+  static Future<bool> hasVoiceFor(Locale locale) async {
+    final voices = await _try(() => _tts.getVoices);
+    if (voices is! List) return true; // can't tell: just try
+    final lang = locale.languageCode.toLowerCase();
+    return voices.any((v) {
+      final loc = v is Map ? (v['locale']?.toString() ?? '').toLowerCase().replaceAll('_', '-') : '';
+      return loc == lang || loc.startsWith('$lang-');
+    });
+  }
+
+  /// Speaks [text] with a voice for [locale], else the system's default voice. Never throws: speech is a helper.
+  static Future<void> speak(String text, Locale locale) async {
+    if (!_handlersSet) {
+      _handlersSet = true;
+      _tts.setStartHandler(() => speaking.value = true);
+      _tts.setCompletionHandler(() => speaking.value = false);
+      _tts.setCancelHandler(() => speaking.value = false);
+      _tts.setErrorHandler((_) => speaking.value = false);
+    }
+    await _try(() => _tts.stop());
+    if (!await _useVoiceFor(locale)) await _useVoiceFor(const Locale('en'));
+    await _try(() => _tts.setSpeechRate(0.45)); // a little slower than default: clearer
+    speaking.value = true;
+    final r = await _try(() => _tts.speak(text));
+    if (r == null) speaking.value = false;
+  }
+
   static Future<void> stop() async {
-    _speaking = false;
-    try {
-      await _tts.stop();
-    } catch (_) {}
+    speaking.value = false;
+    await _try(() => _tts.stop());
   }
 
   /// The sentence read for an invoice: number, customer, total, status and
@@ -97,32 +143,41 @@ class ReadAloudButton extends StatefulWidget {
 }
 
 class _ReadAloudButtonState extends State<ReadAloudButton> {
-  bool _on = false;
+  bool _mine = false; // this button started the current speech
+
+  @override
+  void initState() {
+    super.initState();
+    SpeechService.speaking.addListener(_changed);
+  }
+
+  void _changed() {
+    if (!SpeechService.speaking.value && _mine && mounted) setState(() => _mine = false);
+  }
 
   @override
   void dispose() {
-    if (_on) SpeechService.stop();
+    SpeechService.speaking.removeListener(_changed);
+    if (_mine && SpeechService.isSpeaking) SpeechService.stop();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final on = _mine && SpeechService.isSpeaking;
     return IconButton(
-      tooltip: _on ? l10n.speakStop : l10n.speakReadAloud,
-      icon: Icon(_on ? Icons.stop_circle_outlined : Icons.volume_up_outlined, size: widget.size),
+      tooltip: on ? l10n.speakStop : l10n.speakReadAloud,
+      icon: Icon(on ? Icons.stop_circle_outlined : Icons.volume_up_outlined, size: widget.size),
       onPressed: () async {
-        if (_on) {
+        if (on) {
           await SpeechService.stop();
-          if (mounted) setState(() => _on = false);
+          if (mounted) setState(() => _mine = false);
           return;
         }
-        setState(() => _on = true);
+        setState(() => _mine = true);
         await SpeechService.speak(widget.text(), Localizations.localeOf(context));
-        // Reset the icon after a while even if no completion event arrives.
-        Future.delayed(const Duration(seconds: 12), () {
-          if (mounted) setState(() => _on = false);
-        });
+        if (mounted) setState(() {});
       },
     );
   }
