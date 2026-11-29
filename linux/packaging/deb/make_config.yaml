@@ -9,6 +9,15 @@ installed_size: 6604
 essential: false
 icon: assets/brand/icons/icon-1024.png
 
+# Installed by apt with the package when missing. On a stock Ubuntu in WSL (2026-11-29) the app aborted without
+# libgles2; file_picker needs zenity or kdialog for its Save/Open dialogs. "a | b" covers the t64 renames.
+dependencies:
+  - libgtk-3-0t64 | libgtk-3-0
+  - libgles2
+  - libegl1
+  - libsqlite3-0
+  - zenity | kdialog
+
 postinstall_scripts:
   - echo "Installed CrizaVoise"
 postuninstall_scripts:
