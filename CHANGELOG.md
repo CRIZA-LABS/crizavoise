@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 — 2026-11-30
+
+### New
+- **Barcodes.** Products have a Barcode field (also in CSV import and export). Scan a product's barcode in the billing search with a USB or Bluetooth scanner and it is added straight away, even when you scan quickly.
+- **Add-on store** in Settings → Add-ons: install and update add-ons with one click. Downloads are checked against a list signed by Criza Labs before anything is installed, and add-ons share one runtime, so each download is small.
+- **One add-on key.** Paste it once; it can unlock one add-on, several or all of them, and shows who it is for and until when. Add-ons it covers start by themselves.
+- **Barcode Labels** add-on (paid): "Print barcode labels" on the Products screen, for A4 label sheets (65, 40 or 24 per page) and label-roll printers (50 x 25 and 38 x 25 mm), with name, price and an EAN-13 / UPC / Code 128 barcode.
+- Add-ons can add their own buttons to screens (add-on actions), starting with Products.
+
+### Changed
+- **Privacy Policy:** explains what the add-on store downloads and from where. You are asked to accept it once.
+
+### Fixed
+- Linux .deb packages now list the libraries they need, so apt installs any that are missing.
+
 ## 1.0.3 — 2026-11-29
 
 ### Fixed

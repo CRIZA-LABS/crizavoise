@@ -1,6 +1,6 @@
 # CrizaVoise Privacy Policy
 
-Version 2026-11-29.2 · Effective 29 November 2026
+Version 2026-11-30.1 · Effective 30 November 2026
 
 This policy explains how **CrizaVoise by Criza Labs** (the "**Software**") and its optional add-ons handle information. The Software is made by **Criza Labs**, the business operated by AbrarAli S. and AkbarAli N. (India) at https://criza.dev ("**Criza Labs**", "**we**", "**us**"). In short: **your business data stays on your device. We do not collect, see, sell or share it.**
 
@@ -36,7 +36,7 @@ The Software works **offline**. It does not send your data anywhere. It connects
 Usage analytics are switched off.
 
 ## 6. Optional add-ons
-6.1 Add-ons run only if you install one and switch it on (Settings → Add-ons). They run on your computer and keep their data in their own folder there.
+6.1 Add-ons run only if you install one and switch it on (Settings → Add-ons). They run on your computer and keep their data in their own folder there. When you open Settings → Add-ons, the Software downloads the list of add-ons from GitHub (raw.githubusercontent.com); when you press Install or Update, it downloads that add-on, and once a shared Node.js runtime, from GitHub. Nothing about you or your business is sent; like any website, GitHub sees your internet (IP) address. Each download is checked against the list signed by Criza Labs before it is installed.
 6.2 **Licence keys** carry the business name you gave when you bought the add-on. They are checked on your computer; nothing is sent to us. What you tell us when you buy (name, contact and payment details) is handled under the privacy policy at https://criza.dev/privacy.
 6.3 **WhatsApp Link** connects your WhatsApp account the way WhatsApp Web does, using the Edge or Chrome browser on your computer. Its login session is stored only in the add-on's folder on your computer; "Unlink", or WhatsApp → Linked devices on your phone, ends it. When you send a document, the file, the message and the customer's number go **from your computer to WhatsApp (Meta)**, whose own privacy policy applies. **Criza Labs does not receive your messages, contacts or documents.** The add-on keeps a small log on your computer, with only the last four digits of numbers it sent to, for troubleshooting.
 

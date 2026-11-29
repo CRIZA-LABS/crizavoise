@@ -85,7 +85,9 @@ class AddonHost {
     final root = await addonsFolder();
     final list = <AddonManifest>[];
     await for (final e in root.list()) {
-      if (e is Directory) {
+      // _runtime (shared Node) and .<id>.new/.old (installs in progress) are not add-ons.
+      final name = p.basename(e.path);
+      if (e is Directory && !name.startsWith('_') && !name.startsWith('.')) {
         final m = AddonManifest.read(e);
         if (m != null && m.protocol == protocolVersion) list.add(m);
       }
@@ -104,7 +106,16 @@ class AddonHost {
     }
   }
 
-  Future<String> licenseKey(String id) async => (await _json(SettingKey.addonKeys))[id] as String? ?? '';
+  /// The key for [id]: one saved for that add-on, else the shop's add-on key (stored under "*"), which can cover
+  /// several add-ons or all of them.
+  Future<String> licenseKey(String id) async {
+    final m = await _json(SettingKey.addonKeys);
+    final own = (m[id] as String?)?.trim() ?? '';
+    return own.isNotEmpty ? own : (m['*'] as String?)?.trim() ?? '';
+  }
+
+  Future<String> sharedKey() async => (await _json(SettingKey.addonKeys))['*'] as String? ?? '';
+  Future<void> setSharedKey(String key) => setLicenseKey('*', key);
 
   Future<void> setLicenseKey(String id, String key) async {
     final m = await _json(SettingKey.addonKeys)..[id] = key.trim();
@@ -129,10 +140,15 @@ class AddonHost {
 
   bool isRunning(String id) => _running.containsKey(id);
 
+  static Future<String> nodeRuntimePath() async => p.join(
+      (await addonsFolder()).path, '_runtime', 'node', Platform.isWindows ? 'node.exe' : 'bin/node');
+
   /// [licenseKeyOverride] is for tests; the app uses the saved key.
   Future<void> start(AddonManifest m, {String? licenseKeyOverride}) async {
     if (_running.containsKey(m.id)) return;
-    final exe = p.join(m.dir.path, m.entry.first);
+    // "@node": the shared runtime the store installs once, so add-on downloads stay small.
+    final exe = m.entry.first == '@node' ? await nodeRuntimePath() : p.join(m.dir.path, m.entry.first);
+    if (!await File(exe).exists()) throw StateError('runtime missing: $exe');
     final args = [
       ...m.entry.skip(1).map((a) => p.join(m.dir.path, a)),
       '--port', '0',

@@ -11548,7 +11548,7 @@ abstract class AppLocalizations {
   /// No description provided for @addonsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Add-ons add extra features to CrizaVoise. Each one is installed as a folder in the add-ons folder and unlocked with its own licence key. CrizaVoise works the same without them.'**
+  /// **'Add-ons add extra features to CrizaVoise, such as sending bills on WhatsApp or printing barcode labels. Install them here; each is checked against a list signed by Criza Labs before it is installed. CrizaVoise works the same without them.'**
   String get addonsIntro;
 
   /// No description provided for @addonsOpenFolder.
@@ -11712,6 +11712,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The add-on could not do this ({code}).'**
   String addonsActionFailed(String code);
+
+  /// No description provided for @addonsStoreUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'This download could not be verified, so it was not installed. Try again later.'**
+  String get addonsStoreUntrusted;
+
+  /// No description provided for @addonsNotForThisComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available for this computer yet'**
+  String get addonsNotForThisComputer;
+
+  /// No description provided for @addonsStoreOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the add-on store. Check the internet connection.'**
+  String get addonsStoreOffline;
+
+  /// No description provided for @addonsInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get addonsInstallFailed;
+
+  /// No description provided for @addonsKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-on key saved.'**
+  String get addonsKeySaved;
+
+  /// No description provided for @addonsRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The add-on and its own data (for example a linked WhatsApp) are removed from this computer. Your bills and products stay.'**
+  String get addonsRemoveBody;
+
+  /// No description provided for @addonsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get addonsRemove;
+
+  /// No description provided for @addonsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get addonsRetry;
+
+  /// No description provided for @addonsKeyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'all add-ons'**
+  String get addonsKeyAll;
+
+  /// No description provided for @addonsKeyNoExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'no end date'**
+  String get addonsKeyNoExpiry;
+
+  /// No description provided for @addonsKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is not valid. Check that it was pasted completely.'**
+  String get addonsKeyInvalid;
+
+  /// No description provided for @addonsKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-on key'**
+  String get addonsKeyTitle;
+
+  /// No description provided for @addonsKeyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the key you received once. One key can unlock one add-on or several; installed add-ons it covers start by themselves.'**
+  String get addonsKeyHelp;
+
+  /// No description provided for @addonsGetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a key'**
+  String get addonsGetKey;
+
+  /// No description provided for @addonsStateOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get addonsStateOn;
+
+  /// No description provided for @addonsNeedsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a key'**
+  String get addonsNeedsKey;
+
+  /// No description provided for @addonsInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get addonsInstall;
+
+  /// No description provided for @addonsInstalledName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {version} is installed.'**
+  String addonsInstalledName(String name, String version);
+
+  /// No description provided for @addonsRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String addonsRemoveTitle(String name);
+
+  /// No description provided for @addonsUpdateAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Update all ({count})'**
+  String addonsUpdateAll(int count);
+
+  /// No description provided for @addonsKeyValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Licensed to {name}: {addons}, until {until}.'**
+  String addonsKeyValid(String name, String addons, String until);
+
+  /// No description provided for @addonsKeyExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This key ended on {date}.'**
+  String addonsKeyExpired(String date);
+
+  /// No description provided for @addonsInstalledVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed {version}'**
+  String addonsInstalledVersion(String version);
+
+  /// No description provided for @addonsUpdateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to {version}'**
+  String addonsUpdateTo(String version);
 }
 
 class _AppLocalizationsDelegate

@@ -6800,7 +6800,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get addonsIntro =>
-      'Add-ons add extra features to CrizaVoise. Each one is installed as a folder in the add-ons folder and unlocked with its own licence key. CrizaVoise works the same without them.';
+      'Add-ons add extra features to CrizaVoise, such as sending bills on WhatsApp or printing barcode labels. Install them here; each is checked against a list signed by Criza Labs before it is installed. CrizaVoise works the same without them.';
 
   @override
   String get addonsOpenFolder => 'Open add-ons folder';
@@ -6897,5 +6897,96 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String addonsActionFailed(String code) {
     return 'The add-on could not do this ($code).';
+  }
+
+  @override
+  String get addonsStoreUntrusted =>
+      'This download could not be verified, so it was not installed. Try again later.';
+
+  @override
+  String get addonsNotForThisComputer => 'Not available for this computer yet';
+
+  @override
+  String get addonsStoreOffline =>
+      'Can\'t reach the add-on store. Check the internet connection.';
+
+  @override
+  String get addonsInstallFailed => 'Something went wrong. Please try again.';
+
+  @override
+  String get addonsKeySaved => 'Add-on key saved.';
+
+  @override
+  String get addonsRemoveBody =>
+      'The add-on and its own data (for example a linked WhatsApp) are removed from this computer. Your bills and products stay.';
+
+  @override
+  String get addonsRemove => 'Remove';
+
+  @override
+  String get addonsRetry => 'Try again';
+
+  @override
+  String get addonsKeyAll => 'all add-ons';
+
+  @override
+  String get addonsKeyNoExpiry => 'no end date';
+
+  @override
+  String get addonsKeyInvalid =>
+      'This key is not valid. Check that it was pasted completely.';
+
+  @override
+  String get addonsKeyTitle => 'Add-on key';
+
+  @override
+  String get addonsKeyHelp =>
+      'Paste the key you received once. One key can unlock one add-on or several; installed add-ons it covers start by themselves.';
+
+  @override
+  String get addonsGetKey => 'Get a key';
+
+  @override
+  String get addonsStateOn => 'On';
+
+  @override
+  String get addonsNeedsKey => 'Needs a key';
+
+  @override
+  String get addonsInstall => 'Install';
+
+  @override
+  String addonsInstalledName(String name, String version) {
+    return '$name $version is installed.';
+  }
+
+  @override
+  String addonsRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String addonsUpdateAll(int count) {
+    return 'Update all ($count)';
+  }
+
+  @override
+  String addonsKeyValid(String name, String addons, String until) {
+    return 'Licensed to $name: $addons, until $until.';
+  }
+
+  @override
+  String addonsKeyExpired(String date) {
+    return 'This key ended on $date.';
+  }
+
+  @override
+  String addonsInstalledVersion(String version) {
+    return 'Installed $version';
+  }
+
+  @override
+  String addonsUpdateTo(String version) {
+    return 'Update to $version';
   }
 }

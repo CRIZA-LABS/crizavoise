@@ -6819,7 +6819,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get addonsIntro =>
-      'ऐड-ऑन CrizaVoise में अतिरिक्त सुविधाएँ जोड़ते हैं। हर ऐड-ऑन ऐड-ऑन फ़ोल्डर में एक फ़ोल्डर के रूप में इंस्टॉल होता है और अपनी लाइसेंस की से खुलता है। इनके बिना भी CrizaVoise वैसे ही चलता है।';
+      'ऐड-ऑन CrizaVoise में अतिरिक्त सुविधाएँ जोड़ते हैं, जैसे WhatsApp पर बिल भेजना या बारकोड लेबल प्रिंट करना। इन्हें यहीं से इंस्टॉल करें; इंस्टॉल से पहले हर ऐड-ऑन को Criza Labs की साइन की हुई सूची से जाँचा जाता है। इनके बिना भी CrizaVoise वैसे ही चलता है।';
 
   @override
   String get addonsOpenFolder => 'ऐड-ऑन फ़ोल्डर खोलें';
@@ -6917,5 +6917,96 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String addonsActionFailed(String code) {
     return 'ऐड-ऑन यह नहीं कर सका ($code)।';
+  }
+
+  @override
+  String get addonsStoreUntrusted =>
+      'यह डाउनलोड जाँचा नहीं जा सका, इसलिए इंस्टॉल नहीं हुआ। बाद में फिर कोशिश करें।';
+
+  @override
+  String get addonsNotForThisComputer => 'इस कंप्यूटर के लिए अभी उपलब्ध नहीं';
+
+  @override
+  String get addonsStoreOffline =>
+      'ऐड-ऑन स्टोर तक नहीं पहुँच सके। इंटरनेट कनेक्शन जाँचें।';
+
+  @override
+  String get addonsInstallFailed => 'कुछ गलत हुआ। कृपया फिर कोशिश करें।';
+
+  @override
+  String get addonsKeySaved => 'ऐड-ऑन की सेव हो गई।';
+
+  @override
+  String get addonsRemoveBody =>
+      'ऐड-ऑन और उसका अपना डेटा (जैसे लिंक किया WhatsApp) इस कंप्यूटर से हट जाएगा। आपके बिल और प्रोडक्ट वैसे ही रहेंगे।';
+
+  @override
+  String get addonsRemove => 'हटाएँ';
+
+  @override
+  String get addonsRetry => 'फिर कोशिश करें';
+
+  @override
+  String get addonsKeyAll => 'सभी ऐड-ऑन';
+
+  @override
+  String get addonsKeyNoExpiry => 'कोई समाप्ति तिथि नहीं';
+
+  @override
+  String get addonsKeyInvalid =>
+      'यह की मान्य नहीं है। जाँचें कि पूरी पेस्ट हुई है।';
+
+  @override
+  String get addonsKeyTitle => 'ऐड-ऑन की';
+
+  @override
+  String get addonsKeyHelp =>
+      'मिली हुई की एक बार पेस्ट करें। एक की से एक या कई ऐड-ऑन खुल सकते हैं; जिनके लिए की है वे इंस्टॉल होने पर अपने-आप शुरू हो जाते हैं।';
+
+  @override
+  String get addonsGetKey => 'की पाएँ';
+
+  @override
+  String get addonsStateOn => 'चालू';
+
+  @override
+  String get addonsNeedsKey => 'की चाहिए';
+
+  @override
+  String get addonsInstall => 'इंस्टॉल करें';
+
+  @override
+  String addonsInstalledName(String name, String version) {
+    return '$name $version इंस्टॉल हो गया।';
+  }
+
+  @override
+  String addonsRemoveTitle(String name) {
+    return '$name हटाएँ?';
+  }
+
+  @override
+  String addonsUpdateAll(int count) {
+    return 'सब अपडेट करें ($count)';
+  }
+
+  @override
+  String addonsKeyValid(String name, String addons, String until) {
+    return '$name के लिए लाइसेंस: $addons, $until तक।';
+  }
+
+  @override
+  String addonsKeyExpired(String date) {
+    return 'यह की $date को समाप्त हो गई।';
+  }
+
+  @override
+  String addonsInstalledVersion(String version) {
+    return 'इंस्टॉल $version';
+  }
+
+  @override
+  String addonsUpdateTo(String version) {
+    return '$version पर अपडेट करें';
   }
 }
