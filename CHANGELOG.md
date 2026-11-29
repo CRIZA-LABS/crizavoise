@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-11-30
+
+### New
+- **GST returns report** (Reports → GST returns): pick a month and see the GSTR-3B summary (taxable value, IGST, CGST, SGST, tax on purchases) and the GSTR-1 sections worked out from your invoices: sales to registered customers (B2B), B2C small by rate, B2C large, credit and debit notes, the HSN summary and the documents issued. It warns about anything to check, such as a missing GSTIN or HSN code.
+- **Export for accountant:** saves CSV files in the GST offline tool's column order (b2b, b2cs, b2cl, cdnr, hsn, docs and a summary). CrizaVoise does not file returns; check the figures before filing.
+
 ## 1.1.4 — 2026-11-30
 
 ### New
