@@ -20,6 +20,11 @@ class AppConfig {
   /// Optional support for AbrarAli S., who builds CrizaVoise (owner decision
   /// 2026-11-18/29). One quiet row in Settings -> App info; never a popup.
   static const supportUrl = "https://buymeacoffee.com/abraralis";
+
+  /// Google OAuth client (type "Desktop app") for the Drive backup, owned by Criza Labs. Google treats a desktop
+  /// app's secret as not confidential. Empty = the Drive backup is hidden.
+  static const googleDriveClientId = "";
+  static const googleDriveClientSecret = "";
   static const supportUrlLabel = "buymeacoffee.com/abraralis";
 
   /// In-app support, help, bug reports, "Contact us", the support banner,

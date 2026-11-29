@@ -25,6 +25,10 @@ enum SettingKey {
   autoUpdateCheck, // 'false' turns off the daily automatic update check (default on)
   addonKeys, // JSON {addonId: licence key} for installed add-ons
   addonsAutoStart, // JSON {addonId: true} for add-ons started after sign-in
+  driveRefreshToken, // Google Drive backup: OAuth refresh token (drive.file scope); empty = not connected
+  driveFolderId, // Google Drive backup: id of the 'CrizaVoise Backups' folder
+  driveBackupPassword, // Google Drive backup: password the backups are encrypted with (kept so daily backups run)
+  driveLastBackup, // Google Drive backup: ISO time of the last successful upload
   dateFormat, // date display pattern: 'dd/MM/yyyy' | 'MM/dd/yyyy' | 'dd MMM yyyy' | 'yyyy-MM-dd'
   showInvoiceFooterBranding, // show the "Powered by CrizaVoise" credit (AppConfig.pdfCredit) in PDF footers
   pdfThemeColor, // custom PDF accent/theme color as #RRGGBB
@@ -180,6 +184,14 @@ extension SettingKeyExtension on SettingKey {
         return 'addon_keys';
       case SettingKey.addonsAutoStart:
         return 'addons_autostart';
+      case SettingKey.driveRefreshToken:
+        return 'drive_refresh_token';
+      case SettingKey.driveFolderId:
+        return 'drive_folder_id';
+      case SettingKey.driveBackupPassword:
+        return 'drive_backup_password';
+      case SettingKey.driveLastBackup:
+        return 'drive_last_backup';
       case SettingKey.dateFormat:
         return 'date_format';
       case SettingKey.showInvoiceFooterBranding:
