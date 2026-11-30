@@ -105,4 +105,33 @@ void main() {
     expect(x.warnings.length, 1);
     expect(x.warnings.single, contains('GSTIN is missing'));
   });
+
+  test('GSTR-1 file for the portal: sections, tax split, dates, period', () {
+    final j = r.gstr1Json();
+    expect(j['gstin'], shopGstin);
+    expect(j['fp'], '112026');
+    final b2b = (j['b2b'] as List).cast<Map>();
+    expect(b2b.map((c) => c['ctin']), ['24AAACP1234B1Z1', '27AAACM9876C1Z2']);
+    final local = (b2b[0]['inv'] as List).single as Map;
+    expect(local['inum'], '101');
+    expect(local['idt'], '15-11-2026');
+    expect(local['pos'], '24');
+    expect(((local['itms'] as List).single as Map)['itm_det'],
+        {'txval': 1000.0, 'rt': 18, 'iamt': 0, 'camt': 90.0, 'samt': 90.0, 'csamt': 0});
+    final inter = (b2b[1]['inv'] as List).single as Map;
+    expect(((inter['itms'] as List).single as Map)['itm_det'],
+        {'txval': 500.0, 'rt': 12, 'iamt': 60.0, 'camt': 0, 'samt': 0, 'csamt': 0});
+    final b2cs = (j['b2cs'] as List).cast<Map>();
+    expect(b2cs.every((x) => x['sply_ty'] == 'INTRA' && x['pos'] == '24' && x['typ'] == 'OE'), isTrue);
+    final note = ((j['cdnr'] as List).single as Map)['nt'] as List;
+    expect((note.single as Map)['ntty'], 'C');
+    final hsn = j['hsn'] as Map;
+    expect((hsn['hsn_b2b'] as List).isNotEmpty, isTrue);
+    expect((hsn['hsn_b2c'] as List).map((h) => (h as Map)['uqc']), contains('PRS'));
+    final docs = ((j['doc_issue'] as Map)['doc_det'] as List).cast<Map>();
+    expect(docs.map((d) => d['doc_num']), [1, 5]);
+    // B2C large has no place of supply in CrizaVoise: left out of the file and named for the person.
+    expect(j.containsKey('b2cl'), isFalse);
+    expect(r.portalFileGaps.single, contains('B2C large'));
+  });
 }

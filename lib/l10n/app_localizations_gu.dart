@@ -7152,4 +7152,133 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get itemInfoPickFirst => 'પહેલા એક આઇટમ પસંદ કરો (એરો કી અથવા માઉસ).';
+
+  @override
+  String get addonsKeyNeededToInstall =>
+      'ઇન્સ્ટોલ કરવા માટે ઉપર આ ઍડ-ઑનની કી નાખો.';
+
+  @override
+  String get addonsMoreDetails => 'વધુ માહિતી';
+
+  @override
+  String get globalSearchHint => 'આઇટમ, ગ્રાહક, બિલ શોધો';
+
+  @override
+  String get globalSearchItems => 'આઇટમ';
+
+  @override
+  String get globalSearchCustomers => 'ગ્રાહકો';
+
+  @override
+  String get globalSearchBills => 'બિલ';
+
+  @override
+  String globalSearchStock(String n) {
+    return 'સ્ટોક $n';
+  }
+
+  @override
+  String get globalSearchNothing => 'કંઈ મળ્યું નથી.';
+
+  @override
+  String get settingsGroupBusiness => 'વ્યવસાય';
+
+  @override
+  String get settingsGroupBilling => 'બિલ અને આઇટમ';
+
+  @override
+  String get settingsGroupApp => 'ડેટા અને ઍપ';
+
+  @override
+  String get addonsFreeTrial => '7 દિવસનો મફત ટ્રાયલ';
+
+  @override
+  String gstExportDonePortal(String path) {
+    return '$path માં સાચવ્યું: GST પોર્ટલ પર અપલોડ માટે GSTR-1 ફાઇલ, CSV ફાઇલો અને HOW-TO-UPLOAD.txt.';
+  }
+
+  @override
+  String gstExportDoneNoGstin(String path) {
+    return 'CSV ફાઇલો $path માં સાચવી. પોર્ટલ માટે GSTR-1 ફાઇલ મેળવવા સેટિંગ્સ, કંપની માહિતીમાં તમારો GSTIN નાખો.';
+  }
+
+  @override
+  String get driveTitle => 'Google Drive બેકઅપ';
+
+  @override
+  String get driveIntro =>
+      'દરરોજ આ કંપનીની એન્ક્રિપ્ટેડ નકલ તમારી પોતાની Google Drive માં જાય છે (નવી 30 રાખવામાં આવે છે). તેને ફક્ત તમારો બેકઅપ પાસવર્ડ ખોલી શકે છે.';
+
+  @override
+  String get driveConnect => 'Google Drive જોડો';
+
+  @override
+  String get driveBackupNow => 'હમણાં બેકઅપ લો';
+
+  @override
+  String get driveRestoreButton => 'પાછું લાવો';
+
+  @override
+  String get driveDisconnect => 'દૂર કરો';
+
+  @override
+  String get driveNoBackupYet => 'હજી કોઈ બેકઅપ નથી';
+
+  @override
+  String driveLastBackup(String when) {
+    return 'છેલ્લો બેકઅપ $when';
+  }
+
+  @override
+  String get drivePasswordNewTitle => 'બેકઅપ પાસવર્ડ પસંદ કરો';
+
+  @override
+  String get drivePasswordNewHelp =>
+      'બેકઅપ આ કમ્પ્યુટર છોડે તે પહેલાં આ પાસવર્ડથી લૉક થાય છે. તેને લખી રાખો: તેના વગર કોઈ, Criza Labs પણ, તેને ખોલી શકતું નથી.';
+
+  @override
+  String get drivePasswordTitle => 'બેકઅપ પાસવર્ડ';
+
+  @override
+  String get drivePasswordHelp =>
+      'Google Drive જોડતી વખતે તમે પસંદ કરેલો પાસવર્ડ.';
+
+  @override
+  String get drivePasswordLabel => 'પાસવર્ડ';
+
+  @override
+  String get drivePasswordAgain => 'પાસવર્ડ ફરીથી';
+
+  @override
+  String get drivePasswordShort => 'ઓછામાં ઓછા 8 અક્ષર રાખો.';
+
+  @override
+  String get drivePasswordMismatch => 'બંને પાસવર્ડ સરખા નથી.';
+
+  @override
+  String get driveRestoreTitle => 'Google Drive માંથી પાછું લાવો';
+
+  @override
+  String get driveRestoreWarning =>
+      'આનાથી આ કંપનીનો ડેટા બેકઅપથી બદલાઈ જશે. પહેલાં હાલના ડેટાની સુરક્ષા નકલ રાખવામાં આવે છે. આગળ વધવું છે?';
+
+  @override
+  String get driveNoBackups => 'તમારી Google Drive માં કોઈ બેકઅપ મળ્યો નથી.';
+
+  @override
+  String get driveErrorOffline =>
+      'ઇન્ટરનેટ નથી. ઑનલાઇન થાઓ ત્યારે ફરી પ્રયાસ કરો.';
+
+  @override
+  String get driveErrorCancelled => 'Google સાઇન-ઇન રદ થયું.';
+
+  @override
+  String get driveErrorSignedOut => 'Google Drive હવે જોડાયેલ નથી. ફરી જોડો.';
+
+  @override
+  String get driveErrorPassword => 'ખોટો બેકઅપ પાસવર્ડ.';
+
+  @override
+  String get driveErrorFailed =>
+      'Google Drive માં કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.';
 }

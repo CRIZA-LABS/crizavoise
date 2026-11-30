@@ -1,3 +1,5 @@
+import 'package:crizavoise/backup/drive_backup_service.dart';
+import 'package:crizavoise/widgets/drive_backup_card.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:crizavoise/backup/backup_manager.dart';
@@ -230,6 +232,12 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
                   ),
                 ),
 
+                // Online backup, shown once Criza Labs' Google client is set (AppConfig).
+                if (DriveBackupService.available)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(32, 0, 32, 16),
+                    child: DriveBackupCard(),
+                  ),
                 const Divider(),
 
                 // Backup list

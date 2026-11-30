@@ -7213,4 +7213,134 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get itemInfoPickFirst => 'Pick an item first (arrow keys or mouse).';
+
+  @override
+  String get addonsKeyNeededToInstall =>
+      'Enter a key for this add-on above to install it.';
+
+  @override
+  String get addonsMoreDetails => 'More details';
+
+  @override
+  String get globalSearchHint => 'Search items, customers, bills';
+
+  @override
+  String get globalSearchItems => 'Items';
+
+  @override
+  String get globalSearchCustomers => 'Customers';
+
+  @override
+  String get globalSearchBills => 'Bills';
+
+  @override
+  String globalSearchStock(String n) {
+    return 'Stock $n';
+  }
+
+  @override
+  String get globalSearchNothing => 'Nothing found.';
+
+  @override
+  String get settingsGroupBusiness => 'Business';
+
+  @override
+  String get settingsGroupBilling => 'Bills and items';
+
+  @override
+  String get settingsGroupApp => 'Data and app';
+
+  @override
+  String get addonsFreeTrial => 'Free 7-day trial';
+
+  @override
+  String gstExportDonePortal(String path) {
+    return 'Saved in $path: the GSTR-1 file to upload on the GST portal, the CSV files and HOW-TO-UPLOAD.txt.';
+  }
+
+  @override
+  String gstExportDoneNoGstin(String path) {
+    return 'Saved the CSV files in $path. Add your GSTIN in Settings, Company Info to also get the GSTR-1 file for the portal.';
+  }
+
+  @override
+  String get driveTitle => 'Google Drive backup';
+
+  @override
+  String get driveIntro =>
+      'Every day, an encrypted copy of this company goes to your own Google Drive (the newest 30 are kept). Only your backup password can open it.';
+
+  @override
+  String get driveConnect => 'Connect Google Drive';
+
+  @override
+  String get driveBackupNow => 'Back up now';
+
+  @override
+  String get driveRestoreButton => 'Restore';
+
+  @override
+  String get driveDisconnect => 'Disconnect';
+
+  @override
+  String get driveNoBackupYet => 'No backup yet';
+
+  @override
+  String driveLastBackup(String when) {
+    return 'Last backup $when';
+  }
+
+  @override
+  String get drivePasswordNewTitle => 'Choose a backup password';
+
+  @override
+  String get drivePasswordNewHelp =>
+      'Backups are locked with this password before they leave this computer. Write it down: without it nobody, not even Criza Labs, can open them.';
+
+  @override
+  String get drivePasswordTitle => 'Backup password';
+
+  @override
+  String get drivePasswordHelp =>
+      'The password you chose when you connected Google Drive.';
+
+  @override
+  String get drivePasswordLabel => 'Password';
+
+  @override
+  String get drivePasswordAgain => 'Password again';
+
+  @override
+  String get drivePasswordShort => 'Use at least 8 characters.';
+
+  @override
+  String get drivePasswordMismatch => 'The two passwords are not the same.';
+
+  @override
+  String get driveRestoreTitle => 'Restore from Google Drive';
+
+  @override
+  String get driveRestoreWarning =>
+      'This replaces this company\'s data with the backup. A safety copy of the current data is kept first. Continue?';
+
+  @override
+  String get driveNoBackups => 'No backups found in your Google Drive.';
+
+  @override
+  String get driveErrorOffline =>
+      'No internet connection. Try again when you are online.';
+
+  @override
+  String get driveErrorCancelled => 'Google sign-in was cancelled.';
+
+  @override
+  String get driveErrorSignedOut =>
+      'Google Drive is not connected any more. Connect it again.';
+
+  @override
+  String get driveErrorPassword => 'Wrong backup password.';
+
+  @override
+  String get driveErrorFailed =>
+      'Something went wrong with Google Drive. Try again.';
 }

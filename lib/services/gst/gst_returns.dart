@@ -16,14 +16,20 @@ import 'package:crizavoise/models/purchase_bill.dart';
 ///   (₹1,00,000) goes to B2C large.
 /// - Invoice-level discounts are applied after tax in CrizaVoise, so they do not change taxable value or tax here.
 class GstReturns {
-  GstReturns._(this.from, this.to);
+  GstReturns._(this.from, this.to, this.gstin);
 
   final DateTime from, to;
+
+  /// The shop's GSTIN (upper case, may be empty or invalid; see warnings).
+  final String gstin;
   final b2b = <GstB2bRow>[];
   final b2cs = <String, GstRateRow>{}; // key: place of supply | rate
   final b2cl = <GstB2bRow>[];
   final notes = <GstNoteRow>[];
   final hsn = <String, GstHsnRow>{}; // key: hsn | rate | unit
+  // The same HSN summary split by customer type (GSTR-1 Table 12 has B2B and B2C tabs since 2025).
+  final hsnB2b = <String, GstHsnRow>{};
+  final hsnB2c = <String, GstHsnRow>{};
   final docs = <String, GstDocRange>{}; // key: document type
   final warnings = <String>[];
   double purchaseTaxable = 0, purchaseTax = 0;
@@ -42,7 +48,7 @@ class GstReturns {
     required String companyGstin,
     List<PurchaseBill> purchases = const [],
   }) {
-    final r = GstReturns._(from, to);
+    final r = GstReturns._(from, to, companyGstin.trim().toUpperCase());
     final homeState = stateCodeOf(companyGstin);
     if (homeState == null) r.warnings.add('Your GSTIN is missing or invalid (Settings, Company Info), so places of supply are guessed.');
     bool inPeriod(DateTime d) => !d.isBefore(from) && d.isBefore(to);
@@ -74,6 +80,11 @@ class GstReturns {
         final h = r.hsn.putIfAbsent(
             key, () => GstHsnRow(l.item.product.hsncode.trim(), l.item.product.name, l.item.effectiveUnit, l.ratePercent));
         h.add(sign * l.item.quantity, sign * l.taxable, sign * l.tax, inv.isInterState);
+        final split = registered ? r.hsnB2b : r.hsnB2c;
+        split
+            .putIfAbsent(key,
+                () => GstHsnRow(l.item.product.hsncode.trim(), l.item.product.name, l.item.effectiveUnit, l.ratePercent))
+            .add(sign * l.item.quantity, sign * l.taxable, sign * l.tax, inv.isInterState);
       }
       final invTaxable = byRate.values.fold(0.0, (s, v) => s + v.taxable);
       final invTax = byRate.values.fold(0.0, (s, v) => s + v.tax);
@@ -87,14 +98,15 @@ class GstReturns {
 
       if (isNote) {
         r.notes.add(GstNoteRow(inv.type, number, inv.date, gstin, inv.customer.name, pos, inv.total, byRate,
-            inv.originalInvoiceNumber));
+            inv.originalInvoiceNumber, interState: inv.isInterState));
         continue;
       }
       if (registered) {
-        r.b2b.add(GstB2bRow(gstin, inv.customer.name, number, inv.date, inv.total, pos, byRate));
+        r.b2b.add(GstB2bRow(gstin, inv.customer.name, number, inv.date, inv.total, pos, byRate,
+            interState: inv.isInterState));
       } else if (pos == null) {
         if (inv.total > b2clLimit) {
-          r.b2cl.add(GstB2bRow('', inv.customer.name, number, inv.date, inv.total, null, byRate));
+          r.b2cl.add(GstB2bRow('', inv.customer.name, number, inv.date, inv.total, null, byRate, interState: true));
         }
         r._warnOnce('Inter-state sales to customers without GSTIN need the customer\'s state (place of supply). '
             'They are counted in the totals; add the state for your accountant.');
@@ -182,6 +194,162 @@ class GstReturns {
         ['Tax paid on purchases (for ITC, check supplier GSTINs)', _n(purchaseTaxable), '', '', _n(purchaseTax)],
       ];
 
+  // ── GSTR-1 file for the portal (Returns > GSTR-1 > Prepare offline > Upload) ──────────────────────────────────────
+  //
+  // GSTN publishes no schema for this file; the shape follows what the GST Offline Tool exports (checked against
+  // several public descriptions on 2026-11-30). The portal validates the file on upload and shows any error; nothing
+  // is filed until the person reviews and submits on the portal. Left out (listed in warnings instead): B2C large and
+  // notes to unregistered customers, which need the customer's state, and anything CrizaVoise does not record
+  // (exports, nil-rated, advances, amendments).
+
+  static double _r2(double v) => (v * 100).round() / 100;
+  static String _jdate(DateTime d) => DateFormat('dd-MM-yyyy').format(d);
+  static num _jrate(double v) => v == v.roundToDouble() ? v.toInt() : _r2(v);
+
+  static Map<String, Object> _itemDet(double rate, double taxable, double tax, bool interState) => {
+        'txval': _r2(taxable),
+        'rt': _jrate(rate),
+        'iamt': interState ? _r2(tax) : 0,
+        'camt': interState ? 0 : _r2(tax / 2),
+        'samt': interState ? 0 : _r2(tax / 2),
+        'csamt': 0,
+      };
+
+  static List<Map<String, Object>> _items(GstB2bRow row) {
+    var n = 0;
+    return [
+      for (final e in row.byRate.entries)
+        {'num': ++n, 'itm_det': _itemDet(e.key, e.value.taxable, e.value.tax, row.interState)},
+    ];
+  }
+
+  /// Period as the portal writes it: MMYYYY.
+  String get filingPeriod => DateFormat('MMyyyy').format(from);
+
+  /// Sections the portal file leaves out, for the person to add on the portal (shown with the export).
+  List<String> get portalFileGaps => [
+        if (b2cl.isNotEmpty) 'B2C large invoices (${b2cl.length})',
+        if (notes.any((n) => !isValidGstin(n.gstin))) 'Credit/debit notes to customers without GSTIN',
+      ];
+
+  /// Needs a valid shop GSTIN ([isValidGstin]); the caller checks that first.
+  Map<String, Object> gstr1Json() {
+    assert(isValidGstin(gstin));
+    final byCustomer = <String, List<GstB2bRow>>{};
+    for (final row in b2b) {
+      byCustomer.putIfAbsent(row.gstin, () => []).add(row);
+    }
+    final notesByCustomer = <String, List<GstNoteRow>>{};
+    for (final n in notes) {
+      if (isValidGstin(n.gstin)) notesByCustomer.putIfAbsent(n.gstin, () => []).add(n);
+    }
+    Map<String, Object> hsnRow(int i, GstHsnRow h) => {
+          'num': i,
+          'hsn_sc': h.hsn,
+          'desc': h.description.length > 30 ? h.description.substring(0, 30) : h.description,
+          'uqc': uqcFor(h.unit).split('-').first,
+          'qty': _r2(h.quantity),
+          'rt': _jrate(h.rate),
+          'txval': _r2(h.taxable),
+          'iamt': _r2(h.igst),
+          'camt': _r2(h.cgst),
+          'samt': _r2(h.sgst),
+          'csamt': 0,
+        };
+    List<Map<String, Object>> hsnRows(Map<String, GstHsnRow> m) {
+      var i = 0;
+      return [for (final h in m.values) if (h.hsn.isNotEmpty) hsnRow(++i, h)];
+    }
+
+    var docNo = 0;
+    final docGroups = <int, List<GstDocRange>>{};
+    for (final d in docs.values) {
+      final code = switch (d.type) { 'Credit Note' => 5, 'Debit Note' => 4, _ => 1 };
+      docGroups.putIfAbsent(code, () => []).add(d);
+    }
+    return {
+      'gstin': gstin,
+      'fp': filingPeriod,
+      'version': 'GST3.2.3',
+      'hash': 'hash',
+      if (byCustomer.isNotEmpty)
+        'b2b': [
+          for (final e in byCustomer.entries)
+            {
+              'ctin': e.key,
+              'inv': [
+                for (final row in e.value)
+                  {
+                    'inum': row.number,
+                    'idt': _jdate(row.date),
+                    'val': _r2(row.value),
+                    'pos': row.pos ?? gstin.substring(0, 2),
+                    'rchrg': 'N',
+                    'inv_typ': 'R',
+                    'itms': _items(row),
+                  },
+              ],
+            },
+        ],
+      if (b2cs.isNotEmpty)
+        'b2cs': [
+          for (final row in b2cs.values)
+            if (row.pos.isNotEmpty)
+              {
+                'sply_ty': 'INTRA',
+                'pos': row.pos,
+                'typ': 'OE',
+                ..._itemDet(row.rate, row.taxable, row.tax, false),
+              },
+        ],
+      if (notesByCustomer.isNotEmpty)
+        'cdnr': [
+          for (final e in notesByCustomer.entries)
+            {
+              'ctin': e.key,
+              'nt': [
+                for (final n in e.value)
+                  {
+                    'ntty': n.type == 'Credit Note' ? 'C' : 'D',
+                    'nt_num': n.number,
+                    'nt_dt': _jdate(n.date),
+                    'val': _r2(n.value),
+                    'pos': n.pos ?? gstin.substring(0, 2),
+                    'rchrg': 'N',
+                    'inv_typ': 'R',
+                    'itms': _items(n),
+                  },
+              ],
+            },
+        ],
+      if (hsnB2b.isNotEmpty || hsnB2c.isNotEmpty)
+        'hsn': {
+          if (hsnB2b.isNotEmpty) 'hsn_b2b': hsnRows(hsnB2b),
+          if (hsnB2c.isNotEmpty) 'hsn_b2c': hsnRows(hsnB2c),
+        },
+      if (docGroups.isNotEmpty)
+        'doc_issue': {
+          'doc_det': [
+            for (final g in (docGroups.entries.toList()..sort((a, b) => a.key.compareTo(b.key))))
+              {
+                'doc_num': g.key,
+                'docs': [
+                  for (final d in g.value)
+                    {
+                      'num': ++docNo,
+                      'from': d.first ?? '',
+                      'to': d.last ?? '',
+                      'totnum': d.count,
+                      'cancel': 0,
+                      'net_issue': d.count,
+                    },
+                ],
+              },
+          ],
+        },
+    };
+  }
+
   // ── GST facts ───────────────────────────────────────────────────────────────────────────────────────────────────
 
   static final _gstinPattern = RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$');
@@ -238,7 +406,9 @@ class GstB2bRow {
   final double value;
   final String? pos;
   final Map<double, ({double taxable, double tax})> byRate;
-  GstB2bRow(this.gstin, this.name, this.number, this.date, this.value, this.pos, this.byRate);
+  final bool interState; // IGST, else CGST + SGST
+  GstB2bRow(this.gstin, this.name, this.number, this.date, this.value, this.pos, this.byRate,
+      {this.interState = false});
   double get taxable => byRate.values.fold(0.0, (s, v) => s + v.taxable);
   double get tax => byRate.values.fold(0.0, (s, v) => s + v.tax);
 }
@@ -247,7 +417,7 @@ class GstNoteRow extends GstB2bRow {
   final String type;
   final String? originalNumber;
   GstNoteRow(this.type, String number, DateTime date, String gstin, String name, String? pos, double value,
-      Map<double, ({double taxable, double tax})> byRate, this.originalNumber)
+      Map<double, ({double taxable, double tax})> byRate, this.originalNumber, {super.interState})
       : super(gstin, name, number, date, value, pos, byRate);
 }
 

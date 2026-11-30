@@ -6,6 +6,11 @@ import 'package:crizavoise/addons/addon_host.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/widgets/license_banner.dart';
 import 'package:crizavoise/widgets/keyboard_nav.dart';
+import 'package:crizavoise/widgets/top_bar.dart';
+import 'package:crizavoise/backup/drive_backup_service.dart';
+import 'package:crizavoise/widgets/item_info_popup.dart';
+import 'package:crizavoise/screens/settings/addons_screen.dart';
+import 'package:crizavoise/models/customer.dart';
 import 'package:crizavoise/screens/auth/my_account_dialog.dart';
 import 'package:crizavoise/services/pdf/pdf_font_service.dart';
 import 'package:crizavoise/widgets/discovery_banner.dart';
@@ -97,7 +102,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   // Purchase Bills + Suppliers hidden for this user (Settings → Accessibility).
   bool get _purchaseBillsLocked =>
       _purchaseBillsAdminOnly && !_currentUser.isAdmin();
-  bool _sidebarExpanded = true;
+  /// null = automatic: wide on windows from 1200 px, icons only below, so
+  /// small laptops keep room for the bill. The toggle sets it for good.
+  bool? _sidebarChoice;
+  bool get _sidebarExpanded =>
+      _sidebarChoice ?? MediaQuery.sizeOf(context).width >= 1200;
   late User _currentUser;
   String? _pendingReportsStatementCustomerKey;
   String? _companyName;
@@ -117,6 +126,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   String? _convertSourceQuotationId;
   bool _hasUpdate = false;
   int? _accessibilityJumpToken;
+  int? _aboutJumpToken;
+  final FocusNode _searchFocus = FocusNode();
   final InvoiceFormGuard _invoiceFormGuard = InvoiceFormGuard();
   final FocusNode _shortcutsFocusNode = FocusNode();
 
@@ -174,6 +185,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             LogicalKeyboardKey.keyR, l10n.navReports, () => _selectTab(7)),
       KeyNavBinding(
           LogicalKeyboardKey.keyS, l10n.navSettings, () => _selectTab(8)),
+      if (_currentUser.isAdmin())
+        KeyNavBinding(LogicalKeyboardKey.keyA, l10n.settingsNavAddonsLabel,
+            () => _selectTab(14)),
+      KeyNavBinding(LogicalKeyboardKey.slash, l10n.globalSearchHint,
+          () => _searchFocus.requestFocus()),
       KeyNavBinding(
           LogicalKeyboardKey.keyK, l10n.keyNavToggleHints, KeyHints.toggle),
     ];
@@ -191,6 +207,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     8: 'S',
     10: 'U',
     11: 'L',
+    14: 'A',
   };
 
   void _showKeys() {
@@ -219,6 +236,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       // Optional add-ons the person switched on (Settings -> Add-ons).
       Future.delayed(
           const Duration(seconds: 3), AddonHost.instance.startAutoStartAddons);
+      // Daily Google Drive backup while the app is open (does nothing unless connected).
+      Future.delayed(
+          const Duration(seconds: 20), () => DriveBackupService().runIfDue());
     }
     SessionManager.initialize(_onSessionTimeout);
     if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
@@ -341,6 +361,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   void dispose() {
     SessionManager.dispose();
     _shortcutsFocusNode.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -477,7 +498,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         return SettingsScreen(
           currentUser: _currentUser,
           openAccessibilityToken: _accessibilityJumpToken,
+          openAboutToken: _aboutJumpToken,
         );
+      case 14:
+        return const AddonsScreen();
       case 9: // Services (Cash / UPI-Bank exchange); shown after New Invoice
         return CashExchangeScreen(user: _currentUser);
       case 10 when !_purchaseBillsLocked:
@@ -647,14 +671,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           onBack: _goBack,
           onShowKeys: _showKeys,
           child: Scaffold(
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
             body: Row(
               children: [
                 _buildSidebar(),
                 Expanded(
                   child: Column(
                     children: [
-                      const LicenseStrip(),
-                      Expanded(child: buildScreen()),
+                      _buildTopBar(),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(0, 0, 12, 12),
+                          // The screen is a rounded panel: no sharp corner
+                          // meets the sidebar or the top bar.
+                          child: DecoratedBox(
+                            position: DecorationPosition.foreground,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(CvRadius.lg),
+                              border: Border.all(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .outlineVariant
+                                      .withValues(alpha: 0.45)),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(CvRadius.lg),
+                              child: Column(
+                                children: [
+                                  const LicenseStrip(),
+                                  Expanded(child: buildScreen()),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -666,9 +717,139 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
+  void _openSettingsSection({bool about = false, bool accessibility = false}) {
+    setState(() {
+      if (about) _aboutJumpToken = (_aboutJumpToken ?? 0) + 1;
+      if (accessibility) {
+        _accessibilityJumpToken = (_accessibilityJumpToken ?? 0) + 1;
+      }
+    });
+    _selectTab(8);
+  }
+
+  Widget _buildTopBar() {
+    final l10n = AppLocalizations.of(context)!;
+    final admin = _currentUser.isAdmin();
+    return TopBar(
+      company: _companyChip(),
+      searchFocus: _searchFocus,
+      onNewInvoice: () => _createDocumentOfType('Invoice'),
+      onHelp: () => showHelpSearchDialog(context),
+      userName: _currentUser.username,
+      userRole: admin ? l10n.dashboardRoleAdmin : l10n.dashboardRoleUser,
+      menuDot: _hasUpdate,
+      menu: [
+        TopBarMenuItem(Icons.manage_accounts_outlined, l10n.myAccountTitle,
+            () => showMyAccountDialog(context, _currentUser)),
+        TopBarMenuItem(
+            Icons.accessibility_new_rounded,
+            l10n.settingsNavAccessibilityLabel,
+            () => _openSettingsSection(accessibility: true)),
+        TopBarMenuItem(
+            Icons.keyboard_outlined, l10n.keyNavKeysTitle, _showKeys),
+        TopBarMenuItem(
+            Icons.info_outline_rounded,
+            l10n.settingsNavSoftwareInfoLabel,
+            () => _openSettingsSection(about: true),
+            dot: _hasUpdate),
+        TopBarMenuItem(Icons.logout_rounded, l10n.dashboardLogoutTooltip,
+            _logoutAndResetSession,
+            danger: true),
+      ],
+      onOpenProduct: (p) =>
+          showItemInfo(context, product: p, user: _currentUser),
+      onOpenCustomer: (Customer c) => _selectTab(5),
+      onOpenInvoice: editInvoice,
+    );
+  }
+
+  /// Active company with a menu to switch or manage companies.
+  Widget? _companyChip() {
+    final name = _companyName;
+    if (name == null || name.trim().isEmpty) return null;
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    return PopupMenuButton<String>(
+      tooltip: l10n.companyMgmtTitle,
+      offset: const Offset(0, 44),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(CvRadius.md)),
+      itemBuilder: (context) => [
+        for (final company in _companies)
+          PopupMenuItem<String>(
+            value: company.id,
+            child: Row(children: [
+              Icon(
+                company.id == _activeCompanyId
+                    ? Icons.check_circle
+                    : Icons.circle_outlined,
+                size: 18,
+                color: company.id == _activeCompanyId
+                    ? CvSwatch.success
+                    : scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                  child: Text(company.name, overflow: TextOverflow.ellipsis)),
+            ]),
+          ),
+        const PopupMenuDivider(),
+        PopupMenuItem<String>(
+          value: '__manage__',
+          child: Row(children: [
+            Icon(Icons.settings_outlined,
+                size: 18, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 10),
+            Text(l10n.companyMgmtTitle),
+          ]),
+        ),
+      ],
+      onSelected: (value) {
+        if (value == '__manage__') {
+          Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => CompanyManagementScreen(currentUser: _currentUser),
+          ));
+        } else if (value != _activeCompanyId) {
+          final company = _companies.where((c) => c.id == value).firstOrNull;
+          if (company != null) _switchCompany(company);
+        }
+      },
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 220),
+        padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(CvRadius.pill),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          CircleAvatar(
+            radius: 13,
+            backgroundColor: scheme.primary,
+            child: Text(name.trim()[0].toUpperCase(),
+                style: TextStyle(
+                    color: scheme.onPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          ),
+          const SizedBox(width: 4),
+          Icon(Icons.expand_more_rounded,
+              size: 18, color: scheme.onSurfaceVariant),
+        ]),
+      ),
+    );
+  }
+
   Widget _buildSidebar() {
     final expanded = _sidebarExpanded;
-    final primary = Theme.of(context).primaryColor;
     final cfg = ref.watch(appEditionConfigProvider);
     final showPurchaseBillsAndSuppliers =
         ref.watch(enablePurchaseBillsAndSuppliersProvider);
@@ -677,12 +858,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeInOut,
       width: expanded ? 210 : 64,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        border: Border(
-            right: BorderSide(
-                color: Theme.of(context).colorScheme.outlineVariant, width: 1)),
-      ),
+      // No border: the sidebar sits on the window background, next to the
+      // rounded content panel, so no hard edges meet.
+      color: Colors.transparent,
       child: ClipRect(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -699,7 +877,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       children: [
                         Positioned(
                           left: 16,
-                          right: 66,
+                          right: 36,
                           child: Image.asset(
                             Theme.of(context).brightness == Brightness.dark
                                 ? BrandAssets.lockupDark
@@ -711,7 +889,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             semanticLabel: AppConfig.name,
                           ),
                         ),
-                        Positioned(right: 36, child: _keyHintsToggle()),
                         Positioned(
                           right: 6,
                           child: Tooltip(
@@ -720,7 +897,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             child: InkWell(
                               onTap: () {
                                 if (!mounted) return;
-                                setState(() => _sidebarExpanded = false);
+                                setState(() => _sidebarChoice = false);
                               },
                               borderRadius: BorderRadius.circular(6),
                               child: Padding(
@@ -737,122 +914,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ],
                     ),
                   ),
-                  if (_companyName?.isNotEmpty == true)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                      child: PopupMenuButton<String>(
-                        tooltip: '',
-                        padding: EdgeInsets.zero,
-                        offset: const Offset(0, 40),
-                        itemBuilder: (context) => [
-                          for (final company in _companies)
-                            PopupMenuItem<String>(
-                              value: company.id,
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    company.id == _activeCompanyId
-                                        ? Icons.check_circle
-                                        : Icons.circle_outlined,
-                                    size: 18,
-                                    color: company.id == _activeCompanyId
-                                        ? CvSwatch.success
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Flexible(
-                                      child: Text(company.name,
-                                          overflow: TextOverflow.ellipsis)),
-                                ],
-                              ),
-                            ),
-                          const PopupMenuDivider(),
-                          PopupMenuItem<String>(
-                            value: '__manage__',
-                            child: Row(
-                              children: [
-                                Icon(Icons.settings_outlined,
-                                    size: 18,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant),
-                                const SizedBox(width: 10),
-                                Text(AppLocalizations.of(context)!
-                                    .companyMgmtTitle),
-                              ],
-                            ),
-                          ),
-                        ],
-                        onSelected: (value) {
-                          if (value == '__manage__') {
-                            Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => CompanyManagementScreen(
-                                  currentUser: _currentUser),
-                            ));
-                          } else if (value != _activeCompanyId) {
-                            final company = _companies
-                                .where((c) => c.id == value)
-                                .firstOrNull;
-                            if (company != null) _switchCompany(company);
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: primary.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          // `expanded` flips true while the sidebar is still ~64px
-                          // wide mid-animation; give the row a minimum width and
-                          // clip the excess instead of overflowing.
-                          child: LayoutBuilder(
-                            builder: (context, constraints) => UnconstrainedBox(
-                              constrainedAxis: Axis.vertical,
-                              alignment: Alignment.centerLeft,
-                              clipBehavior: Clip.hardEdge,
-                              child: SizedBox(
-                                width: constraints.maxWidth < 60
-                                    ? 60
-                                    : constraints.maxWidth,
-                                child: Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 11,
-                                      backgroundColor: primary,
-                                      child: Text(
-                                        _companyName!.trim()[0].toUpperCase(),
-                                        style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        _companyName!,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: primary,
-                                        ),
-                                      ),
-                                    ),
-                                    Icon(Icons.expand_more,
-                                        size: 16, color: primary),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               )
             else
@@ -875,15 +936,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    _keyHintsToggle(),
-                    const SizedBox(height: 4),
                     Tooltip(
                       message: AppLocalizations.of(context)!
                           .dashboardExpandSidebarTooltip,
                       child: InkWell(
                         onTap: () {
                           if (!mounted) return;
-                          setState(() => _sidebarExpanded = true);
+                          setState(() => _sidebarChoice = true);
                         },
                         borderRadius: BorderRadius.circular(6),
                         child: Padding(
@@ -900,10 +959,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               ),
 
-            Divider(
-                color: Theme.of(context).colorScheme.outlineVariant,
-                height: 1,
-                thickness: 1),
             const SizedBox(height: 8),
 
             // ── Nav Items ──────────────────────────────
@@ -985,6 +1040,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           Icons.bar_chart,
                           AppLocalizations.of(context)!.navReports
                         ),
+                      if (_currentUser.isAdmin() && !cfg.isCloud)
+                        (
+                          14,
+                          Icons.extension_outlined,
+                          Icons.extension,
+                          AppLocalizations.of(context)!.settingsNavAddonsLabel
+                        ),
                     ]),
                     _buildNavItem(8, Icons.settings_outlined, Icons.settings,
                         AppLocalizations.of(context)!.navSettings,
@@ -994,265 +1056,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ),
 
-            // ── Search Help & Settings ──────────────────
-            _buildSearchNavItem(),
-            const SizedBox(height: 4),
-
-            // ── User Info ──────────────────────────────
-            Divider(
-                color: Theme.of(context).colorScheme.outlineVariant,
-                height: 1,
-                thickness: 1),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                // Row below needs ~178px of fixed content (padding + avatar +
-                // 3 icon buttons) — switch only once it fits, not at 110.
-                final useExpanded = constraints.maxWidth > 180;
-                if (useExpanded) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 15,
-                              backgroundColor: primary.withValues(alpha: 0.12),
-                              child: Text(
-                                _currentUser.username.isNotEmpty
-                                    ? _currentUser.username[0].toUpperCase()
-                                    : '?',
-                                style: TextStyle(
-                                    color: primary,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    _currentUser.username,
-                                    style: TextStyle(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    _currentUser.isAdmin()
-                                        ? AppLocalizations.of(context)!
-                                            .dashboardRoleAdmin
-                                        : AppLocalizations.of(context)!
-                                            .dashboardRoleUser,
-                                    style: TextStyle(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                        fontSize: 11),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Tooltip(
-                              message:
-                                  AppLocalizations.of(context)!.myAccountTitle,
-                              child: InkWell(
-                                onTap: () =>
-                                    showMyAccountDialog(context, _currentUser),
-                                borderRadius: BorderRadius.circular(6),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(6),
-                                  child: Icon(Icons.manage_accounts_outlined,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                      size: 18),
-                                ),
-                              ),
-                            ),
-                            Tooltip(
-                              message: AppLocalizations.of(context)!
-                                  .dashboardSupportTooltip,
-                              child: InkWell(
-                                onTap: () => showHelpSearchDialog(context),
-                                borderRadius: BorderRadius.circular(6),
-                                child: Padding(
-                                  padding: EdgeInsets.all(6),
-                                  child: Icon(Icons.support_agent_outlined,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                      size: 18),
-                                ),
-                              ),
-                            ),
-                            Tooltip(
-                              message: AppLocalizations.of(context)!
-                                  .dashboardLogoutTooltip,
-                              child: InkWell(
-                                onTap: () => _logoutAndResetSession(),
-                                borderRadius: BorderRadius.circular(6),
-                                child: Padding(
-                                  padding: EdgeInsets.all(6),
-                                  child: Icon(Icons.logout_rounded,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                      size: 18),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Center(
-                          child: Text(
-                            cfg.version,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color:
-                                  Theme.of(context).colorScheme.outlineVariant,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        if (TestBuildConfig.isTestBuild) ...[
-                          const SizedBox(height: 4),
-                          Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: CvSwatch.warning.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                AppLocalizations.of(context)!
-                                    .dashboardTestBuildBadge,
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  color: CvSwatch.warning,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+            // Search, help and the account menu live in the top bar now.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10, top: 4),
+              child: Column(
+                children: [
+                  Text(
+                    cfg.version,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Theme.of(context).colorScheme.outline,
+                      fontWeight: FontWeight.w500,
                     ),
-                  );
-                }
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(
-                        child: Tooltip(
-                          message: _currentUser.username,
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: () =>
-                                showMyAccountDialog(context, _currentUser),
-                            child: CircleAvatar(
-                              radius: 15,
-                              backgroundColor: primary.withValues(alpha: 0.12),
-                              child: Text(
-                                _currentUser.username.isNotEmpty
-                                    ? _currentUser.username[0].toUpperCase()
-                                    : '?',
-                                style: TextStyle(
-                                    color: primary,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Center(
-                        child: Tooltip(
-                          message: AppLocalizations.of(context)!
-                              .dashboardSupportTooltip,
-                          child: InkWell(
-                            onTap: () => showHelpSearchDialog(context),
-                            borderRadius: BorderRadius.circular(6),
-                            child: Padding(
-                              padding: EdgeInsets.all(6),
-                              child: Icon(Icons.support_agent_outlined,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                  size: 18),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Center(
-                        child: Tooltip(
-                          message: AppLocalizations.of(context)!
-                              .dashboardLogoutTooltip,
-                          child: InkWell(
-                            onTap: () => _logoutAndResetSession(),
-                            borderRadius: BorderRadius.circular(6),
-                            child: Padding(
-                              padding: EdgeInsets.all(6),
-                              child: Icon(Icons.logout_rounded,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                  size: 18),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Center(
-                        child: Text(
-                          cfg.version,
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: Theme.of(context).colorScheme.outlineVariant,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      if (TestBuildConfig.isTestBuild) ...[
-                        const SizedBox(height: 3),
-                        Center(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 4, vertical: 1),
-                            decoration: BoxDecoration(
-                              color: CvSwatch.warning.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              AppLocalizations.of(context)!
-                                  .dashboardTestBadgeShort,
-                              style: TextStyle(
-                                fontSize: 7,
-                                color: CvSwatch.warning,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
                   ),
-                );
-              },
+                  if (TestBuildConfig.isTestBuild)
+                    Text(
+                      AppLocalizations.of(context)!.dashboardTestBadgeShort,
+                      style: const TextStyle(
+                          fontSize: 8,
+                          color: CvSwatch.warning,
+                          fontWeight: FontWeight.bold),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
@@ -1556,105 +1382,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
     return KeyHint(
         keyLabel: _tabKeys[index], alignment: Alignment.topLeft, child: item);
-  }
-
-  /// Keyboard icon: shows or hides the key badges (also the K key).
-  Widget _keyHintsToggle() {
-    final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    return ValueListenableBuilder<bool>(
-      valueListenable: KeyHints.visible,
-      builder: (context, on, _) => Tooltip(
-        message: '${on ? l10n.keyNavHideHints : l10n.keyNavShowHints} (K)',
-        child: Semantics(
-          button: true,
-          toggled: on,
-          label: l10n.keyNavToggleHints,
-          excludeSemantics: true,
-          child: InkWell(
-            onTap: KeyHints.toggle,
-            onLongPress: _showKeys,
-            borderRadius: BorderRadius.circular(6),
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: Icon(on ? Icons.keyboard_rounded : Icons.keyboard_outlined,
-                  color: on ? scheme.primary : scheme.onSurfaceVariant,
-                  size: 20),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSearchNavItem() {
-    final primary = Theme.of(context).primaryColor;
-    final label = AppLocalizations.of(context)!.helpSearchTooltip;
-    final onSurfaceVariant = Theme.of(context).colorScheme.onSurfaceVariant;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final useExpanded = constraints.maxWidth > 110;
-
-        if (!useExpanded) {
-          return Tooltip(
-            message: label,
-            preferBelow: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              child: Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-                child: InkWell(
-                  onTap: () => showHelpSearchDialog(context),
-                  borderRadius: BorderRadius.circular(8),
-                  hoverColor: primary.withValues(alpha: 0.06),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child:
-                        Icon(Icons.search, color: onSurfaceVariant, size: 20),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-            child: InkWell(
-              onTap: () => showHelpSearchDialog(context),
-              borderRadius: BorderRadius.circular(8),
-              hoverColor: primary.withValues(alpha: 0.06),
-              splashColor: primary.withValues(alpha: 0.1),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                child: Row(
-                  children: [
-                    Icon(Icons.search, color: onSurfaceVariant, size: 18),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          color: onSurfaceVariant,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 13.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
   }
 }
 

@@ -144,6 +144,11 @@ class _AddonsScreenState extends State<AddonsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final c = _catalog;
     if (c == null) return;
+    // Add-ons install only with a key that covers them (owner decision 2026-11-30).
+    if (!(_key?.covers(a.id) ?? false)) {
+      _snack(l10n.addonsKeyNeededToInstall);
+      return;
+    }
     setState(() => _busy[a.id] = 0);
     try {
       await _store.install(c, a, onProgress: (step, v) {
@@ -308,6 +313,7 @@ class _AddonsScreenState extends State<AddonsScreen> {
             const Icon(Icons.key_rounded),
             const SizedBox(width: CvSpace.sm),
             Expanded(child: Text(l10n.addonsKeyTitle, style: Theme.of(context).textTheme.titleMedium)),
+            TextButton(onPressed: () => launchUrl(Uri.parse('${AppConfig.addonsUrl}#trial')), child: Text(l10n.addonsFreeTrial)),
             TextButton(onPressed: () => _askForKey('all add-ons'), child: Text(l10n.addonsGetKey)),
           ]),
           const SizedBox(height: CvSpace.xs),
@@ -414,6 +420,10 @@ class _AddonsScreenState extends State<AddonsScreen> {
               Expanded(child: Text(notice, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13))),
             ]),
           ],
+          if (m == null && store != null && !covered) ...[
+            const SizedBox(height: CvSpace.sm),
+            Text(l10n.addonsKeyNeededToInstall, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13)),
+          ],
           if (busy) ...[
             const SizedBox(height: CvSpace.md),
             LinearProgressIndicator(value: progress),
@@ -422,7 +432,7 @@ class _AddonsScreenState extends State<AddonsScreen> {
           Wrap(spacing: CvSpace.sm, runSpacing: CvSpace.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
             if (m == null && store != null)
               FilledButton.icon(
-                onPressed: busy || store.file == null || _catalog == null ? null : () => _install(store),
+                onPressed: busy || !covered || store.file == null || _catalog == null ? null : () => _install(store),
                 icon: const Icon(Icons.download_rounded, size: 18),
                 label: Text(store.file == null ? l10n.addonsNotForThisComputer : l10n.addonsInstall),
               ),
@@ -447,6 +457,11 @@ class _AddonsScreenState extends State<AddonsScreen> {
             if (st.isReady && id == AddonHost.whatsAppLink)
               TextButton(onPressed: busy ? null : () => _run(id, () => _host.logout(id)), child: Text(l10n.addonsUnlink)),
             if (!covered) TextButton(onPressed: () => _askForKey(name), child: Text(l10n.addonsGetKey)),
+            TextButton.icon(
+              onPressed: () => launchUrl(Uri.parse('${AppConfig.addonsUrl}#$id')),
+              icon: const Icon(Icons.open_in_new_rounded, size: 16),
+              label: Text(l10n.addonsMoreDetails),
+            ),
             if (m != null)
               TextButton(
                 onPressed: busy ? null : () => _remove(m),

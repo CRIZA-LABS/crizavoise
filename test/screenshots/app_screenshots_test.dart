@@ -86,8 +86,16 @@ void _ignoreKnownAsserts() {
   addTearDown(() => FlutterError.onError = prev);
 }
 
+/// SHOTS_SIZE=1024x600 renders at another window size (small laptops).
+Size get _defaultSize {
+  final v = Platform.environment['SHOTS_SIZE']?.split('x');
+  if (v == null || v.length != 2) return const Size(1366, 820);
+  return Size(double.parse(v[0]), double.parse(v[1]));
+}
+
 Future<void> _pumpApp(WidgetTester tester, Widget home, ThemeMode mode,
-    {Size size = const Size(1366, 820)}) async {
+    {Size? size}) async {
+  size ??= _defaultSize;
   _ignoreKnownAsserts();
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -141,8 +149,11 @@ void main() {
       installation: SqliteInstallationRepository(),
     );
     await _loadFonts();
+    // SHOTS_DB=<a CrizaVoise .db> renders that data (e.g. the machine tools test shop) instead of the demo store.
+    final shotsDb = Platform.environment['SHOTS_DB'];
+    if (shotsDb != null) await File(shotsDb).copy('${tmp.path}${Platform.pathSeparator}shots.db');
     await DatabaseHelper().switchToFile('shots.db');
-    await seedDemoData();
+    if (shotsDb == null) await seedDemoData();
   });
 
   tearDownAll(() async {
@@ -207,14 +218,22 @@ void main() {
         'Reports': 'reports',
         'Settings': 'settings',
       };
+      // A collapsed sidebar (narrow window) shows icons with tooltips only.
+      // Sidebar items are found by tooltip first: screens have their own "More" buttons.
+      Finder navItem(String label) => find.byTooltip(label).evaluate().isNotEmpty
+          ? find.byTooltip(label).first
+          : find.text(label).first;
+      bool shown(String label) =>
+          find.text(label).evaluate().isNotEmpty || find.byTooltip(label).evaluate().isNotEmpty;
       for (final e in pages.entries) {
-        if (find.text(e.key).evaluate().isEmpty) {
-          await tester.tap(find.text('More').first, warnIfMissed: false);
+        if (!shown(e.key)) {
+          await tester.tap(navItem('More'), warnIfMissed: false);
           await tester.pump(const Duration(milliseconds: 400));
         }
-        final nav = find.text(e.key).first;
+        final nav = navItem(e.key);
         await tester.tap(nav, warnIfMissed: false);
-        for (var i = 0; i < 12; i++) {
+        // Wait until the screen has loaded (no spinner), up to ~14 s: a big test shop takes longer than the demo.
+        for (var i = 0; i < 40 && (i < 12 || find.byType(CircularProgressIndicator).evaluate().isNotEmpty); i++) {
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
           await tester.pump(const Duration(milliseconds: 250));
         }

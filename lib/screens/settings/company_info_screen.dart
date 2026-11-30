@@ -492,11 +492,15 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(l10n.companyInfoShowOnPdfLabel,
-                                  style: TextStyle(
-                                      fontSize: AppFontSize.xsmall,
-                                      color: CompanyInfoScreenColors
-                                          .sectionHeadingColor)),
+                              // Flexible: the logo column is narrow on small
+                              // windows; the label wraps instead of overflowing.
+                              Flexible(
+                                child: Text(l10n.companyInfoShowOnPdfLabel,
+                                    style: TextStyle(
+                                        fontSize: AppFontSize.xsmall,
+                                        color: CompanyInfoScreenColors
+                                            .sectionHeadingColor)),
+                              ),
                               _pdfVisibilityToggle(_showLogo,
                                   (val) => setState(() => _showLogo = val)),
                             ],

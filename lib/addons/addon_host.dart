@@ -96,8 +96,31 @@ class AddonHost {
     return list;
   }
 
-  // Licence keys and the "start with CrizaVoise" list live in settings (JSON).
-  Future<Map<String, dynamic>> _json(SettingKey key) async {
+  // Licence keys and the "start with CrizaVoise" list belong to this installation, not to one company: they live
+  // in <data folder>/addons/settings.json, so switching or replacing a company database never loses them. Older
+  // versions kept them in the company settings; the first read copies them over (and fills gaps later on).
+  static const _settingsFile = 'settings.json';
+
+  Future<File> _file() async => File(p.join((await addonsFolder()).path, _settingsFile));
+
+  Future<Map<String, dynamic>> _readFile() async {
+    try {
+      final f = await _file();
+      if (!await f.exists()) return {};
+      return jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> _writeFile(Map<String, dynamic> j) async {
+    final f = await _file();
+    final tmp = File('${f.path}.tmp');
+    await tmp.writeAsString(const JsonEncoder.withIndent('  ').convert(j));
+    await tmp.rename(f.path);
+  }
+
+  Future<Map<String, dynamic>> _legacy(SettingKey key) async {
     try {
       final raw = await BackendServices.settings.getSetting(key);
       return raw == null || raw.isEmpty ? {} : jsonDecode(raw) as Map<String, dynamic>;
@@ -106,28 +129,52 @@ class AddonHost {
     }
   }
 
+  /// [section] is "keys" or "autoStart". Values saved in the file win; ones only in the old company setting are
+  /// copied into the file the first time they are seen.
+  Future<Map<String, dynamic>> _section(String section) async {
+    final all = await _readFile();
+    final own = Map<String, dynamic>.from((all[section] as Map?) ?? const {});
+    final legacy = await _legacy(section == 'keys' ? SettingKey.addonKeys : SettingKey.addonsAutoStart);
+    var changed = false;
+    legacy.forEach((k, v) {
+      final empty = v == null || (v is String && v.trim().isEmpty);
+      if (!own.containsKey(k) && !empty) {
+        own[k] = v;
+        changed = true;
+      }
+    });
+    if (changed) {
+      all[section] = own;
+      try {
+        await _writeFile(all);
+      } catch (_) {}
+    }
+    return own;
+  }
+
+  Future<void> _put(String section, String id, Object value) async {
+    final all = await _readFile();
+    final own = Map<String, dynamic>.from((all[section] as Map?) ?? const {})..[id] = value;
+    all[section] = own;
+    await _writeFile(all);
+  }
+
   /// The key for [id]: one saved for that add-on, else the shop's add-on key (stored under "*"), which can cover
   /// several add-ons or all of them.
   Future<String> licenseKey(String id) async {
-    final m = await _json(SettingKey.addonKeys);
+    final m = await _section('keys');
     final own = (m[id] as String?)?.trim() ?? '';
     return own.isNotEmpty ? own : (m['*'] as String?)?.trim() ?? '';
   }
 
-  Future<String> sharedKey() async => (await _json(SettingKey.addonKeys))['*'] as String? ?? '';
+  Future<String> sharedKey() async => (await _section('keys'))['*'] as String? ?? '';
   Future<void> setSharedKey(String key) => setLicenseKey('*', key);
 
-  Future<void> setLicenseKey(String id, String key) async {
-    final m = await _json(SettingKey.addonKeys)..[id] = key.trim();
-    await BackendServices.settings.setSetting(SettingKey.addonKeys, jsonEncode(m));
-  }
+  Future<void> setLicenseKey(String id, String key) => _put('keys', id, key.trim());
 
-  Future<bool> autoStart(String id) async => (await _json(SettingKey.addonsAutoStart))[id] == true;
+  Future<bool> autoStart(String id) async => (await _section('autoStart'))[id] == true;
 
-  Future<void> setAutoStart(String id, bool on) async {
-    final m = await _json(SettingKey.addonsAutoStart)..[id] = on;
-    await BackendServices.settings.setSetting(SettingKey.addonsAutoStart, jsonEncode(m));
-  }
+  Future<void> setAutoStart(String id, bool on) => _put('autoStart', id, on);
 
   /// Starts every add-on the person left switched on. Called once after sign-in; never throws.
   Future<void> startAutoStartAddons() async {

@@ -7183,4 +7183,134 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get itemInfoPickFirst => 'पहले एक आइटम चुनें (तीर कुंजी या माउस)।';
+
+  @override
+  String get addonsKeyNeededToInstall =>
+      'इंस्टॉल करने के लिए ऊपर इस ऐड-ऑन की की डालें।';
+
+  @override
+  String get addonsMoreDetails => 'और जानकारी';
+
+  @override
+  String get globalSearchHint => 'आइटम, ग्राहक, बिल खोजें';
+
+  @override
+  String get globalSearchItems => 'आइटम';
+
+  @override
+  String get globalSearchCustomers => 'ग्राहक';
+
+  @override
+  String get globalSearchBills => 'बिल';
+
+  @override
+  String globalSearchStock(String n) {
+    return 'स्टॉक $n';
+  }
+
+  @override
+  String get globalSearchNothing => 'कुछ नहीं मिला।';
+
+  @override
+  String get settingsGroupBusiness => 'व्यवसाय';
+
+  @override
+  String get settingsGroupBilling => 'बिल और आइटम';
+
+  @override
+  String get settingsGroupApp => 'डेटा और ऐप';
+
+  @override
+  String get addonsFreeTrial => '7 दिन का मुफ़्त ट्रायल';
+
+  @override
+  String gstExportDonePortal(String path) {
+    return '$path में सहेजा: GST पोर्टल पर अपलोड के लिए GSTR-1 फ़ाइल, CSV फ़ाइलें और HOW-TO-UPLOAD.txt।';
+  }
+
+  @override
+  String gstExportDoneNoGstin(String path) {
+    return 'CSV फ़ाइलें $path में सहेजीं। पोर्टल के लिए GSTR-1 फ़ाइल पाने के लिए सेटिंग्स, कंपनी जानकारी में अपना GSTIN डालें।';
+  }
+
+  @override
+  String get driveTitle => 'Google Drive बैकअप';
+
+  @override
+  String get driveIntro =>
+      'हर दिन इस कंपनी की एन्क्रिप्टेड कॉपी आपकी अपनी Google Drive में जाती है (नई 30 रखी जाती हैं)। इसे सिर्फ़ आपका बैकअप पासवर्ड खोल सकता है।';
+
+  @override
+  String get driveConnect => 'Google Drive जोड़ें';
+
+  @override
+  String get driveBackupNow => 'अभी बैकअप लें';
+
+  @override
+  String get driveRestoreButton => 'वापस लाएँ';
+
+  @override
+  String get driveDisconnect => 'हटाएँ';
+
+  @override
+  String get driveNoBackupYet => 'अभी कोई बैकअप नहीं';
+
+  @override
+  String driveLastBackup(String when) {
+    return 'पिछला बैकअप $when';
+  }
+
+  @override
+  String get drivePasswordNewTitle => 'बैकअप पासवर्ड चुनें';
+
+  @override
+  String get drivePasswordNewHelp =>
+      'बैकअप इस कंप्यूटर से जाने से पहले इस पासवर्ड से लॉक होते हैं। इसे लिख लें: इसके बिना कोई भी, Criza Labs भी, इन्हें नहीं खोल सकता।';
+
+  @override
+  String get drivePasswordTitle => 'बैकअप पासवर्ड';
+
+  @override
+  String get drivePasswordHelp =>
+      'वह पासवर्ड जो आपने Google Drive जोड़ते समय चुना था।';
+
+  @override
+  String get drivePasswordLabel => 'पासवर्ड';
+
+  @override
+  String get drivePasswordAgain => 'पासवर्ड फिर से';
+
+  @override
+  String get drivePasswordShort => 'कम से कम 8 अक्षर रखें।';
+
+  @override
+  String get drivePasswordMismatch => 'दोनों पासवर्ड एक जैसे नहीं हैं।';
+
+  @override
+  String get driveRestoreTitle => 'Google Drive से वापस लाएँ';
+
+  @override
+  String get driveRestoreWarning =>
+      'इससे इस कंपनी का डेटा बैकअप से बदल जाएगा। पहले मौजूदा डेटा की सुरक्षा कॉपी रखी जाती है। आगे बढ़ें?';
+
+  @override
+  String get driveNoBackups => 'आपकी Google Drive में कोई बैकअप नहीं मिला।';
+
+  @override
+  String get driveErrorOffline =>
+      'इंटरनेट नहीं है। ऑनलाइन होने पर फिर कोशिश करें।';
+
+  @override
+  String get driveErrorCancelled => 'Google साइन-इन रद्द किया गया।';
+
+  @override
+  String get driveErrorSignedOut =>
+      'Google Drive अब जुड़ी नहीं है। फिर से जोड़ें।';
+
+  @override
+  String get driveErrorPassword => 'गलत बैकअप पासवर्ड।';
+
+  @override
+  String get driveErrorFailed =>
+      'Google Drive में कुछ गड़बड़ हुई। फिर कोशिश करें।';
 }

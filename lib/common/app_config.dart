@@ -17,6 +17,10 @@ class AppConfig {
   static const website = "https://criza.dev";
   static const websiteLabel = "criza.dev";
 
+  /// The product site; add-on pages live at [addonsUrl] plus `#` and the add-on id.
+  static const productSite = "https://voise.criza.dev";
+  static const addonsUrl = "$productSite/add-ons/";
+
   /// Optional support for AbrarAli S., who builds CrizaVoise (owner decision
   /// 2026-11-18/29). One quiet row in Settings -> App info; never a popup.
   static const supportUrl = "https://buymeacoffee.com/abraralis";

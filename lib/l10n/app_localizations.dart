@@ -12180,6 +12180,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick an item first (arrow keys or mouse).'**
   String get itemInfoPickFirst;
+
+  /// No description provided for @addonsKeyNeededToInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a key for this add-on above to install it.'**
+  String get addonsKeyNeededToInstall;
+
+  /// No description provided for @addonsMoreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get addonsMoreDetails;
+
+  /// No description provided for @globalSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items, customers, bills'**
+  String get globalSearchHint;
+
+  /// No description provided for @globalSearchItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get globalSearchItems;
+
+  /// No description provided for @globalSearchCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get globalSearchCustomers;
+
+  /// No description provided for @globalSearchBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get globalSearchBills;
+
+  /// No description provided for @globalSearchStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock {n}'**
+  String globalSearchStock(String n);
+
+  /// No description provided for @globalSearchNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found.'**
+  String get globalSearchNothing;
+
+  /// No description provided for @settingsGroupBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get settingsGroupBusiness;
+
+  /// No description provided for @settingsGroupBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and items'**
+  String get settingsGroupBilling;
+
+  /// No description provided for @settingsGroupApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Data and app'**
+  String get settingsGroupApp;
+
+  /// No description provided for @addonsFreeTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Free 7-day trial'**
+  String get addonsFreeTrial;
+
+  /// No description provided for @gstExportDonePortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in {path}: the GSTR-1 file to upload on the GST portal, the CSV files and HOW-TO-UPLOAD.txt.'**
+  String gstExportDonePortal(String path);
+
+  /// No description provided for @gstExportDoneNoGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved the CSV files in {path}. Add your GSTIN in Settings, Company Info to also get the GSTR-1 file for the portal.'**
+  String gstExportDoneNoGstin(String path);
+
+  /// No description provided for @driveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive backup'**
+  String get driveTitle;
+
+  /// No description provided for @driveIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day, an encrypted copy of this company goes to your own Google Drive (the newest 30 are kept). Only your backup password can open it.'**
+  String get driveIntro;
+
+  /// No description provided for @driveConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google Drive'**
+  String get driveConnect;
+
+  /// No description provided for @driveBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get driveBackupNow;
+
+  /// No description provided for @driveRestoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get driveRestoreButton;
+
+  /// No description provided for @driveDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get driveDisconnect;
+
+  /// No description provided for @driveNoBackupYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get driveNoBackupYet;
+
+  /// No description provided for @driveLastBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {when}'**
+  String driveLastBackup(String when);
+
+  /// No description provided for @drivePasswordNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup password'**
+  String get drivePasswordNewTitle;
+
+  /// No description provided for @drivePasswordNewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups are locked with this password before they leave this computer. Write it down: without it nobody, not even Criza Labs, can open them.'**
+  String get drivePasswordNewHelp;
+
+  /// No description provided for @drivePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get drivePasswordTitle;
+
+  /// No description provided for @drivePasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The password you chose when you connected Google Drive.'**
+  String get drivePasswordHelp;
+
+  /// No description provided for @drivePasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get drivePasswordLabel;
+
+  /// No description provided for @drivePasswordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Password again'**
+  String get drivePasswordAgain;
+
+  /// No description provided for @drivePasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get drivePasswordShort;
+
+  /// No description provided for @drivePasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords are not the same.'**
+  String get drivePasswordMismatch;
+
+  /// No description provided for @driveRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Google Drive'**
+  String get driveRestoreTitle;
+
+  /// No description provided for @driveRestoreWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces this company\'s data with the backup. A safety copy of the current data is kept first. Continue?'**
+  String get driveRestoreWarning;
+
+  /// No description provided for @driveNoBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups found in your Google Drive.'**
+  String get driveNoBackups;
+
+  /// No description provided for @driveErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Try again when you are online.'**
+  String get driveErrorOffline;
+
+  /// No description provided for @driveErrorCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in was cancelled.'**
+  String get driveErrorCancelled;
+
+  /// No description provided for @driveErrorSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive is not connected any more. Connect it again.'**
+  String get driveErrorSignedOut;
+
+  /// No description provided for @driveErrorPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong backup password.'**
+  String get driveErrorPassword;
+
+  /// No description provided for @driveErrorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong with Google Drive. Try again.'**
+  String get driveErrorFailed;
 }
 
 class _AppLocalizationsDelegate

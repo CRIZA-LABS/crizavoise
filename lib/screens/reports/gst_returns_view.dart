@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:csv/csv.dart';
@@ -81,9 +82,29 @@ class _GstReturnsViewState extends ConsumerState<GstReturnsView> {
     for (final e in files.entries) {
       await File(p.join(dir.path, e.key)).writeAsString(csv.convert(e.value));
     }
+    // The GSTR-1 file for the portal needs the shop's own GSTIN.
+    final portalFile = GstReturns.isValidGstin(r.gstin);
+    if (portalFile) {
+      await File(p.join(dir.path, 'GSTR1_${r.gstin}_${r.filingPeriod}.json'))
+          .writeAsString(jsonEncode(r.gstr1Json()));
+      final gaps = r.portalFileGaps;
+      await File(p.join(dir.path, 'HOW-TO-UPLOAD.txt')).writeAsString([
+        'GSTR-1 for ${r.filingPeriod.substring(0, 2)}/${r.filingPeriod.substring(2)} made by CrizaVoise.',
+        '',
+        '1. Sign in at https://www.gst.gov.in and open Returns > Returns Dashboard, pick the period, then GSTR-1.',
+        '2. Choose Prepare offline > Upload, and upload GSTR1_${r.gstin}_${r.filingPeriod}.json.',
+        '3. Wait until the portal shows "Processed". If it shows errors, open the error report and fix those',
+        '   entries on the portal, or load the CSV files in the GST Offline Tool instead.',
+        '4. Check every table on the portal against your books, then preview and file as usual.',
+        '',
+        'Nothing is filed by uploading. You stay responsible for the figures: check them with your accountant.',
+        if (gaps.isNotEmpty) ...['', 'Not in this file (add them on the portal):', for (final g in gaps) '- $g'],
+      ].join('\r\n'));
+    }
     if (Platform.isWindows) await Process.run('explorer', [dir.path]);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.gstExportDone(dir.path))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(portalFile ? l10n.gstExportDonePortal(dir.path) : l10n.gstExportDoneNoGstin(dir.path))));
     }
   }
 

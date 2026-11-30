@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:crizavoise/screens/settings/addons_screen.dart';
+import 'package:crizavoise/theme/tokens.dart';
 import 'package:crizavoise/common/app_config.dart';
 import 'package:crizavoise/common/constants.dart';
 import 'package:crizavoise/common/common.dart';
@@ -30,8 +30,13 @@ class SettingsScreen extends ConsumerStatefulWidget {
   // Bump this (e.g. a counter) each time the caller wants to force-navigate
   // to the Accessibility tab, even if this screen is already mounted.
   final Object? openAccessibilityToken;
+  // Same, for the About (app info) section.
+  final Object? openAboutToken;
   const SettingsScreen(
-      {super.key, required this.currentUser, this.openAccessibilityToken});
+      {super.key,
+      required this.currentUser,
+      this.openAccessibilityToken,
+      this.openAboutToken});
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -53,11 +58,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const _idAccessibility = 9;
   static const _idCompanies = 10;
   static const _idLicense = 11;
-  static const _idAddons = 12;
 
   int _selectedIndex = 0;
   int? _highlightCustomIndex;
   Object? _handledAccessibilityToken;
+  Object? _handledAboutToken;
 
   // Update check state — shared between the NavigationRail badge and
   // AppInfoScreen, so it lives here rather than duplicated in both.
@@ -76,6 +81,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _loadCachedUpdateInfo();
     }
     _maybeJumpToAccessibility();
+    _maybeJumpToAbout();
   }
 
   @override
@@ -84,6 +90,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (widget.openAccessibilityToken != oldWidget.openAccessibilityToken) {
       setState(_maybeJumpToAccessibility);
     }
+    if (widget.openAboutToken != oldWidget.openAboutToken) {
+      setState(_maybeJumpToAbout);
+    }
+  }
+
+  void _maybeJumpToAbout() {
+    if (widget.openAboutToken == null ||
+        widget.openAboutToken == _handledAboutToken) {
+      return;
+    }
+    _handledAboutToken = widget.openAboutToken;
+    _selectedIndex =
+        _railOrder(ref.read(appEditionConfigProvider)).indexOf(_idSoftwareInfo);
   }
 
   // Content ids in rail-position order — must mirror NavigationRail's
@@ -92,22 +111,64 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   // versa) with no hand-derived offset arithmetic to keep in sync.
   List<int> _railOrder(AppEditionConfig cfg) {
     final hasExtraTab = cfg.extraSettingsTab != null;
+    // Grouped as shown in the settings list (see _groupOf). Add-ons moved to
+    // the main sidebar (More) on 2026-11-30.
     return [
-      if (!cfg.isCloud) _idCompanies,
       _idCompanyInfo,
+      if (!cfg.isCloud) _idCompanies,
       if (hasExtraTab) _idExtra,
-      if (!cfg.isCloud) _idBackup,
       if (!cfg.isCloud) _idUsers,
-      _idPdf,
       _idInvoice,
+      _idPdf,
       _idProductColumns,
       _idCustomize,
+      if (!cfg.isCloud) _idBackup,
       _idAccessibility,
-      if (!cfg.isCloud) _idAddons,
       if (!cfg.isCloud && AppConfig.licensingEnabled) _idLicense,
       _idSoftwareInfo,
     ];
   }
+
+  int _groupOf(int id) => switch (id) {
+        _idCompanyInfo || _idCompanies || _idExtra || _idUsers => 0,
+        _idInvoice || _idPdf || _idProductColumns || _idCustomize => 1,
+        _ => 2,
+      };
+
+  (IconData, String) _entry(
+          int id, AppEditionConfig cfg, AppLocalizations l10n) =>
+      switch (id) {
+        _idCompanies => (
+            Icons.corporate_fare_rounded,
+            l10n.settingsNavCompaniesLabel
+          ),
+        _idCompanyInfo => (
+            Icons.business_rounded,
+            l10n.settingsNavCompanyInfoLabel
+          ),
+        _idExtra => (
+            cfg.extraSettingsTabIcon ?? Icons.group_rounded,
+            cfg.extraSettingsTabLabel ?? l10n.settingsNavTeamLabel
+          ),
+        _idBackup => (Icons.backup_outlined, l10n.settingsNavBackupLabel),
+        _idUsers => (Icons.people_outline_rounded, l10n.settingsNavUsersLabel),
+        _idPdf => (Icons.picture_as_pdf_outlined, l10n.pdfSettingsTitle),
+        _idInvoice => (
+            Icons.receipt_long_outlined,
+            l10n.invoiceSettingsAppBarTitle
+          ),
+        _idProductColumns => (
+            Icons.view_column_outlined,
+            l10n.settingsNavProductDetailsLabel
+          ),
+        _idCustomize => (Icons.tune_rounded, l10n.settingsNavCustomizeLabel),
+        _idAccessibility => (
+            Icons.accessibility_new_rounded,
+            l10n.settingsNavAccessibilityLabel
+          ),
+        _idLicense => (Icons.workspace_premium_outlined, l10n.licenseTitle),
+        _ => (Icons.info_outline_rounded, l10n.settingsNavSoftwareInfoLabel),
+      };
 
   // Rail position of the Accessibility tab — mirrors the layout built in
   // NavigationRail's `destinations` / _buildContent's index math below.
@@ -193,9 +254,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildContent(AppEditionConfig cfg) {
     final railOrder = _railOrder(cfg);
-    final int idx = _selectedIndex < railOrder.length
-        ? railOrder[_selectedIndex]
-        : -1;
+    final int idx =
+        _selectedIndex < railOrder.length ? railOrder[_selectedIndex] : -1;
     final int customizeIndex = railOrder.indexOf(_idCustomize);
 
     switch (idx) {
@@ -237,8 +297,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return const AccessibilityScreen();
       case _idLicense:
         return const LicenseScreen();
-      case _idAddons:
-        return const AddonsScreen();
       case _idCompanies:
         return CompanyManagementScreen(currentUser: widget.currentUser);
       default:
@@ -255,98 +313,85 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     final l10n = AppLocalizations.of(context)!;
 
+    final order = _railOrder(cfg);
+    final scheme = Theme.of(context).colorScheme;
+    final groupTitles = [
+      l10n.settingsGroupBusiness,
+      l10n.settingsGroupBilling,
+      l10n.settingsGroupApp,
+    ];
+    final items = <Widget>[];
+    var lastGroup = -1;
+    for (var i = 0; i < order.length; i++) {
+      final id = order[i];
+      final g = _groupOf(id);
+      if (g != lastGroup) {
+        lastGroup = g;
+        items.add(Padding(
+          padding: EdgeInsets.fromLTRB(14, items.isEmpty ? 4 : 16, 14, 6),
+          child: Text(groupTitles[g].toUpperCase(),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant, letterSpacing: 0.6)),
+        ));
+      }
+      final (icon, label) = _entry(id, cfg, l10n);
+      final selected = i == _selectedIndex;
+      final dot = id == _idSoftwareInfo &&
+          cfg.enableUpdateCheck &&
+          _updateInfo?.hasUpdate == true;
+      items.add(Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+        child: Material(
+          color: selected
+              ? scheme.primary.withValues(alpha: 0.10)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(CvRadius.control),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(CvRadius.control),
+            onTap: () => setState(() => _selectedIndex = i),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(children: [
+                Icon(icon,
+                    size: 20,
+                    color: selected ? scheme.primary : scheme.onSurfaceVariant),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: selected ? scheme.primary : scheme.onSurface,
+                          fontWeight:
+                              selected ? FontWeight.w600 : FontWeight.w500)),
+                ),
+                if (dot)
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                        color: CvSwatch.warning, shape: BoxShape.circle),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+      ));
+    }
+
     return Scaffold(
       body: Row(
         children: [
-          NavigationRail(
-            selectedIndex: _selectedIndex,
-            labelType: NavigationRailLabelType.all,
-            onDestinationSelected: (int index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
-            destinations: [
-              if (!cfg.isCloud)
-                NavigationRailDestination(
-                  icon: const Icon(Icons.corporate_fare),
-                  label: Text(l10n.settingsNavCompaniesLabel),
-                ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.business),
-                label: Text(l10n.settingsNavCompanyInfoLabel),
-              ),
-              if (cfg.extraSettingsTab != null)
-                NavigationRailDestination(
-                  icon: Icon(cfg.extraSettingsTabIcon ?? Icons.group),
-                  label: Text(
-                      cfg.extraSettingsTabLabel ?? l10n.settingsNavTeamLabel),
-                ),
-              if (!cfg.isCloud)
-                NavigationRailDestination(
-                  icon: const Icon(Icons.backup),
-                  label: Text(l10n.settingsNavBackupLabel),
-                ),
-              if (!cfg.isCloud)
-                NavigationRailDestination(
-                  icon: const Icon(Icons.people),
-                  label: Text(l10n.settingsNavUsersLabel),
-                ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.settings),
-                label: Text(l10n.pdfSettingsTitle),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.file_present),
-                label: Text(l10n.invoiceSettingsAppBarTitle),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.view_column_outlined),
-                label: Text(l10n.settingsNavProductDetailsLabel),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.tune_rounded),
-                label: Text(l10n.settingsNavCustomizeLabel),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.accessibility_new_rounded),
-                label: Text(l10n.settingsNavAccessibilityLabel),
-              ),
-              if (!cfg.isCloud)
-                NavigationRailDestination(
-                  icon: const Icon(Icons.extension_outlined),
-                  label: Text(l10n.settingsNavAddonsLabel),
-                ),
-              if (!cfg.isCloud && AppConfig.licensingEnabled)
-                NavigationRailDestination(
-                  icon: const Icon(Icons.workspace_premium_outlined),
-                  label: Text(l10n.licenseTitle),
-                ),
-              NavigationRailDestination(
-                icon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Icon(Icons.info_outline),
-                    if (cfg.enableUpdateCheck && _updateInfo?.hasUpdate == true)
-                      Positioned(
-                        right: -4,
-                        top: -4,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: CvSwatch.warning,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                label: Text(l10n.settingsNavSoftwareInfoLabel),
-              ),
-            ],
+          // Scrolls, so every section stays reachable on short windows
+          // (the old rail cut off Add-ons and About below ~700 px).
+          Container(
+            width: 216,
+            color: scheme.surfaceContainerLow,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              children: items,
+            ),
           ),
-          const VerticalDivider(thickness: 1, width: 1),
           Expanded(child: _buildContent(cfg)),
         ],
       ),
