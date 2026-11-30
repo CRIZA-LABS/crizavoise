@@ -30,7 +30,7 @@ dart run flutter_launcher_icons        # regenerate icons from assets/brand/icon
 - Contrast is enforced by `test/theme_contrast_test.dart` (WCAG AA, both themes).
 
 ## Decisions (don't revisit without asking the owner)
-- Version **1.2.0** (bump `pubspec.yaml`, `AppConfig.version`, `installer.iss` and CHANGELOG together; CI takes the tag). App ID **`dev.criza.crizavoise`**. Binary **`crizavoise.exe`**. Windows data dir **`%APPDATA%\Criza Labs\CrizaVoise\`** (it comes from `windows/runner/Runner.rc` CompanyName/ProductName; changing those moves user data).
+- Version **1.2.1** (bump `pubspec.yaml`, `AppConfig.version`, `installer.iss` and CHANGELOG together; CI takes the tag). App ID **`dev.criza.crizavoise`**. Binary **`crizavoise.exe`**. Windows data dir **`%APPDATA%\Criza Labs\CrizaVoise\`** (it comes from `windows/runner/Runner.rc` CompanyName/ProductName; changing those moves user data).
 - **Legacy data migration:** `lib/migration/legacy_data_migration.dart`.
   - `main()` runs `runCopyPhase()` before any DB or SharedPreferences access. It zips the old dir into `backups/` and then COPIES it.
   - `SplashScreen` calls `finalizeAfterSuccessfulOpen()` after the DB opens, which deletes the old dir.

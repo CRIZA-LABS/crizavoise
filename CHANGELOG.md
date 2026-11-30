@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 — 2026-11-30
+
+### New
+- **Keyboard keys.** One key opens a screen when you are not typing: H Home, N New invoice, B Quick bill, I Invoices, Q Quotations, C Customers, P Products, U Purchase bills, L Suppliers, R Reports, S Settings. Esc leaves a box, then goes back. Press ? or F1 for the full list.
+- **Key hints.** The keyboard icon at the top of the sidebar (or K) shows each key on its button. Remembered per user.
+- **Item info (Ctrl+I).** In Products and New Invoice, see an item's sell and buy price, margin, stock, lowest, highest and average sold price, the last prices to this customer, recent sales and purchases. Press Ctrl+I or Esc to close. The buy price stays hidden from staff when Settings keeps it for admins only.
+
 ## 1.2.0 — 2026-11-30
 
 ### New

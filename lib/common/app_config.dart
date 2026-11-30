@@ -8,7 +8,7 @@ class AppConfig {
 
   /// Product name, exactly as written in the brand sheet.
   static const name = "CrizaVoise";
-  static const version = "v1.2.0";
+  static const version = "v1.2.1";
 
   /// Maker credit line. Never imply Criza Labs wrote the original codebase.
   static const maker = "Criza Labs";
