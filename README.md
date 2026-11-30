@@ -214,7 +214,9 @@ CrizaVoise is licensed under the [Apache License 2.0](LICENSE). Under that licen
 
 The CrizaVoise and Criza Labs names and logos are not covered by the code licence. See [TRADEMARKS.md](TRADEMARKS.md).
 
-CrizaVoise started from [Invoiso](https://github.com/Anooppandikashala/invoiso) (MIT). Its notice and every other third-party licence are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in the app under **Settings → About → Open-source licenses**.
+Every third-party licence is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in the app under **Settings → About → Open-source licenses**.
 
 ## Credits
 Made by **Criza Labs** — https://criza.dev. Need a custom build, online billing or help for your business? Write to connect@criza.dev.
+
+<sub>Acknowledgement: the first version of the code came from Invoiso (MIT License); its notice is kept in THIRD_PARTY_NOTICES.md.</sub>
