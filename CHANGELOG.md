@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.6 — 2026-11-30
+
+### New
+- **Arrow keys everywhere.** Up and Down move between fields on any form; arrows move between buttons, dashboard tiles, sidebar and Settings items, and Enter or Space presses the one in focus. Lists, bill lines and search results keep their own arrows.
+- **Faster billing.** After you add an item (from search, a barcode, Custom item or New product), the cursor goes straight back to the product search for the next one.
+- **WhatsApp where the bill is.** When WhatsApp Link is linked, a WhatsApp button shows in every invoice row, on the screen after saving and in the invoice details, and Ctrl+W sends the saved bill.
+- **Add-ons:** each installed add-on has an on/off switch on its card, with a clear status; the cards no longer swap places when the store list loads.
+- **More custom work on request:** online billing software, cloud setup and sync, several computers or branches, and moving your data in from Excel, Tally or Vyapar.
+
+### Changed
+- Screen headers follow the light and dark theme (no black bars).
+- The sidebar no longer shows a "MORE" label.
+
 ## 1.2.5 — 2026-11-30
 
 ### New
