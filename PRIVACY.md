@@ -1,6 +1,6 @@
 # CrizaVoise Privacy Policy
 
-Version 2026-11-30.1 · Effective 30 November 2026
+Version 2026-11-30.2 · Effective 30 November 2026
 
 This policy explains how **CrizaVoise by Criza Labs** (the "**Software**") and its optional add-ons handle information. The Software is made by **Criza Labs**, the business operated by AbrarAli S. and AkbarAli N. (India) at https://criza.dev ("**Criza Labs**", "**we**", "**us**"). In short: **your business data stays on your device. We do not collect, see, sell or share it.**
 
@@ -44,6 +44,7 @@ Usage analytics are switched off.
 - Passwords are stored as salted hashes, never as plain text.
 - Invoice-number changes are recorded in an audit trail.
 - No software or storage is perfectly secure. Protect your device with an operating-system password, keep it updated, and keep backups in a safe place.
+- **We do not guarantee** that data on your device, in your backups or passing through an add-on or third-party service (such as WhatsApp or a cloud drive you choose) is safe from loss, damage, theft or unauthorised access. The Software and add-ons are provided "as is", without warranty, and to the fullest extent the law allows Criza Labs is not responsible or liable for such loss or access. See sections 5 to 7 of the Terms of Use.
 
 ## 8. Children
 The Software is made for businesses and adults. It is not intended for anyone under 18.

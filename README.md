@@ -207,6 +207,9 @@ dart run flutter_launcher_icons   # after changing assets/brand/icons/icon-1024.
 ## Contributing
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Disclaimer
+CrizaVoise and its add-ons are provided **"as is", without warranty of any kind**, and you use them at your own risk. Criza Labs and its founders are not responsible or liable for wrong invoices or tax figures, lost data, penalties or any other loss, to the fullest extent the law allows. Check your documents with a qualified professional and keep backups. Full terms: [TERMS.md](TERMS.md), [PRIVACY.md](PRIVACY.md) and the [licence](LICENSE) (sections 15 and 16).
+
 ## License and credit
 CrizaVoise is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Versions up to 1.2.6 were released under the Apache License 2.0 and keep it. Anyone who conveys this code or a version based on it, including over a network, must publish its source under the same licence and keep the [NOTICE](NOTICE) file, which also requires this credit line in the README and About screen:
 

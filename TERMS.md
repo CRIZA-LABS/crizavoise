@@ -1,8 +1,10 @@
 # CrizaVoise Terms of Use
 
-Version 2026-11-29.2 · Effective 29 November 2026
+Version 2026-11-30.3 · Effective 30 November 2026
 
 These Terms are an agreement between **you** (the person or business using CrizaVoise) and **Criza Labs**, the business operated by AbrarAli S. and AkbarAli N. (India) at https://criza.dev ("**Criza Labs**", "**we**", "**us**"), the makers of **CrizaVoise by Criza Labs** (the "**Software**"). By installing, opening or using the Software, you agree to these Terms and to our Privacy Policy. If you use the Software for a business, you confirm you are allowed to accept these Terms for that business. **If you do not agree, do not install or use the Software.**
+
+> **Please read: the Software, its add-ons and updates are provided "as is", without any warranty or guarantee.** You use them at your own risk. Criza Labs and its founders are not responsible or liable for any loss or damage from using them, including wrong invoices or tax figures, lost data, penalties, lost profits or business interruption, to the fullest extent the law allows. Check your documents and keep backups. Sections 3, 5, 6 and 7 below give the full terms.
 
 ## 1. Licence
 1.1 The Software is open source under the **GNU Affero General Public License, version 3** (AGPL-3.0, the LICENSE file that comes with it; versions up to 1.2.6 were released under the Apache License 2.0). Your rights to use, copy, modify and share the code come from that licence, and nothing in these Terms takes them away. A separate commercial licence is available from us for closed-source or hosted use (COMMERCIAL-LICENSE.md).
@@ -34,6 +36,9 @@ You alone are responsible for any consequences of breaking this section.
 ## 5. No warranty
 5.1 **THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND.** To the fullest extent the law allows, we disclaim all warranties, express or implied. That includes merchantability, fitness for a particular purpose, accuracy, non-infringement, and uninterrupted or error-free operation.
 5.2 **We do not guarantee** that the Software will be free of errors, bugs, crashes or data loss. We do not guarantee that calculations, tax figures, numbering or reports will be correct for your situation. We do not guarantee that it will meet your needs, work with your devices or other software, or be available, supported or updated in future.
+5.3 **This applies equally to the optional add-ons, licence and trial keys, updates, the help and FAQ, and our websites.** Paid add-ons are provided "as is" too; what you pay for is the right to use them, not a guarantee that they will keep working with third-party services.
+5.4 **No professional advice.** Nothing in the Software, its help or our websites is tax, legal, accounting or financial advice. Check your documents and returns with a qualified professional before relying on them.
+5.5 The open-source licence (LICENSE, GNU AGPL-3.0, sections 15 and 16) contains the same disclaimer of warranty and limitation of liability for the code.
 
 ## 6. Limitation of liability
 6.1 **To the fullest extent the law allows, Criza Labs, its founders, team members and partners are not liable** for any indirect, incidental, special, consequential, exemplary or punitive damages. They are also not liable for any of the following, however caused:

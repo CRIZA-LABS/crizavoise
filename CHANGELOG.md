@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 — 2026-11-30
+
+### Changed
+- **Clearer Terms and Privacy Policy.** A short notice at the top of the Terms says plainly that CrizaVoise, its add-ons and updates are provided "as is", without warranty, and that Criza Labs is not liable for wrong figures, lost data or other loss. The terms now also cover add-ons, keys, updates and help, and say that nothing in the app is tax or legal advice. The app asks you to accept the updated terms once.
+
 ## 1.3.0 — 2026-11-30
 
 ### Changed
