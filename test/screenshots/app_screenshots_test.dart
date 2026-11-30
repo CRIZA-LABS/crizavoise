@@ -250,6 +250,10 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump(const Duration(milliseconds: 300));
       await _shot(tester, 'customers_keys_$m');
+      KeyHints.visible.value = true;
+      await tester.pump(const Duration(milliseconds: 200));
+      await _shot(tester, 'customers_hints_$m');
+      KeyHints.visible.value = false;
       await tester.pumpWidget(const SizedBox());
 
       await _pumpApp(tester, Scaffold(body: CreateInvoiceScreenV2(user: admin)), mode);
@@ -280,6 +284,10 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump(const Duration(milliseconds: 300));
       await _shot(tester, 'invoice_line_keys_$m');
+      KeyHints.visible.value = true;
+      await tester.pump(const Duration(milliseconds: 200));
+      await _shot(tester, 'invoice_hints_$m');
+      KeyHints.visible.value = false;
 
       final ctx = tester.element(find.byType(CreateInvoiceScreenV2));
       showKeyboardKeysDialog(ctx, bindings: [

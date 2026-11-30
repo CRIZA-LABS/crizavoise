@@ -18,6 +18,7 @@ import 'package:crizavoise/widgets/apply_customer_payment_dialog.dart';
 import 'package:crizavoise/models/customer_field_settings.dart';
 import 'package:crizavoise/widgets/customer_extra_fields.dart';
 import 'package:crizavoise/widgets/keyboard_list.dart';
+import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 import 'package:csv/csv.dart';
@@ -1449,6 +1450,7 @@ class _CustomerManagementScreenV2State
       itemCount: _pageCustomers.length,
       searchFocus: _searchFocusNode,
       onOpen: (i) => _viewCustomerV2(_pageCustomers[i]),
+      onNew: () => setState(() => _showAddPanelV2 = true),
       onPrevPage: () {
         if (_currentPage > 0) _changePage(_currentPage - 1);
       },
@@ -1786,19 +1788,21 @@ class _CustomerManagementScreenV2State
                     : const Icon(Icons.refresh),
                 tooltip: AppLocalizations.of(context)!.actionRefresh,
               ),
-              FilledButton.icon(
-                onPressed: () => setState(() => _showAddPanelV2 = true),
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(AppLocalizations.of(context)!
-                    .customerMgmtNewCustomerButton),
-                style: FilledButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppBorderRadius.xsmall)),
-                ),
-              ),
+              KeyHint(
+                  keyLabel: 'Ctrl N',
+                  child: FilledButton.icon(
+                    onPressed: () => setState(() => _showAddPanelV2 = true),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(AppLocalizations.of(context)!
+                        .customerMgmtNewCustomerButton),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppBorderRadius.xsmall)),
+                    ),
+                  )),
             ],
           ),
         ),
@@ -1832,25 +1836,31 @@ class _CustomerManagementScreenV2State
     return Row(
       children: [
         Expanded(
-          child: TextField(
-            focusNode: _searchFocusNode,
-            onChanged: _onSearchChangedV2,
-            decoration: InputDecoration(
-              hintText: l10n.customerMgmtSearchHint(_taxWord),
-              prefixIcon: const Icon(Icons.search, size: 20),
-              isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-                  borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant)),
-              enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-                  borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant)),
-            ),
-          ),
+          child: KeyHint(
+              keyLabel: 'Ctrl F',
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.only(right: 12),
+              child: TextField(
+                focusNode: _searchFocusNode,
+                onChanged: _onSearchChangedV2,
+                decoration: InputDecoration(
+                  hintText: l10n.customerMgmtSearchHint(_taxWord),
+                  prefixIcon: const Icon(Icons.search, size: 20),
+                  isDense: true,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  border: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppBorderRadius.xsmall),
+                      borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.outlineVariant)),
+                  enabledBorder: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppBorderRadius.xsmall),
+                      borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.outlineVariant)),
+                ),
+              )),
         ),
         const SizedBox(width: 10),
         Flexible(
@@ -2362,6 +2372,14 @@ class _CustomerManagementScreenV2State
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          KeyHintStrip([
+            ('↑ ↓', AppLocalizations.of(context)!.keyStripMove),
+            ('Enter', AppLocalizations.of(context)!.keyStripOpen),
+            ('← →', AppLocalizations.of(context)!.keyStripPage),
+            ('Ctrl F', AppLocalizations.of(context)!.keyStripSearch),
+            ('Ctrl N', AppLocalizations.of(context)!.keyStripNew),
+            ('Esc', AppLocalizations.of(context)!.keyStripClear),
+          ], padding: const EdgeInsets.fromLTRB(16, 12, 16, 8)),
           _tableHeaderRowV2(),
           _isLoading && _pageCustomers.isEmpty
               ? const SizedBox(

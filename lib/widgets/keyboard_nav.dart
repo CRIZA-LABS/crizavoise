@@ -189,40 +189,52 @@ class KeyHint extends StatelessWidget {
   final String? keyLabel;
   final Widget child;
   final Alignment alignment;
+  final EdgeInsetsGeometry padding;
+
+  /// true: the cap sits on the top edge, half outside, so it never covers a
+  /// button's label. Default: on for chord keys ("Ctrl S", "F3") on buttons,
+  /// off for single letters (sidebar, dashboard tiles: inside the corner) and
+  /// wherever an [alignment] or [padding] is given (inside a text box).
+  final bool? onEdge;
 
   const KeyHint({
     super.key,
     required this.keyLabel,
     required this.child,
     this.alignment = Alignment.topRight,
+    this.padding = const EdgeInsets.all(5),
+    this.onEdge,
   });
 
   @override
   Widget build(BuildContext context) {
     if (keyLabel == null) return child;
+    final edge = onEdge ??
+        (keyLabel!.length > 1 &&
+            alignment == Alignment.topRight &&
+            padding == const EdgeInsets.all(5));
     return ValueListenableBuilder<bool>(
       valueListenable: KeyHints.visible,
       child: child,
       builder: (context, show, child) {
         if (!show) return child!;
-        // passthrough: the wrapped button keeps exactly its own size (a loose
-        // Stack made tiles shrink to their text when hints were on). The cap
-        // sits inside the corner, never over the edge.
+        final cap = IgnorePointer(child: ExcludeSemantics(child: KeyCap(keyLabel!)));
+        // passthrough: the wrapped widget keeps exactly its own size (a loose
+        // Stack made tiles shrink to their text when hints were on).
         return Stack(
           fit: StackFit.passthrough,
+          clipBehavior: edge ? Clip.none : Clip.hardEdge,
           children: [
             child!,
-            Positioned.fill(
-              child: IgnorePointer(
+            if (edge)
+              Positioned(top: -10, right: 8, child: cap)
+            else
+              Positioned.fill(
                 child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Align(
-                    alignment: alignment,
-                    child: ExcludeSemantics(child: KeyCap(keyLabel!)),
-                  ),
+                  padding: padding,
+                  child: Align(alignment: alignment, child: cap),
                 ),
               ),
-            ),
           ],
         );
       },
@@ -299,8 +311,8 @@ Future<void> showKeyboardKeysDialog(
                           style: theme.textTheme.titleSmall),
                     ),
                     IconButton(
-                      tooltip: MaterialLocalizations.of(context)
-                          .closeButtonLabel,
+                      tooltip:
+                          MaterialLocalizations.of(context).closeButtonLabel,
                       visualDensity: VisualDensity.compact,
                       iconSize: 18,
                       onPressed: () => Navigator.of(context).pop(),
@@ -365,4 +377,41 @@ Future<void> showKeyboardKeysDialog(
       );
     },
   );
+}
+
+/// A row of keys and what they do (`[KeyCap] label`), shown only while key
+/// hints are on. For keys that have no single button: list moves, bill lines.
+class KeyHintStrip extends StatelessWidget {
+  final List<(String, String)> items;
+  final EdgeInsetsGeometry padding;
+  const KeyHintStrip(this.items,
+      {super.key, this.padding = const EdgeInsets.only(bottom: 10)});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return ValueListenableBuilder<bool>(
+      valueListenable: KeyHints.visible,
+      builder: (context, show, _) => !show
+          ? const SizedBox.shrink()
+          : ExcludeSemantics(
+              child: Padding(
+                padding: padding,
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 6,
+                  children: [
+                    for (final (k, label) in items)
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        KeyCap(k),
+                        const SizedBox(width: 6),
+                        Text(label,
+                            style: TextStyle(fontSize: 12.5, color: muted)),
+                      ]),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
 }

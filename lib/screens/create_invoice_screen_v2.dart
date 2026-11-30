@@ -4372,20 +4372,23 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     required Color color,
     required VoidCallback? onPressed,
     String? tooltip,
+    String? keyLabel,
   }) {
-    return Tooltip(
-      message: tooltip ?? label,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(label),
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 40),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          foregroundColor: Theme.of(context).colorScheme.onSurface,
-        ),
-      ),
-    );
+    return KeyHint(
+        keyLabel: keyLabel,
+        child: Tooltip(
+          message: tooltip ?? label,
+          child: OutlinedButton.icon(
+            onPressed: onPressed,
+            icon: Icon(icon, size: 18),
+            label: Text(label),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+        ));
   }
 
   /// finalize: true is how a draft leaves draft state — assigns the real
@@ -4603,24 +4606,28 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     required Color color,
     required VoidCallback onPressed,
     String? tooltip,
+    String? keyLabel,
   }) {
     return Column(
       children: [
-        Container(
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withValues(alpha: 0.3), width: 2),
-          ),
-          child: IconButton(
-            icon: Icon(icon),
-            color: color,
-            iconSize: 32,
-            onPressed: onPressed,
-            tooltip: tooltip ?? label,
-            padding: const EdgeInsets.all(16),
-          ),
-        ),
+        KeyHint(
+            keyLabel: keyLabel,
+            child: Container(
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(16),
+                border:
+                    Border.all(color: color.withValues(alpha: 0.3), width: 2),
+              ),
+              child: IconButton(
+                icon: Icon(icon),
+                color: color,
+                iconSize: 32,
+                onPressed: onPressed,
+                tooltip: tooltip ?? label,
+                padding: const EdgeInsets.all(16),
+              ),
+            )),
         const SizedBox(height: 8),
         Text(
           label,
@@ -4720,6 +4727,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                           .createInvoicePreviewPdfLabel,
                       tooltip: AppLocalizations.of(context)!
                           .createInvoicePreviewPdfTooltip,
+                      keyLabel: 'Ctrl O',
                       color: CvSwatch.neutral,
                       onPressed: () =>
                           InvoicePdfServices.previewPDF(context, _invoice!),
@@ -4739,6 +4747,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                           .createInvoicePrintPdfLabel,
                       tooltip: AppLocalizations.of(context)!
                           .createInvoicePrintPdfTooltip,
+                      keyLabel: 'Ctrl P',
                       color: CvSwatch.neutral,
                       onPressed: () =>
                           InvoicePdfServices.generatePDF(context, _invoice!),
@@ -4848,26 +4857,29 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     ),
                   ),
                 const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    minimumSize:
-                        Size(MediaQuery.of(context).size.width * 0.2, 56),
-                    backgroundColor: Theme.of(context).primaryColor,
-                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppBorderRadius.xsmall)),
-                    elevation: 2,
-                  ),
-                  onPressed: () => resetValues("Invoice"),
-                  icon: const Icon(Icons.add_circle_outline),
-                  label: Text(
-                    AppLocalizations.of(context)!
-                        .createInvoiceCreateNewInvoiceButton,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ),
+                KeyHint(
+                    keyLabel: 'Ctrl Q',
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize:
+                            Size(MediaQuery.of(context).size.width * 0.2, 56),
+                        backgroundColor: Theme.of(context).primaryColor,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.onPrimary,
+                        shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppBorderRadius.xsmall)),
+                        elevation: 2,
+                      ),
+                      onPressed: () => resetValues("Invoice"),
+                      icon: const Icon(Icons.add_circle_outline),
+                      label: Text(
+                        AppLocalizations.of(context)!
+                            .createInvoiceCreateNewInvoiceButton,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                    )),
               ],
             ),
           ),
@@ -5136,6 +5148,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             if (showingSuccessScreen) return;
             _addAdHocItemDialog();
           },
+          const SingleActivator(LogicalKeyboardKey.keyD, control: true): () {
+            if (showingSuccessScreen || isLoading) return;
+            if (_invoice != null && !_invoice!.isDraft) return;
+            if (widget.convertFromQuotationId != null) return;
+            _saveDraft();
+          },
           // Pick the customer (party) from anywhere on the bill.
           const SingleActivator(LogicalKeyboardKey.f3): () {
             if (showingSuccessScreen || _lockedByCreditNotes) return;
@@ -5217,38 +5235,41 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                               ),
                               if (isEditing) ...[
                                 const SizedBox(width: 12),
-                                ElevatedButton.icon(
-                                  onPressed: () async {
-                                    if (await _confirmLeaveIfDirty() &&
-                                        mounted) {
-                                      widget.onCreateNewInvoice?.call();
-                                      await resetValues('Invoice');
-                                    }
-                                  },
-                                  icon: const Icon(Icons.add, size: 16),
-                                  label: Text(
-                                      compact
-                                          ? AppLocalizations.of(context)!
-                                              .createInvoiceNewShortLabel
-                                          : AppLocalizations.of(context)!
-                                              .createInvoiceNewInvoiceShortcutLabel,
-                                      style: const TextStyle(fontSize: 13)),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Theme.of(context)
-                                        .colorScheme
-                                        .surfaceContainer,
-                                    foregroundColor:
-                                        Theme.of(context).primaryColor,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 14, vertical: 8),
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                ),
+                                KeyHint(
+                                    keyLabel: 'Ctrl Q',
+                                    child: ElevatedButton.icon(
+                                      onPressed: () async {
+                                        if (await _confirmLeaveIfDirty() &&
+                                            mounted) {
+                                          widget.onCreateNewInvoice?.call();
+                                          await resetValues('Invoice');
+                                        }
+                                      },
+                                      icon: const Icon(Icons.add, size: 16),
+                                      label: Text(
+                                          compact
+                                              ? AppLocalizations.of(context)!
+                                                  .createInvoiceNewShortLabel
+                                              : AppLocalizations.of(context)!
+                                                  .createInvoiceNewInvoiceShortcutLabel,
+                                          style: const TextStyle(fontSize: 13)),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .surfaceContainer,
+                                        foregroundColor:
+                                            Theme.of(context).primaryColor,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 14, vertical: 8),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                    )),
                               ],
                             ],
                           ),
@@ -5895,21 +5916,23 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                                   horizontal: 8, vertical: 4),
                             ),
                           ),
-                        OutlinedButton.icon(
-                          onPressed: _showCustomerPickerDialogV2,
-                          icon: const Icon(Icons.person_search_outlined,
-                              size: 16),
-                          label: Text(
-                              '${AppLocalizations.of(context)!.createInvoiceSelectExistingCustomerButton}  (F3)'),
-                          style: OutlinedButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                    AppBorderRadius.xsmall)),
-                          ),
-                        ),
+                        KeyHint(
+                            keyLabel: 'F3',
+                            child: OutlinedButton.icon(
+                              onPressed: _showCustomerPickerDialogV2,
+                              icon: const Icon(Icons.person_search_outlined,
+                                  size: 16),
+                              label: Text(AppLocalizations.of(context)!
+                                  .createInvoiceSelectExistingCustomerButton),
+                              style: OutlinedButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                        AppBorderRadius.xsmall)),
+                              ),
+                            )),
                         if (selectedCustomer != null &&
                             selectedCustomer!.id.trim().isNotEmpty) ...[
                           if (!_customerFieldsUnlocked)
@@ -6697,59 +6720,69 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
               }
               return KeyEventResult.ignored;
             },
-            child: TextField(
-              controller: searchController,
-              focusNode: _productSearchFocusNodeV2,
-              onChanged: (value) {
-                _filterProducts(value);
-                setState(() {
-                  _showProductDropdownV2 = value.trim().isNotEmpty;
-                  _highlightedProductIndexV2 = 0;
-                });
-              },
-              onSubmitted: (text) async {
-                // Scanned barcode or typed quick code: exact match first (see ProductQuickCode.exactMatch).
-                final exact = await ProductQuickCode.exactMatch(text);
-                if (!mounted) return;
-                if (exact != null) {
-                  _selectProductFromDropdownV2(exact);
-                  return;
-                }
-                if (_showProductDropdownV2 && filteredProducts.isNotEmpty) {
-                  final index = _highlightedProductIndexV2.clamp(
-                      0, filteredProducts.length - 1);
-                  _selectProductFromDropdownV2(filteredProducts[index]);
-                }
-              },
-              decoration: _flatFieldDecorationV2(
-                AppLocalizations.of(context)!.createInvoiceSearchProductLabel,
-                prefixIcon: const Icon(Icons.search, size: 18),
-                suffixIcon: searchController.text.isNotEmpty
-                    ? IconButton(
-                        tooltip: AppLocalizations.of(context)!.actionClear,
-                        icon: const Icon(Icons.clear, size: 16),
-                        onPressed: () {
-                          searchController.clear();
-                          setState(() => _showProductDropdownV2 = false);
-                        },
-                      )
-                    : VoiceTypingButton(focusNode: _productSearchFocusNodeV2),
-              ),
-            ),
+            child: KeyHint(
+                keyLabel: 'Ctrl F',
+                alignment: Alignment.centerRight,
+                padding: const EdgeInsets.only(right: 44),
+                child: TextField(
+                  controller: searchController,
+                  focusNode: _productSearchFocusNodeV2,
+                  onChanged: (value) {
+                    _filterProducts(value);
+                    setState(() {
+                      _showProductDropdownV2 = value.trim().isNotEmpty;
+                      _highlightedProductIndexV2 = 0;
+                    });
+                  },
+                  onSubmitted: (text) async {
+                    // Scanned barcode or typed quick code: exact match first (see ProductQuickCode.exactMatch).
+                    final exact = await ProductQuickCode.exactMatch(text);
+                    if (!mounted) return;
+                    if (exact != null) {
+                      _selectProductFromDropdownV2(exact);
+                      return;
+                    }
+                    if (_showProductDropdownV2 && filteredProducts.isNotEmpty) {
+                      final index = _highlightedProductIndexV2.clamp(
+                          0, filteredProducts.length - 1);
+                      _selectProductFromDropdownV2(filteredProducts[index]);
+                    }
+                  },
+                  decoration: _flatFieldDecorationV2(
+                    AppLocalizations.of(context)!
+                        .createInvoiceSearchProductLabel,
+                    prefixIcon: const Icon(Icons.search, size: 18),
+                    suffixIcon: searchController.text.isNotEmpty
+                        ? IconButton(
+                            tooltip: AppLocalizations.of(context)!.actionClear,
+                            icon: const Icon(Icons.clear, size: 16),
+                            onPressed: () {
+                              searchController.clear();
+                              setState(() => _showProductDropdownV2 = false);
+                            },
+                          )
+                        : VoiceTypingButton(
+                            focusNode: _productSearchFocusNodeV2),
+                  ),
+                )),
           ),
         ),
         const SizedBox(width: 12),
-        OutlinedButton.icon(
-          onPressed: _addAdHocItemDialog,
-          icon: const Icon(Icons.add, size: 16),
-          label:
-              Text(AppLocalizations.of(context)!.createInvoiceCustomItemButton),
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppBorderRadius.xsmall)),
-          ),
-        ),
+        KeyHint(
+            keyLabel: 'Ctrl M',
+            child: OutlinedButton.icon(
+              onPressed: _addAdHocItemDialog,
+              icon: const Icon(Icons.add, size: 16),
+              label: Text(
+                  AppLocalizations.of(context)!.createInvoiceCustomItemButton),
+              style: OutlinedButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppBorderRadius.xsmall)),
+              ),
+            )),
         // Notes return / charge what was sold — no new catalogue products.
         if (!_isReturnDoc) ...[
           const SizedBox(width: 8),
@@ -7329,6 +7362,15 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
             children: [
+              if (invoiceItems.isNotEmpty)
+                KeyHintStrip([
+                  ('↑ ↓', AppLocalizations.of(context)!.keyStripPickLine),
+                  ('+ −', AppLocalizations.of(context)!.keyStripQuantity),
+                  ('Enter', AppLocalizations.of(context)!.keyStripTypeQuantity),
+                  ('Del', AppLocalizations.of(context)!.keyStripRemove),
+                  ('E', AppLocalizations.of(context)!.keyStripEdit),
+                  ('Ctrl I', AppLocalizations.of(context)!.keyStripItemInfo),
+                ]),
               Row(
                 children: [
                   const Text(
@@ -8191,6 +8233,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                           .createInvoicePreviewLabel,
                       tooltip: AppLocalizations.of(context)!
                           .createInvoicePreviewTooltip,
+                      keyLabel: 'Ctrl O',
                       color: CvSwatch.neutral,
                       onPressed: hasSavedRow
                           ? () =>
@@ -8214,6 +8257,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                               .createInvoiceDraftPrintTooltip
                           : AppLocalizations.of(context)!
                               .createInvoicePrintTooltip,
+                      keyLabel: 'Ctrl P',
                       color: CvSwatch.neutral,
                       onPressed: hasSavedRow && !isDraftRow
                           ? () =>
@@ -8239,86 +8283,96 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   widget.convertFromQuotationId == null) ...[
                 const SizedBox(width: 12),
                 Flexible(
-                  child: OutlinedButton.icon(
-                    onPressed: !isLoading ? _saveDraft : null,
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 16),
-                      shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(AppBorderRadius.xsmall)),
-                    ),
-                    icon: const Icon(Icons.drafts_outlined),
-                    label: Text(
-                      AppLocalizations.of(context)!
-                          .createInvoiceSaveDraftButton,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.bold),
-                    ),
-                  ),
+                  child: KeyHint(
+                      keyLabel: 'Ctrl D',
+                      child: OutlinedButton.icon(
+                        onPressed: !isLoading ? _saveDraft : null,
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 18, vertical: 16),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                  AppBorderRadius.xsmall)),
+                        ),
+                        icon: const Icon(Icons.drafts_outlined),
+                        label: Text(
+                          AppLocalizations.of(context)!
+                              .createInvoiceSaveDraftButton,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.bold),
+                        ),
+                      )),
                 ),
               ],
               const SizedBox(width: 12),
               Flexible(
                 flex: 2, // the Create button keeps its full label
-                child: Tooltip(
-                  message: 'Shortcut: Ctrl+s',
-                  child: ElevatedButton.icon(
-                    onPressed: invoiceItems.isNotEmpty && !isLoading
-                        ? (!hasSavedRow
-                            ? _createInvoice
-                            : isDraftRow
-                                ? _finalizeDraft
-                                : _updateInvoice)
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).primaryColor,
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 22, vertical: 16),
-                      shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(AppBorderRadius.xsmall)),
-                    ),
-                    icon: isLoading
-                        ? SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                                color: Theme.of(context).colorScheme.onPrimary,
-                                strokeWidth: 2),
-                          )
-                        : Icon(!hasSavedRow
-                            ? Icons.save_outlined
-                            : isDraftRow
-                                ? Icons.task_alt
-                                : Icons.update),
-                    label: Text(
-                      isLoading
-                          ? 'Processing...'
-                          : (!hasSavedRow
-                              ? (compact
-                                  ? 'Create $invoiceType'
-                                  : 'Create $invoiceType (Ctrl+S)')
-                              : isDraftRow
+                child: KeyHint(
+                    keyLabel: 'Ctrl S',
+                    child: Tooltip(
+                      message: 'Ctrl+S',
+                      child: ElevatedButton.icon(
+                        onPressed: invoiceItems.isNotEmpty && !isLoading
+                            ? (!hasSavedRow
+                                ? _createInvoice
+                                : isDraftRow
+                                    ? _finalizeDraft
+                                    : _updateInvoice)
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Theme.of(context).primaryColor,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.onPrimary,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 22, vertical: 16),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                  AppBorderRadius.xsmall)),
+                        ),
+                        icon: isLoading
+                            ? SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                    color:
+                                        Theme.of(context).colorScheme.onPrimary,
+                                    strokeWidth: 2),
+                              )
+                            : Icon(!hasSavedRow
+                                ? Icons.save_outlined
+                                : isDraftRow
+                                    ? Icons.task_alt
+                                    : Icons.update),
+                        label: Text(
+                          isLoading
+                              ? 'Processing...'
+                              : (!hasSavedRow
                                   ? (compact
-                                      ? AppLocalizations.of(context)!
-                                          .createInvoiceFinalizeButton(
-                                              _invoiceTypeLabel(invoiceType))
-                                      : '${AppLocalizations.of(context)!.createInvoiceFinalizeButton(_invoiceTypeLabel(invoiceType))} (Ctrl+S)')
-                                  : (compact
-                                      ? 'Update $invoiceType'
-                                      : 'Update $invoiceType (Ctrl+S)')),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
+                                      ? 'Create $invoiceType'
+                                      : 'Create $invoiceType')
+                                  : isDraftRow
+                                      ? (compact
+                                          ? AppLocalizations.of(context)!
+                                              .createInvoiceFinalizeButton(
+                                                  _invoiceTypeLabel(
+                                                      invoiceType))
+                                          : AppLocalizations.of(context)!
+                                              .createInvoiceFinalizeButton(
+                                                  _invoiceTypeLabel(
+                                                      invoiceType)))
+                                      : (compact
+                                          ? 'Update $invoiceType'
+                                          : 'Update $invoiceType')),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    )),
               ),
               SizedBox(width: bookend),
             ],

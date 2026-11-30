@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:crizavoise/widgets/keyboard_list.dart';
+import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/common/constants.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/models/supplier.dart';
@@ -445,18 +446,20 @@ class _SupplierManagementScreenState
                     : const Icon(Icons.refresh),
                 tooltip: l10n.actionRefresh,
               ),
-              FilledButton.icon(
-                onPressed: _openAddPanelV2,
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(l10n.supplierMgmtAddSupplierButton),
-                style: FilledButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppBorderRadius.xsmall)),
-                ),
-              ),
+              KeyHint(
+                  keyLabel: 'Ctrl N',
+                  child: FilledButton.icon(
+                    onPressed: _openAddPanelV2,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(l10n.supplierMgmtAddSupplierButton),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppBorderRadius.xsmall)),
+                    ),
+                  )),
             ],
           ),
         ),
@@ -465,47 +468,52 @@ class _SupplierManagementScreenState
   }
 
   Widget _searchFilterRowV2() {
-    return TextField(
-      controller: _searchController,
-      focusNode: _searchFocus,
-      decoration: InputDecoration(
-        hintText: AppLocalizations.of(context)!.supplierMgmtSearchHint,
-        prefixIcon: const Icon(Icons.search, size: 20),
-        isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                tooltip: AppLocalizations.of(context)!.actionClear,
-                icon: const Icon(Icons.clear, size: 16),
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() {
-                    _searchQuery = '';
-                    _currentPage = 0;
-                  });
-                  _loadPage();
-                },
-              )
-            : null,
-        border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-            borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.outlineVariant)),
-        enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-            borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.outlineVariant)),
-      ),
-      onChanged: (value) {
-        setState(() {
-          _searchQuery = value;
-          _currentPage = 0;
-        });
-        _searchDebounce?.cancel();
-        _searchDebounce = Timer(const Duration(milliseconds: 400), _loadPage);
-      },
-    );
+    return KeyHint(
+        keyLabel: 'Ctrl F',
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 12),
+        child: TextField(
+          controller: _searchController,
+          focusNode: _searchFocus,
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context)!.supplierMgmtSearchHint,
+            prefixIcon: const Icon(Icons.search, size: 20),
+            isDense: true,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    tooltip: AppLocalizations.of(context)!.actionClear,
+                    icon: const Icon(Icons.clear, size: 16),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() {
+                        _searchQuery = '';
+                        _currentPage = 0;
+                      });
+                      _loadPage();
+                    },
+                  )
+                : null,
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
+                borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant)),
+            enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
+                borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant)),
+          ),
+          onChanged: (value) {
+            setState(() {
+              _searchQuery = value;
+              _currentPage = 0;
+            });
+            _searchDebounce?.cancel();
+            _searchDebounce =
+                Timer(const Duration(milliseconds: 400), _loadPage);
+          },
+        ));
   }
 
   Widget _tableHeaderRowV2() {
@@ -741,6 +749,14 @@ class _SupplierManagementScreenState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          KeyHintStrip([
+            ('↑ ↓', AppLocalizations.of(context)!.keyStripMove),
+            ('Enter', AppLocalizations.of(context)!.keyStripOpen),
+            ('← →', AppLocalizations.of(context)!.keyStripPage),
+            ('Ctrl F', AppLocalizations.of(context)!.keyStripSearch),
+            ('Ctrl N', AppLocalizations.of(context)!.keyStripNew),
+            ('Esc', AppLocalizations.of(context)!.keyStripClear),
+          ], padding: const EdgeInsets.fromLTRB(16, 12, 16, 8)),
           _tableHeaderRowV2(),
           _isLoading && _suppliers.isEmpty
               ? const SizedBox(
@@ -922,6 +938,7 @@ class _SupplierManagementScreenState
       itemCount: _suppliers.length,
       searchFocus: _searchFocus,
       onOpen: (i) => _editSupplierV2(_suppliers[i]),
+      onNew: _openAddPanelV2,
       onPrevPage: () {
         if (_currentPage > 0) _changePage(_currentPage - 1);
       },

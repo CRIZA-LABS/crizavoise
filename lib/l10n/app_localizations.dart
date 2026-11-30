@@ -1553,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @createInvoicePreviewPdfTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Preview PDF (Shortcut: Ctrl+o)'**
+  /// **'Preview PDF (Ctrl+O)'**
   String get createInvoicePreviewPdfTooltip;
 
   /// No description provided for @createInvoicePrintPdfLabel.
@@ -1565,7 +1565,7 @@ abstract class AppLocalizations {
   /// No description provided for @createInvoicePrintPdfTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Print PDF (Shortcut: Ctrl+p)'**
+  /// **'Print PDF (Ctrl+P)'**
   String get createInvoicePrintPdfTooltip;
 
   /// No description provided for @actionDismiss.
@@ -1577,7 +1577,7 @@ abstract class AppLocalizations {
   /// No description provided for @createInvoiceCreateNewInvoiceButton.
   ///
   /// In en, this message translates to:
-  /// **'Create New Invoice (Shortcut: Ctrl+q)'**
+  /// **'Create New Invoice'**
   String get createInvoiceCreateNewInvoiceButton;
 
   /// No description provided for @createInvoiceAppBarTitle.
@@ -1625,7 +1625,7 @@ abstract class AppLocalizations {
   /// No description provided for @createInvoiceNewInvoiceShortcutLabel.
   ///
   /// In en, this message translates to:
-  /// **'New Invoice (Shortcut: Ctrl+q)'**
+  /// **'New Invoice'**
   String get createInvoiceNewInvoiceShortcutLabel;
 
   /// No description provided for @createInvoiceSavingEllipsisLabel.
@@ -1811,13 +1811,13 @@ abstract class AppLocalizations {
   /// No description provided for @createInvoiceSearchProductLabel.
   ///
   /// In en, this message translates to:
-  /// **'Search by name or quick code & add (Ctrl+F)'**
+  /// **'Search by name or quick code & add'**
   String get createInvoiceSearchProductLabel;
 
   /// No description provided for @createInvoiceCustomItemButton.
   ///
   /// In en, this message translates to:
-  /// **'Custom item (Ctrl+M)'**
+  /// **'Custom item'**
   String get createInvoiceCustomItemButton;
 
   /// No description provided for @createInvoiceNoProductsFoundMessage.
@@ -2021,7 +2021,7 @@ abstract class AppLocalizations {
   /// No description provided for @createInvoicePreviewTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Preview (Shortcut: Ctrl+o)'**
+  /// **'Preview (Ctrl+O)'**
   String get createInvoicePreviewTooltip;
 
   /// No description provided for @createInvoiceDownloadLabel.
@@ -2033,7 +2033,7 @@ abstract class AppLocalizations {
   /// No description provided for @createInvoicePrintTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Print (Shortcut: Ctrl+p)'**
+  /// **'Print (Ctrl+P)'**
   String get createInvoicePrintTooltip;
 
   /// No description provided for @fieldUnitOverrideLabel.
@@ -8459,7 +8459,7 @@ abstract class AppLocalizations {
   /// No description provided for @shortcutAddProductDescription.
   ///
   /// In en, this message translates to:
-  /// **'Add product to invoice'**
+  /// **'Search on this screen (on a bill: add a product)'**
   String get shortcutAddProductDescription;
 
   /// No description provided for @shortcutAddCustomItemDescription.
@@ -12510,6 +12510,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lists: previous / next page'**
   String get shortcutListsPages;
+
+  /// No description provided for @keyStripMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get keyStripMove;
+
+  /// No description provided for @keyStripOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get keyStripOpen;
+
+  /// No description provided for @keyStripPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get keyStripPage;
+
+  /// No description provided for @keyStripSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get keyStripSearch;
+
+  /// No description provided for @keyStripNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get keyStripNew;
+
+  /// No description provided for @keyStripClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get keyStripClear;
+
+  /// No description provided for @keyStripPickLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a line'**
+  String get keyStripPickLine;
+
+  /// No description provided for @keyStripQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get keyStripQuantity;
+
+  /// No description provided for @keyStripTypeQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Type quantity'**
+  String get keyStripTypeQuantity;
+
+  /// No description provided for @keyStripRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get keyStripRemove;
+
+  /// No description provided for @keyStripEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit line'**
+  String get keyStripEdit;
+
+  /// No description provided for @keyStripItemInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Item info'**
+  String get keyStripItemInfo;
+
+  /// No description provided for @shortcutSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill: save as draft'**
+  String get shortcutSaveDraft;
+
+  /// No description provided for @shortcutNewRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists: new customer, product, bill…'**
+  String get shortcutNewRecord;
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,7 @@ import 'package:crizavoise/services/pdf/pdf_service.dart';
 import 'package:crizavoise/database/invoice_number_service.dart';
 import 'package:crizavoise/widgets/invoice_number_dialogs.dart';
 import 'package:crizavoise/widgets/keyboard_list.dart';
+import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/models/customer.dart';
 import 'package:crizavoise/models/invoice.dart';
 import 'package:crizavoise/models/invoice_list_filter.dart';
@@ -1360,6 +1361,9 @@ class _InvoiceManagementScreenV2State
         itemCount: _pageInvoices.length,
         searchFocus: _searchFocusNode,
         onOpen: (i) => _viewInvoice(_pageInvoices[i]),
+        onNew: widget.onCreateNew == null
+            ? null
+            : () => widget.onCreateNew!(widget.filterType),
         onPrevPage: () {
           if (_currentPage == 0) return;
           setState(() => _currentPage--);
@@ -1846,51 +1850,57 @@ class _InvoiceManagementScreenV2State
   }
 
   Widget _searchFilterRowV2(bool isWide) {
-    final searchField = TextField(
-      controller: _searchController,
-      focusNode: _searchFocusNode,
-      decoration: InputDecoration(
-        hintText: AppLocalizations.of(context)!.invoiceMgmtSearchHintMessage,
-        prefixIcon: const Icon(Icons.search, size: 20),
-        isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                tooltip: AppLocalizations.of(context)!.actionClear,
-                icon: const Icon(Icons.clear, size: 18),
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() {
-                    _searchQuery = '';
-                    _currentPage = 0;
-                  });
-                  _loadPage();
-                },
-              )
-            : null,
-        border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall)),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-          borderSide:
-              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-          borderSide:
-              BorderSide(color: Theme.of(context).primaryColor, width: 2),
-        ),
-      ),
-      onChanged: (value) {
-        setState(() {
-          _searchQuery = value;
-          _currentPage = 0;
-        });
-        _searchDebounce?.cancel();
-        _searchDebounce = Timer(const Duration(milliseconds: 400), _loadPage);
-      },
-    );
+    final searchField = KeyHint(
+        keyLabel: 'Ctrl F',
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 12),
+        child: TextField(
+          controller: _searchController,
+          focusNode: _searchFocusNode,
+          decoration: InputDecoration(
+            hintText:
+                AppLocalizations.of(context)!.invoiceMgmtSearchHintMessage,
+            prefixIcon: const Icon(Icons.search, size: 20),
+            isDense: true,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    tooltip: AppLocalizations.of(context)!.actionClear,
+                    icon: const Icon(Icons.clear, size: 18),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() {
+                        _searchQuery = '';
+                        _currentPage = 0;
+                      });
+                      _loadPage();
+                    },
+                  )
+                : null,
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppBorderRadius.xsmall)),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
+              borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
+              borderSide:
+                  BorderSide(color: Theme.of(context).primaryColor, width: 2),
+            ),
+          ),
+          onChanged: (value) {
+            setState(() {
+              _searchQuery = value;
+              _currentPage = 0;
+            });
+            _searchDebounce?.cancel();
+            _searchDebounce =
+                Timer(const Duration(milliseconds: 400), _loadPage);
+          },
+        ));
 
     final customerButton = _selectedCustomerId == null
         ? OutlinedButton.icon(
@@ -1945,12 +1955,14 @@ class _InvoiceManagementScreenV2State
 
     final newButton = widget.onCreateNew == null
         ? null
-        : FilledButton.icon(
-            onPressed: () => widget.onCreateNew!(widget.filterType),
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(AppLocalizations.of(context)!
-                .invoiceMgmtNewDocumentButton(_typeLabel)),
-          );
+        : KeyHint(
+            keyLabel: 'Ctrl N',
+            child: FilledButton.icon(
+              onPressed: () => widget.onCreateNew!(widget.filterType),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(AppLocalizations.of(context)!
+                  .invoiceMgmtNewDocumentButton(_typeLabel)),
+            ));
 
     final statText = Text(
       AppLocalizations.of(context)!.invoiceMgmtTotalPageStatusLabel(
@@ -2374,7 +2386,8 @@ class _InvoiceManagementScreenV2State
         color: scheme.surfaceContainerHigh,
         border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
         borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(CvRadius.md), topRight: Radius.circular(CvRadius.md)),
+            topLeft: Radius.circular(CvRadius.md),
+            topRight: Radius.circular(CvRadius.md)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Row(
@@ -2388,38 +2401,53 @@ class _InvoiceManagementScreenV2State
             ),
           ),
           SizedBox(
-              width: 60, child: Text(l10n.invoiceMgmtColSlNo.toUpperCase(), maxLines: 1, style: style)),
+              width: 60,
+              child: Text(l10n.invoiceMgmtColSlNo.toUpperCase(),
+                  maxLines: 1, style: style)),
           Expanded(
               flex: 3,
               child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  child:
-                      Text(l10n.invoiceMgmtColInvoiceCustomer.toUpperCase(), maxLines: 1, style: style))),
+                  child: Text(l10n.invoiceMgmtColInvoiceCustomer.toUpperCase(),
+                      maxLines: 1, style: style))),
           if (widget.filterType == 'Invoice' && isWide)
-            Expanded(child: Text(l10n.invoiceMgmtColTitle.toUpperCase(), maxLines: 1, style: style)),
+            Expanded(
+                child: Text(l10n.invoiceMgmtColTitle.toUpperCase(),
+                    maxLines: 1, style: style)),
           if (isWide) ...[
             SizedBox(
-                width: 140, child: Text(l10n.invoiceMgmtColDate.toUpperCase(), maxLines: 1, style: style)),
+                width: 140,
+                child: Text(l10n.invoiceMgmtColDate.toUpperCase(),
+                    maxLines: 1, style: style)),
             SizedBox(
-                width: 56, child: Text(l10n.invoiceMgmtColItems.toUpperCase(), maxLines: 1, style: style)),
+                width: 56,
+                child: Text(l10n.invoiceMgmtColItems.toUpperCase(),
+                    maxLines: 1, style: style)),
           ],
-          Expanded(flex: 2, child: Text(l10n.fieldTotalLabel.toUpperCase(), maxLines: 1, style: style)),
+          Expanded(
+              flex: 2,
+              child: Text(l10n.fieldTotalLabel.toUpperCase(),
+                  maxLines: 1, style: style)),
           if (widget.filterType == 'Invoice') ...[
             SizedBox(
                 width: 76,
-                child: Text(l10n.invoiceMgmtColStatus.toUpperCase(), maxLines: 1, style: style)),
+                child: Text(l10n.invoiceMgmtColStatus.toUpperCase(),
+                    maxLines: 1, style: style)),
             Expanded(
                 flex: 2,
-                child: Text(l10n.invoiceMgmtColOutstanding.toUpperCase(), maxLines: 1, style: style)),
+                child: Text(l10n.invoiceMgmtColOutstanding.toUpperCase(),
+                    maxLines: 1, style: style)),
           ],
           if (widget.filterType == 'Quotation')
             SizedBox(
                 width: 96,
-                child: Text(l10n.invoiceMgmtColStatus.toUpperCase(), maxLines: 1, style: style)),
+                child: Text(l10n.invoiceMgmtColStatus.toUpperCase(),
+                    maxLines: 1, style: style)),
           const SizedBox(width: 12), // keeps OUTSTANDING clear of ACTIONS
           SizedBox(
               width: isWide ? 256 : 48,
-              child: Text(l10n.invoiceMgmtColActions.toUpperCase(), maxLines: 1, style: style)),
+              child: Text(l10n.invoiceMgmtColActions.toUpperCase(),
+                  maxLines: 1, style: style)),
         ],
       ),
     );
@@ -2623,7 +2651,8 @@ class _InvoiceManagementScreenV2State
               ),
             ),
             Expanded(
-              flex: 2, // same as its header: room for "OUTSTANDING" and large amounts
+              flex:
+                  2, // same as its header: room for "OUTSTANDING" and large amounts
               child: invoice.status == 'declined' ||
                       invoice.paymentStatus == PaymentStatus.paid
                   ? Text('—',
@@ -2944,6 +2973,14 @@ class _InvoiceManagementScreenV2State
               ),
             ),
             const SizedBox(height: 16),
+            KeyHintStrip([
+              ('↑ ↓', AppLocalizations.of(context)!.keyStripMove),
+              ('Enter', AppLocalizations.of(context)!.keyStripOpen),
+              ('← →', AppLocalizations.of(context)!.keyStripPage),
+              ('Ctrl F', AppLocalizations.of(context)!.keyStripSearch),
+              ('Ctrl N', AppLocalizations.of(context)!.keyStripNew),
+              ('Esc', AppLocalizations.of(context)!.keyStripClear),
+            ], padding: const EdgeInsets.fromLTRB(20, 0, 20, 10)),
             _isLoadingPage
                 ? const Expanded(
                     child: Center(child: CircularProgressIndicator()))
@@ -2982,8 +3019,11 @@ class _InvoiceManagementScreenV2State
                                         return KeyboardListRow(
                                           controller: _rows,
                                           index: index,
-                                          child: _invoiceRowV2(invoice,
-                                              globalIndex, index.isEven, isWide),
+                                          child: _invoiceRowV2(
+                                              invoice,
+                                              globalIndex,
+                                              index.isEven,
+                                              isWide),
                                         );
                                       }),
                                     ],

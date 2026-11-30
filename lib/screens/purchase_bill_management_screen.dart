@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:crizavoise/widgets/keyboard_list.dart';
+import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/common/common.dart';
 import 'package:crizavoise/widgets/license_banner.dart';
 import 'package:crizavoise/common/constants.dart';
@@ -647,51 +648,56 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
 
   Widget _searchFilterRowV2(bool isWide) {
     final l10n = AppLocalizations.of(context)!;
-    final searchField = TextField(
-      controller: _searchController,
-      focusNode: _searchFocus,
-      decoration: InputDecoration(
-        hintText: l10n.purchaseBillMgmtSearchHint,
-        prefixIcon: const Icon(Icons.search, size: 20),
-        isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                tooltip: AppLocalizations.of(context)!.actionClear,
-                icon: const Icon(Icons.clear, size: 18),
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() {
-                    _searchQuery = '';
-                    _currentPage = 0;
-                  });
-                  _loadPage();
-                },
-              )
-            : null,
-        border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall)),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-          borderSide:
-              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-          borderSide:
-              BorderSide(color: Theme.of(context).primaryColor, width: 2),
-        ),
-      ),
-      onChanged: (value) {
-        setState(() {
-          _searchQuery = value;
-          _currentPage = 0;
-        });
-        _searchDebounce?.cancel();
-        _searchDebounce = Timer(const Duration(milliseconds: 400), _loadPage);
-      },
-    );
+    final searchField = KeyHint(
+        keyLabel: 'Ctrl F',
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 12),
+        child: TextField(
+          controller: _searchController,
+          focusNode: _searchFocus,
+          decoration: InputDecoration(
+            hintText: l10n.purchaseBillMgmtSearchHint,
+            prefixIcon: const Icon(Icons.search, size: 20),
+            isDense: true,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    tooltip: AppLocalizations.of(context)!.actionClear,
+                    icon: const Icon(Icons.clear, size: 18),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() {
+                        _searchQuery = '';
+                        _currentPage = 0;
+                      });
+                      _loadPage();
+                    },
+                  )
+                : null,
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppBorderRadius.xsmall)),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
+              borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
+              borderSide:
+                  BorderSide(color: Theme.of(context).primaryColor, width: 2),
+            ),
+          ),
+          onChanged: (value) {
+            setState(() {
+              _searchQuery = value;
+              _currentPage = 0;
+            });
+            _searchDebounce?.cancel();
+            _searchDebounce =
+                Timer(const Duration(milliseconds: 400), _loadPage);
+          },
+        ));
 
     final filterButton = Stack(
       clipBehavior: Clip.none,
@@ -726,11 +732,13 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
       label: Text(l10n.invoiceMgmtSortLabel),
     );
 
-    final newBillButton = FilledButton.icon(
-      onPressed: widget.onNew,
-      icon: const Icon(Icons.add, size: 18),
-      label: Text(l10n.purchaseBillMgmtNewBillButton),
-    );
+    final newBillButton = KeyHint(
+        keyLabel: 'Ctrl N',
+        child: FilledButton.icon(
+          onPressed: widget.onNew,
+          icon: const Icon(Icons.add, size: 18),
+          label: Text(l10n.purchaseBillMgmtNewBillButton),
+        ));
 
     if (isWide) {
       return Row(
@@ -1057,6 +1065,7 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
       itemCount: _bills.length,
       searchFocus: _searchFocus,
       onOpen: (i) => _viewBill(_bills[i]),
+      onNew: widget.onNew,
       onPrevPage: () {
         if (_currentPage > 0) _changePage(_currentPage - 1);
       },
@@ -1114,6 +1123,40 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
                                 clipBehavior: Clip.antiAlias,
                                 child: Column(
                                   children: [
+                                    KeyHintStrip([
+                                      (
+                                        '↑ ↓',
+                                        AppLocalizations.of(context)!
+                                            .keyStripMove
+                                      ),
+                                      (
+                                        'Enter',
+                                        AppLocalizations.of(context)!
+                                            .keyStripOpen
+                                      ),
+                                      (
+                                        '← →',
+                                        AppLocalizations.of(context)!
+                                            .keyStripPage
+                                      ),
+                                      (
+                                        'Ctrl F',
+                                        AppLocalizations.of(context)!
+                                            .keyStripSearch
+                                      ),
+                                      (
+                                        'Ctrl N',
+                                        AppLocalizations.of(context)!
+                                            .keyStripNew
+                                      ),
+                                      (
+                                        'Esc',
+                                        AppLocalizations.of(context)!
+                                            .keyStripClear
+                                      ),
+                                    ],
+                                        padding: const EdgeInsets.fromLTRB(
+                                            16, 12, 16, 8)),
                                     _tableHeaderRowV2(isWide),
                                     ..._bills.asMap().entries.map((entry) {
                                       final index = entry.key;

@@ -49,6 +49,7 @@ class KeyboardListController extends ChangeNotifier {
 /// - Left / Right turn the page ([onPrevPage] / [onNextPage]) on paged lists.
 /// - Home / End jump to the first / last row of the page.
 /// - Esc clears the highlight; with nothing highlighted it goes on to the main window (back).
+/// - Ctrl+F jumps to the list's search box, Ctrl+N makes a new record ([onNew]), from anywhere on the screen.
 ///
 /// Keys never act while a text box other than [searchFocus] has focus, and Ctrl/Alt shortcuts pass through.
 class KeyboardList extends StatefulWidget {
@@ -58,6 +59,7 @@ class KeyboardList extends StatefulWidget {
   final VoidCallback? onPrevPage;
   final VoidCallback? onNextPage;
   final FocusNode? searchFocus;
+  final VoidCallback? onNew;
   final Widget child;
 
   const KeyboardList({
@@ -69,6 +71,7 @@ class KeyboardList extends StatefulWidget {
     this.onPrevPage,
     this.onNextPage,
     this.searchFocus,
+    this.onNew,
   });
 
   @override
@@ -94,6 +97,22 @@ class _KeyboardListState extends State<KeyboardList> {
       return KeyEventResult.ignored;
     }
     final hw = HardwareKeyboard.instance;
+    // Ctrl+F / Ctrl+N work while typing too (same as Ctrl+F on the bill).
+    if (e is KeyDownEvent &&
+        hw.isControlPressed &&
+        !hw.isAltPressed &&
+        !hw.isShiftPressed) {
+      if (e.logicalKey == LogicalKeyboardKey.keyF &&
+          widget.searchFocus != null) {
+        widget.controller.clear();
+        widget.searchFocus!.requestFocus();
+        return KeyEventResult.handled;
+      }
+      if (e.logicalKey == LogicalKeyboardKey.keyN && widget.onNew != null) {
+        widget.onNew!();
+        return KeyEventResult.handled;
+      }
+    }
     if (hw.isControlPressed || hw.isAltPressed || hw.isMetaPressed) {
       return KeyEventResult.ignored;
     }

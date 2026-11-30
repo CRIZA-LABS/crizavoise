@@ -850,22 +850,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get createInvoicePreviewPdfLabel => 'PDF पूर्वावलोकन';
 
   @override
-  String get createInvoicePreviewPdfTooltip =>
-      'PDF पूर्वावलोकन (शॉर्टकट: Ctrl+o)';
+  String get createInvoicePreviewPdfTooltip => 'PDF पूर्वावलोकन (Ctrl+O)';
 
   @override
   String get createInvoicePrintPdfLabel => 'PDF प्रिंट करें';
 
   @override
-  String get createInvoicePrintPdfTooltip =>
-      'PDF प्रिंट करें (शॉर्टकट: Ctrl+p)';
+  String get createInvoicePrintPdfTooltip => 'PDF प्रिंट करें (Ctrl+P)';
 
   @override
   String get actionDismiss => 'खारिज करें';
 
   @override
-  String get createInvoiceCreateNewInvoiceButton =>
-      'नया इनवॉइस बनाएं (शॉर्टकट: Ctrl+q)';
+  String get createInvoiceCreateNewInvoiceButton => 'नया इनवॉइस बनाएं';
 
   @override
   String createInvoiceAppBarTitle(String invoiceTypeLabel) {
@@ -898,8 +895,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get createInvoiceNewShortLabel => 'नया';
 
   @override
-  String get createInvoiceNewInvoiceShortcutLabel =>
-      'नया इनवॉइस (शॉर्टकट: Ctrl+q)';
+  String get createInvoiceNewInvoiceShortcutLabel => 'नया इनवॉइस';
 
   @override
   String get createInvoiceSavingEllipsisLabel => 'सहेजा जा रहा है...';
@@ -997,10 +993,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get createInvoiceSearchProductLabel =>
-      'नाम या क्विक कोड से खोजें और जोड़ें (Ctrl+F)';
+      'नाम या क्विक कोड से खोजें और जोड़ें';
 
   @override
-  String get createInvoiceCustomItemButton => 'कस्टम आइटम (Ctrl+M)';
+  String get createInvoiceCustomItemButton => 'कस्टम आइटम';
 
   @override
   String get createInvoiceNoProductsFoundMessage => 'कोई उत्पाद नहीं मिला';
@@ -1111,13 +1107,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get createInvoicePreviewLabel => 'पूर्वावलोकन';
 
   @override
-  String get createInvoicePreviewTooltip => 'पूर्वावलोकन (शॉर्टकट: Ctrl+o)';
+  String get createInvoicePreviewTooltip => 'पूर्वावलोकन (Ctrl+O)';
 
   @override
   String get createInvoiceDownloadLabel => 'डाउनलोड करें';
 
   @override
-  String get createInvoicePrintTooltip => 'प्रिंट करें (शॉर्टकट: Ctrl+p)';
+  String get createInvoicePrintTooltip => 'प्रिंट करें (Ctrl+P)';
 
   @override
   String get fieldUnitOverrideLabel => 'इकाई (ओवरराइड)';
@@ -4963,7 +4959,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shortcutSaveInvoiceDescription => 'इनवॉइस सहेजें / बनाएं';
 
   @override
-  String get shortcutAddProductDescription => 'इनवॉइस में उत्पाद जोड़ें';
+  String get shortcutAddProductDescription =>
+      'इस स्क्रीन पर खोजें (बिल पर: प्रोडक्ट जोड़ें)';
 
   @override
   String get shortcutAddCustomItemDescription => 'कस्टम आइटम जोड़ें';
@@ -7366,4 +7363,46 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get shortcutListsPages => 'सूचियाँ: पिछला / अगला पेज';
+
+  @override
+  String get keyStripMove => 'चलें';
+
+  @override
+  String get keyStripOpen => 'खोलें';
+
+  @override
+  String get keyStripPage => 'पेज';
+
+  @override
+  String get keyStripSearch => 'खोजें';
+
+  @override
+  String get keyStripNew => 'नया';
+
+  @override
+  String get keyStripClear => 'हटाएँ';
+
+  @override
+  String get keyStripPickLine => 'लाइन चुनें';
+
+  @override
+  String get keyStripQuantity => 'मात्रा';
+
+  @override
+  String get keyStripTypeQuantity => 'मात्रा लिखें';
+
+  @override
+  String get keyStripRemove => 'लाइन हटाएँ';
+
+  @override
+  String get keyStripEdit => 'लाइन बदलें';
+
+  @override
+  String get keyStripItemInfo => 'आइटम जानकारी';
+
+  @override
+  String get shortcutSaveDraft => 'बिल: ड्राफ़्ट सेव करें';
+
+  @override
+  String get shortcutNewRecord => 'सूचियाँ: नया ग्राहक, प्रोडक्ट, बिल…';
 }

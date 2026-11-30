@@ -850,21 +850,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoicePreviewPdfLabel => 'PDF སྔོན་ལྟ།';
 
   @override
-  String get createInvoicePreviewPdfTooltip =>
-      'PDF སྔོན་ལྟ (མགྱོགས་ལམ: Ctrl+o)';
+  String get createInvoicePreviewPdfTooltip => 'PDF སྔོན་ལྟ (Ctrl+O)';
 
   @override
   String get createInvoicePrintPdfLabel => 'PDF པར་སྐྲུན།';
 
   @override
-  String get createInvoicePrintPdfTooltip => 'PDF པར་སྐྲུན (མགྱོགས་ལམ: Ctrl+p)';
+  String get createInvoicePrintPdfTooltip => 'PDF པར་སྐྲུན (Ctrl+P)';
 
   @override
   String get actionDismiss => 'ཁེགས་བཀོག';
 
   @override
-  String get createInvoiceCreateNewInvoiceButton =>
-      'ཁྲལ་ཤོག་གསར་པ་བཟོ (མགྱོགས་ལམ: Ctrl+q)';
+  String get createInvoiceCreateNewInvoiceButton => 'ཁྲལ་ཤོག་གསར་པ་བཟོ';
 
   @override
   String createInvoiceAppBarTitle(String invoiceTypeLabel) {
@@ -897,8 +895,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceNewShortLabel => 'གསར་པ།';
 
   @override
-  String get createInvoiceNewInvoiceShortcutLabel =>
-      'ཁྲལ་ཤོག་གསར་པ (མགྱོགས་ལམ: Ctrl+q)';
+  String get createInvoiceNewInvoiceShortcutLabel => 'ཁྲལ་ཤོག་གསར་པ';
 
   @override
   String get createInvoiceSavingEllipsisLabel => 'ཉར་ཚགས་བྱེད་བཞིན...';
@@ -996,10 +993,10 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get createInvoiceSearchProductLabel =>
-      'ཐོན་རྫས་ཡང་ན་ཞབས་ཞུ་འཚོལ་ཞིང་སྣོན (Ctrl+F)';
+      'ཐོན་རྫས་ཡང་ན་ཞབས་ཞུ་འཚོལ་ཞིང་སྣོན';
 
   @override
-  String get createInvoiceCustomItemButton => 'རང་བཟོའི་རྫས (Ctrl+M)';
+  String get createInvoiceCustomItemButton => 'རང་བཟོའི་རྫས';
 
   @override
   String get createInvoiceNoProductsFoundMessage => 'ཐོན་རྫས་མ་རྙེད།';
@@ -1113,13 +1110,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoicePreviewLabel => 'སྔོན་ལྟ།';
 
   @override
-  String get createInvoicePreviewTooltip => 'སྔོན་ལྟ (མགྱོགས་ལམ: Ctrl+o)';
+  String get createInvoicePreviewTooltip => 'སྔོན་ལྟ (Ctrl+O)';
 
   @override
   String get createInvoiceDownloadLabel => 'ཕབ་ལེན།';
 
   @override
-  String get createInvoicePrintTooltip => 'པར་སྐྲུན (མགྱོགས་ལམ: Ctrl+p)';
+  String get createInvoicePrintTooltip => 'པར་སྐྲུན (Ctrl+P)';
 
   @override
   String get fieldUnitOverrideLabel => 'ཆ་ཤས (སྐྱོན་བཅོས)';
@@ -7347,4 +7344,46 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get shortcutListsPages => 'Lists: previous / next page';
+
+  @override
+  String get keyStripMove => 'Move';
+
+  @override
+  String get keyStripOpen => 'Open';
+
+  @override
+  String get keyStripPage => 'Page';
+
+  @override
+  String get keyStripSearch => 'Search';
+
+  @override
+  String get keyStripNew => 'New';
+
+  @override
+  String get keyStripClear => 'Clear';
+
+  @override
+  String get keyStripPickLine => 'Pick a line';
+
+  @override
+  String get keyStripQuantity => 'Quantity';
+
+  @override
+  String get keyStripTypeQuantity => 'Type quantity';
+
+  @override
+  String get keyStripRemove => 'Remove';
+
+  @override
+  String get keyStripEdit => 'Edit line';
+
+  @override
+  String get keyStripItemInfo => 'Item info';
+
+  @override
+  String get shortcutSaveDraft => 'Bill: save as draft';
+
+  @override
+  String get shortcutNewRecord => 'Lists: new customer, product, bill…';
 }

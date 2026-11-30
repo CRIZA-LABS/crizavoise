@@ -1,4 +1,5 @@
 import 'package:crizavoise/widgets/keyboard_list.dart';
+import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/widgets/item_info_popup.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -1481,6 +1482,7 @@ class _ProductManagementScreenV2State
       itemCount: _products.length,
       searchFocus: _searchFocusNode,
       onOpen: (i) => _viewProductV2(_products[i]),
+      onNew: () => setState(() => _showAddPanelV2 = true),
       onPrevPage: () {
         if (_currentPage > 0) _changePageV2(_currentPage - 1);
       },
@@ -2073,23 +2075,25 @@ class _ProductManagementScreenV2State
                     : const Icon(Icons.refresh),
                 tooltip: AppLocalizations.of(context)!.actionRefresh,
               ),
-              FilledButton.icon(
-                onPressed: () {
-                  setState(() {
-                    _showAddPanelV2 = true;
-                  });
-                },
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(
-                    AppLocalizations.of(context)!.productMgmtNewProductButton),
-                style: FilledButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppBorderRadius.xsmall)),
-                ),
-              ),
+              KeyHint(
+                  keyLabel: 'Ctrl N',
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _showAddPanelV2 = true;
+                      });
+                    },
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(AppLocalizations.of(context)!
+                        .productMgmtNewProductButton),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppBorderRadius.xsmall)),
+                    ),
+                  )),
             ],
           ),
         ),
@@ -2131,19 +2135,23 @@ class _ProductManagementScreenV2State
     return Row(
       children: [
         Expanded(
-          child: TextField(
-            focusNode: _searchFocusNode,
-            onChanged: (v) {
-              _rows.clear();
-              _onSearchChangedV2(v);
-            },
-            // Borders and corners come from the app theme, like every other field.
-            decoration: InputDecoration(
-              hintText: l10n.productMgmtSearchHint,
-              prefixIcon: const Icon(Icons.search, size: 20),
-              isDense: true,
-            ),
-          ),
+          child: KeyHint(
+              keyLabel: 'Ctrl F',
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.only(right: 12),
+              child: TextField(
+                focusNode: _searchFocusNode,
+                onChanged: (v) {
+                  _rows.clear();
+                  _onSearchChangedV2(v);
+                },
+                // Borders and corners come from the app theme, like every other field.
+                decoration: InputDecoration(
+                  hintText: l10n.productMgmtSearchHint,
+                  prefixIcon: const Icon(Icons.search, size: 20),
+                  isDense: true,
+                ),
+              )),
         ),
         const SizedBox(width: 10),
         Flexible(
@@ -2493,6 +2501,15 @@ class _ProductManagementScreenV2State
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          KeyHintStrip([
+            ('↑ ↓', AppLocalizations.of(context)!.keyStripMove),
+            ('Enter', AppLocalizations.of(context)!.keyStripOpen),
+            ('← →', AppLocalizations.of(context)!.keyStripPage),
+            ('Ctrl F', AppLocalizations.of(context)!.keyStripSearch),
+            ('Ctrl N', AppLocalizations.of(context)!.keyStripNew),
+            ('Ctrl I', AppLocalizations.of(context)!.keyStripItemInfo),
+            ('Esc', AppLocalizations.of(context)!.keyStripClear),
+          ], padding: const EdgeInsets.fromLTRB(16, 12, 16, 8)),
           _tableHeaderRowV2(),
           _statsLoadingV2 && _products.isEmpty
               ? const SizedBox(

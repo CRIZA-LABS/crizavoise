@@ -827,19 +827,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoicePreviewPdfLabel => '预览 PDF';
 
   @override
-  String get createInvoicePreviewPdfTooltip => '预览 PDF（快捷键：Ctrl+o）';
+  String get createInvoicePreviewPdfTooltip => '预览 PDF (Ctrl+O)';
 
   @override
   String get createInvoicePrintPdfLabel => '打印 PDF';
 
   @override
-  String get createInvoicePrintPdfTooltip => '打印 PDF（快捷键：Ctrl+p）';
+  String get createInvoicePrintPdfTooltip => '打印 PDF (Ctrl+P)';
 
   @override
   String get actionDismiss => '关闭';
 
   @override
-  String get createInvoiceCreateNewInvoiceButton => '创建新发票（快捷键：Ctrl+q）';
+  String get createInvoiceCreateNewInvoiceButton => '创建新发票';
 
   @override
   String createInvoiceAppBarTitle(String invoiceTypeLabel) {
@@ -871,7 +871,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoiceNewShortLabel => '新建';
 
   @override
-  String get createInvoiceNewInvoiceShortcutLabel => '新发票（快捷键：Ctrl+q）';
+  String get createInvoiceNewInvoiceShortcutLabel => '新发票';
 
   @override
   String get createInvoiceSavingEllipsisLabel => '正在保存…';
@@ -966,10 +966,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gstTitleRevisedInvoiceLabel => '修订发票';
 
   @override
-  String get createInvoiceSearchProductLabel => '搜索并添加产品或服务（Ctrl+F）';
+  String get createInvoiceSearchProductLabel => '搜索并添加产品或服务';
 
   @override
-  String get createInvoiceCustomItemButton => '自定义项目（Ctrl+M）';
+  String get createInvoiceCustomItemButton => '自定义项目';
 
   @override
   String get createInvoiceNoProductsFoundMessage => '未找到产品';
@@ -1077,13 +1077,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoicePreviewLabel => '预览';
 
   @override
-  String get createInvoicePreviewTooltip => '预览（快捷键：Ctrl+o）';
+  String get createInvoicePreviewTooltip => '预览 (Ctrl+O)';
 
   @override
   String get createInvoiceDownloadLabel => '下载';
 
   @override
-  String get createInvoicePrintTooltip => '打印（快捷键：Ctrl+p）';
+  String get createInvoicePrintTooltip => '打印 (Ctrl+P)';
 
   @override
   String get fieldUnitOverrideLabel => '单位（覆盖）';
@@ -7137,4 +7137,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shortcutListsPages => 'Lists: previous / next page';
+
+  @override
+  String get keyStripMove => 'Move';
+
+  @override
+  String get keyStripOpen => 'Open';
+
+  @override
+  String get keyStripPage => 'Page';
+
+  @override
+  String get keyStripSearch => 'Search';
+
+  @override
+  String get keyStripNew => 'New';
+
+  @override
+  String get keyStripClear => 'Clear';
+
+  @override
+  String get keyStripPickLine => 'Pick a line';
+
+  @override
+  String get keyStripQuantity => 'Quantity';
+
+  @override
+  String get keyStripTypeQuantity => 'Type quantity';
+
+  @override
+  String get keyStripRemove => 'Remove';
+
+  @override
+  String get keyStripEdit => 'Edit line';
+
+  @override
+  String get keyStripItemInfo => 'Item info';
+
+  @override
+  String get shortcutSaveDraft => 'Bill: save as draft';
+
+  @override
+  String get shortcutNewRecord => 'Lists: new customer, product, bill…';
 }

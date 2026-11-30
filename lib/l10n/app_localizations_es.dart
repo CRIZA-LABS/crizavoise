@@ -858,21 +858,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createInvoicePreviewPdfLabel => 'Vista previa del PDF';
 
   @override
-  String get createInvoicePreviewPdfTooltip =>
-      'Vista previa del PDF (Atajo: Ctrl+o)';
+  String get createInvoicePreviewPdfTooltip => 'Vista previa del PDF (Ctrl+O)';
 
   @override
   String get createInvoicePrintPdfLabel => 'Imprimir PDF';
 
   @override
-  String get createInvoicePrintPdfTooltip => 'Imprimir PDF (Atajo: Ctrl+p)';
+  String get createInvoicePrintPdfTooltip => 'Imprimir PDF (Ctrl+P)';
 
   @override
   String get actionDismiss => 'Descartar';
 
   @override
-  String get createInvoiceCreateNewInvoiceButton =>
-      'Crear nueva factura (Atajo: Ctrl+q)';
+  String get createInvoiceCreateNewInvoiceButton => 'Crear nueva factura';
 
   @override
   String createInvoiceAppBarTitle(String invoiceTypeLabel) {
@@ -905,8 +903,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createInvoiceNewShortLabel => 'Nuevo';
 
   @override
-  String get createInvoiceNewInvoiceShortcutLabel =>
-      'Nueva factura (Atajo: Ctrl+q)';
+  String get createInvoiceNewInvoiceShortcutLabel => 'Nueva factura';
 
   @override
   String get createInvoiceSavingEllipsisLabel => 'Guardando…';
@@ -1006,10 +1003,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get createInvoiceSearchProductLabel =>
-      'Buscar y agregar un producto o servicio (Ctrl+F)';
+      'Buscar y agregar un producto o servicio';
 
   @override
-  String get createInvoiceCustomItemButton => 'Artículo personalizado (Ctrl+M)';
+  String get createInvoiceCustomItemButton => 'Artículo personalizado';
 
   @override
   String get createInvoiceNoProductsFoundMessage =>
@@ -1127,13 +1124,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createInvoicePreviewLabel => 'Vista previa';
 
   @override
-  String get createInvoicePreviewTooltip => 'Vista previa (Atajo: Ctrl+o)';
+  String get createInvoicePreviewTooltip => 'Vista previa (Ctrl+O)';
 
   @override
   String get createInvoiceDownloadLabel => 'Descargar';
 
   @override
-  String get createInvoicePrintTooltip => 'Imprimir (Atajo: Ctrl+p)';
+  String get createInvoicePrintTooltip => 'Imprimir (Ctrl+P)';
 
   @override
   String get fieldUnitOverrideLabel => 'Unidad (anular)';
@@ -7459,4 +7456,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shortcutListsPages => 'Lists: previous / next page';
+
+  @override
+  String get keyStripMove => 'Move';
+
+  @override
+  String get keyStripOpen => 'Open';
+
+  @override
+  String get keyStripPage => 'Page';
+
+  @override
+  String get keyStripSearch => 'Search';
+
+  @override
+  String get keyStripNew => 'New';
+
+  @override
+  String get keyStripClear => 'Clear';
+
+  @override
+  String get keyStripPickLine => 'Pick a line';
+
+  @override
+  String get keyStripQuantity => 'Quantity';
+
+  @override
+  String get keyStripTypeQuantity => 'Type quantity';
+
+  @override
+  String get keyStripRemove => 'Remove';
+
+  @override
+  String get keyStripEdit => 'Edit line';
+
+  @override
+  String get keyStripItemInfo => 'Item info';
+
+  @override
+  String get shortcutSaveDraft => 'Bill: save as draft';
+
+  @override
+  String get shortcutNewRecord => 'Lists: new customer, product, bill…';
 }
