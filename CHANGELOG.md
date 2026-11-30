@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.2 — 2026-11-30
+
+### New
+- **Top bar.** Search items, customers and bills from any screen (Ctrl+K or /); Enter on an item shows its prices. New invoice, key hints, help and your account menu (My account, Accessibility, About, Sign out) sit there too, with the company switcher.
+- **GSTR-1 file for the GST portal.** Reports > GST returns > Export now also saves a GSTR-1 JSON file to upload at Returns > GSTR-1 > Prepare offline > Upload, with a short how-to. Uploading does not file anything: check the tables on the portal before you file.
+- **Add-ons in the sidebar** (More > Add-ons, or press A), with a "More details" link and a free 7-day trial.
+
+### Changed
+- Softer layout: screens sit in rounded panels and the sidebar has no hard edge. On smaller windows the sidebar starts as icons, so bills get more room.
+- Settings is a short, grouped list (Business, Bills and items, Data and app) that scrolls, so every section is reachable on small screens.
+- An add-on installs only when your add-on key covers it.
+
+### Fixed
+- Add-on keys are kept for this computer, not per company, so switching or replacing a company no longer turns WhatsApp Link off.
+- The Add-ons and About settings could be cut off on short windows.
+- Company Info no longer overflows on narrow windows.
+
 ## 1.2.1 — 2026-11-30
 
 ### New
