@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:crizavoise/services/pdf/pdf_font_assets.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -14,6 +15,11 @@ class PdfFontService {
       throw e;
     });
   }
+
+  /// Tests only: flutter_test's asset bundle returns empty data for fonts loaded at the same time (a test-binding
+  /// quirk, not an app bug), so tests hand in fonts they loaded one by one (test/test_pdf_font_service.dart).
+  @visibleForTesting
+  static void debugUseTheme(Future<pw.ThemeData> theme) => _cached = theme;
 
   /// Starts loading in the background (after sign-in) so the first PDF
   /// preview opens without the font delay.
