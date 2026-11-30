@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/database/database_helper.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/models/user.dart';
@@ -246,6 +247,11 @@ void main() {
     testWidgets('dashboard · $m', (tester) async {
       await _pumpApp(tester, DashboardScreen(admin), mode);
       await _shot(tester, 'dashboard_$m');
+      // Same screen with key hints switched on (K).
+      KeyHints.visible.value = true;
+      await tester.pump();
+      await _shot(tester, 'dashboard_keys_$m');
+      KeyHints.visible.value = false;
       SessionManager.dispose();
       await tester.pumpWidget(const SizedBox());
     }, skip: !_enabled, variant: _windows);

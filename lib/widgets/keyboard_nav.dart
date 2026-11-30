@@ -205,15 +205,21 @@ class KeyHint extends StatelessWidget {
       child: child,
       builder: (context, show, child) {
         if (!show) return child!;
+        // passthrough: the wrapped button keeps exactly its own size (a loose
+        // Stack made tiles shrink to their text when hints were on). The cap
+        // sits inside the corner, never over the edge.
         return Stack(
-          clipBehavior: Clip.none,
+          fit: StackFit.passthrough,
           children: [
             child!,
             Positioned.fill(
               child: IgnorePointer(
-                child: Align(
-                  alignment: alignment,
-                  child: ExcludeSemantics(child: KeyCap(keyLabel!)),
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Align(
+                    alignment: alignment,
+                    child: ExcludeSemantics(child: KeyCap(keyLabel!)),
+                  ),
                 ),
               ),
             ),

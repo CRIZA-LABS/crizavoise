@@ -1349,7 +1349,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       },
     );
     return KeyHint(
-        keyLabel: _tabKeys[index], alignment: Alignment.topLeft, child: item);
+        keyLabel: _tabKeys[index],
+        alignment: const Alignment(0.7, 0),
+        child: item);
   }
 }
 
@@ -2348,7 +2350,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       (
         Icons.receipt_long_rounded,
         l10n.quickActionNewInvoice,
-        'Ctrl+Q',
+        null, // Ctrl+Q is in the keys list (? / F1); a line here made this tile taller
         DashboardAction.newInvoice
       ),
       (
