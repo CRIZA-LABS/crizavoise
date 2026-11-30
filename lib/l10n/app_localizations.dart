@@ -12042,6 +12042,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved the GST files in {path}'**
   String gstExportDone(String path);
+
+  /// No description provided for @keyNavKeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard keys'**
+  String get keyNavKeysTitle;
+
+  /// No description provided for @keyNavHelpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Single keys work when you are not typing. Esc leaves a box, then goes back.'**
+  String get keyNavHelpNote;
+
+  /// No description provided for @keyNavBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a box, then go back'**
+  String get keyNavBack;
+
+  /// No description provided for @keyNavShowKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this list'**
+  String get keyNavShowKeys;
+
+  /// No description provided for @keyNavToggleHints.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide key hints'**
+  String get keyNavToggleHints;
+
+  /// No description provided for @keyNavShowHints.
+  ///
+  /// In en, this message translates to:
+  /// **'Show key hints'**
+  String get keyNavShowHints;
+
+  /// No description provided for @keyNavHideHints.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide key hints'**
+  String get keyNavHideHints;
+
+  /// No description provided for @itemInfoShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Item info: prices, stock and past sales'**
+  String get itemInfoShortcut;
+
+  /// No description provided for @itemInfoSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell price'**
+  String get itemInfoSell;
+
+  /// No description provided for @itemInfoBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy price'**
+  String get itemInfoBuy;
+
+  /// No description provided for @itemInfoMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get itemInfoMargin;
+
+  /// No description provided for @itemInfoStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get itemInfoStock;
+
+  /// No description provided for @itemInfoLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest sold'**
+  String get itemInfoLowest;
+
+  /// No description provided for @itemInfoHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest sold'**
+  String get itemInfoHighest;
+
+  /// No description provided for @itemInfoAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average sold'**
+  String get itemInfoAverage;
+
+  /// No description provided for @itemInfoCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Last prices to {name}'**
+  String itemInfoCustomer(String name);
+
+  /// No description provided for @itemInfoRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sales ({count} bills, {units} sold)'**
+  String itemInfoRecent(int count, String units);
+
+  /// No description provided for @itemInfoPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent purchases'**
+  String get itemInfoPurchases;
+
+  /// No description provided for @itemInfoNoSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sold yet.'**
+  String get itemInfoNoSales;
+
+  /// No description provided for @itemInfoTaxIncl.
+  ///
+  /// In en, this message translates to:
+  /// **'tax incl.'**
+  String get itemInfoTaxIncl;
+
+  /// No description provided for @itemInfoTaxExcl.
+  ///
+  /// In en, this message translates to:
+  /// **'tax extra'**
+  String get itemInfoTaxExcl;
+
+  /// No description provided for @itemInfoCloseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl + I or Esc closes'**
+  String get itemInfoCloseHint;
+
+  /// No description provided for @itemInfoPickFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an item first (arrow keys or mouse).'**
+  String get itemInfoPickFirst;
 }
 
 class _AppLocalizationsDelegate

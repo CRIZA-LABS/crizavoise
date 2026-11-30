@@ -7078,4 +7078,78 @@ class AppLocalizationsGu extends AppLocalizations {
   String gstExportDone(String path) {
     return 'GST ફાઇલો $pathમાં સેવ થઈ';
   }
+
+  @override
+  String get keyNavKeysTitle => 'કીબોર્ડ કી';
+
+  @override
+  String get keyNavHelpNote =>
+      'ટાઇપ ન કરતા હો ત્યારે એક કીથી કામ થાય છે. Esc પહેલા બોક્સ છોડે છે, પછી પાછળ જાય છે.';
+
+  @override
+  String get keyNavBack => 'બોક્સ છોડો, પછી પાછળ જાઓ';
+
+  @override
+  String get keyNavShowKeys => 'આ યાદી બતાવો';
+
+  @override
+  String get keyNavToggleHints => 'કી સંકેત બતાવો અથવા છુપાવો';
+
+  @override
+  String get keyNavShowHints => 'કી સંકેત બતાવો';
+
+  @override
+  String get keyNavHideHints => 'કી સંકેત છુપાવો';
+
+  @override
+  String get itemInfoShortcut => 'આઇટમ માહિતી: ભાવ, સ્ટોક અને જૂનું વેચાણ';
+
+  @override
+  String get itemInfoSell => 'વેચાણ ભાવ';
+
+  @override
+  String get itemInfoBuy => 'ખરીદ ભાવ';
+
+  @override
+  String get itemInfoMargin => 'માર્જિન';
+
+  @override
+  String get itemInfoStock => 'સ્ટોક';
+
+  @override
+  String get itemInfoLowest => 'સૌથી ઓછા ભાવે વેચાયું';
+
+  @override
+  String get itemInfoHighest => 'સૌથી વધુ ભાવે વેચાયું';
+
+  @override
+  String get itemInfoAverage => 'સરેરાશ વેચાણ ભાવ';
+
+  @override
+  String itemInfoCustomer(String name) {
+    return '$name ને છેલ્લા ભાવ';
+  }
+
+  @override
+  String itemInfoRecent(int count, String units) {
+    return 'તાજેતરનું વેચાણ ($count બિલ, $units વેચાયા)';
+  }
+
+  @override
+  String get itemInfoPurchases => 'તાજેતરની ખરીદી';
+
+  @override
+  String get itemInfoNoSales => 'હજી વેચાયું નથી.';
+
+  @override
+  String get itemInfoTaxIncl => 'ટેક્સ સહિત';
+
+  @override
+  String get itemInfoTaxExcl => 'ટેક્સ અલગ';
+
+  @override
+  String get itemInfoCloseHint => 'Ctrl + I અથવા Esc થી બંધ';
+
+  @override
+  String get itemInfoPickFirst => 'પહેલા એક આઇટમ પસંદ કરો (એરો કી અથવા માઉસ).';
 }

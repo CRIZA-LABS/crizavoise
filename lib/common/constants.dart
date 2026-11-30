@@ -113,6 +113,7 @@ class AppShortcuts {
       ('Ctrl + M', l10n.shortcutAddCustomItemDescription),
       ('Ctrl + O', l10n.shortcutPreviewPdfDescription),
       ('Ctrl + P', l10n.shortcutPrintPdfDescription),
+      ('Ctrl + I', l10n.itemInfoShortcut),
     ];
   }
 }

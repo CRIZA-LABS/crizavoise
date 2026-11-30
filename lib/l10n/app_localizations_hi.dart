@@ -7109,4 +7109,78 @@ class AppLocalizationsHi extends AppLocalizations {
   String gstExportDone(String path) {
     return 'GST फ़ाइलें $path में सेव हुईं';
   }
+
+  @override
+  String get keyNavKeysTitle => 'कीबोर्ड कुंजियाँ';
+
+  @override
+  String get keyNavHelpNote =>
+      'टाइप न करते समय एक कुंजी से काम होता है। Esc पहले बॉक्स छोड़ता है, फिर पीछे जाता है।';
+
+  @override
+  String get keyNavBack => 'बॉक्स छोड़ें, फिर पीछे जाएँ';
+
+  @override
+  String get keyNavShowKeys => 'यह सूची दिखाएँ';
+
+  @override
+  String get keyNavToggleHints => 'कुंजी संकेत दिखाएँ या छिपाएँ';
+
+  @override
+  String get keyNavShowHints => 'कुंजी संकेत दिखाएँ';
+
+  @override
+  String get keyNavHideHints => 'कुंजी संकेत छिपाएँ';
+
+  @override
+  String get itemInfoShortcut => 'आइटम जानकारी: कीमत, स्टॉक और पिछली बिक्री';
+
+  @override
+  String get itemInfoSell => 'बिक्री कीमत';
+
+  @override
+  String get itemInfoBuy => 'खरीद कीमत';
+
+  @override
+  String get itemInfoMargin => 'मार्जिन';
+
+  @override
+  String get itemInfoStock => 'स्टॉक';
+
+  @override
+  String get itemInfoLowest => 'सबसे कम बिका';
+
+  @override
+  String get itemInfoHighest => 'सबसे ज़्यादा बिका';
+
+  @override
+  String get itemInfoAverage => 'औसत बिक्री';
+
+  @override
+  String itemInfoCustomer(String name) {
+    return '$name को पिछली कीमतें';
+  }
+
+  @override
+  String itemInfoRecent(int count, String units) {
+    return 'हाल की बिक्री ($count बिल, $units बिके)';
+  }
+
+  @override
+  String get itemInfoPurchases => 'हाल की खरीद';
+
+  @override
+  String get itemInfoNoSales => 'अभी तक नहीं बिका।';
+
+  @override
+  String get itemInfoTaxIncl => 'टैक्स सहित';
+
+  @override
+  String get itemInfoTaxExcl => 'टैक्स अलग';
+
+  @override
+  String get itemInfoCloseHint => 'Ctrl + I या Esc से बंद';
+
+  @override
+  String get itemInfoPickFirst => 'पहले एक आइटम चुनें (तीर कुंजी या माउस)।';
 }

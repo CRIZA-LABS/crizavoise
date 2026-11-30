@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:crizavoise/addons/addon_host.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/widgets/license_banner.dart';
+import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/screens/auth/my_account_dialog.dart';
 import 'package:crizavoise/services/pdf/pdf_font_service.dart';
 import 'package:crizavoise/widgets/discovery_banner.dart';
@@ -119,10 +120,90 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   final InvoiceFormGuard _invoiceFormGuard = InvoiceFormGuard();
   final FocusNode _shortcutsFocusNode = FocusNode();
 
+  /// Tabs visited before the current one, for Esc = back.
+  final List<int> _tabHistory = [];
+
+  void _rememberTab(int next) {
+    if (next == _selectedIndex) return;
+    _tabHistory.remove(_selectedIndex);
+    _tabHistory.add(_selectedIndex);
+    if (_tabHistory.length > 20) _tabHistory.removeAt(0);
+  }
+
+  Future<void> _goBack() async {
+    if (_tabHistory.isEmpty) {
+      if (_selectedIndex != 0) await _selectTab(0, remember: false);
+      return;
+    }
+    final previous = _tabHistory.last;
+    final before = _selectedIndex;
+    await _selectTab(previous, remember: false);
+    // Only drop it once we really left (the invoice form can refuse).
+    if (_selectedIndex != before) _tabHistory.removeLast();
+  }
+
+  /// Single keys for the main window (see KeyboardNav). Hidden or locked
+  /// screens get no key.
+  List<KeyNavBinding> _keyBindings(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final purchases = ref.read(enablePurchaseBillsAndSuppliersProvider) &&
+        !_purchaseBillsLocked;
+    return [
+      KeyNavBinding(
+          LogicalKeyboardKey.keyH, l10n.navDashboard, () => _selectTab(0)),
+      KeyNavBinding(LogicalKeyboardKey.keyN, l10n.quickActionNewInvoice,
+          () => _createDocumentOfType('Invoice')),
+      KeyNavBinding(LogicalKeyboardKey.keyB, l10n.quickActionQuickBill,
+          () => _createDocumentOfType('Invoice', quickBill: true)),
+      KeyNavBinding(
+          LogicalKeyboardKey.keyI, l10n.navInvoices, () => _selectTab(2)),
+      KeyNavBinding(
+          LogicalKeyboardKey.keyQ, l10n.navQuotations, () => _selectTab(3)),
+      KeyNavBinding(
+          LogicalKeyboardKey.keyC, l10n.navCustomers, () => _selectTab(5)),
+      KeyNavBinding(
+          LogicalKeyboardKey.keyP, l10n.navProducts, () => _selectTab(6)),
+      if (purchases) ...[
+        KeyNavBinding(LogicalKeyboardKey.keyU, l10n.navPurchaseBills,
+            () => _selectTab(10)),
+        KeyNavBinding(
+            LogicalKeyboardKey.keyL, l10n.navSuppliers, () => _selectTab(11)),
+      ],
+      if (!_reportsLocked)
+        KeyNavBinding(
+            LogicalKeyboardKey.keyR, l10n.navReports, () => _selectTab(7)),
+      KeyNavBinding(
+          LogicalKeyboardKey.keyS, l10n.navSettings, () => _selectTab(8)),
+      KeyNavBinding(
+          LogicalKeyboardKey.keyK, l10n.keyNavToggleHints, KeyHints.toggle),
+    ];
+  }
+
+  /// Key shown on a sidebar item while key hints are on.
+  static const Map<int, String> _tabKeys = {
+    0: 'H',
+    1: 'N',
+    2: 'I',
+    3: 'Q',
+    5: 'C',
+    6: 'P',
+    7: 'R',
+    8: 'S',
+    10: 'U',
+    11: 'L',
+  };
+
+  void _showKeys() {
+    showKeyboardKeysDialog(context,
+        bindings: _keyBindings(context),
+        ctrlShortcuts: AppShortcuts.all(context));
+  }
+
   @override
   void initState() {
     super.initState();
     _currentUser = widget.loggedInUser;
+    KeyHints.load(_currentUser.id);
     _loadServicesEnabled();
     _loadReturnsEnabled();
     _loadReportsAdminOnly();
@@ -136,7 +217,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (!Platform.environment.containsKey('FLUTTER_TEST')) {
       Future.delayed(const Duration(seconds: 2), PdfFontService.warmUp);
       // Optional add-ons the person switched on (Settings -> Add-ons).
-      Future.delayed(const Duration(seconds: 3), AddonHost.instance.startAutoStartAddons);
+      Future.delayed(
+          const Duration(seconds: 3), AddonHost.instance.startAutoStartAddons);
     }
     SessionManager.initialize(_onSessionTimeout);
     if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
@@ -443,6 +525,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (!await _canLeaveInvoiceForm()) return;
     if (!mounted) return;
     setState(() {
+      _rememberTab(1);
       _selectedIndex = 1;
       invoiceToEdit = invoice;
       _invoiceToClone = null;
@@ -459,6 +542,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (!await _canLeaveInvoiceForm()) return;
     if (!mounted) return;
     setState(() {
+      _rememberTab(1);
       _selectedIndex = 1;
       invoiceToEdit = null;
       _invoiceToClone = invoice;
@@ -470,10 +554,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   // "New {type}" button on the Invoice / Quotation / Receipt management screens
   // — opens the create form with that document type preselected.
-  Future<void> _createDocumentOfType(String type, {bool quickBill = false}) async {
+  Future<void> _createDocumentOfType(String type,
+      {bool quickBill = false}) async {
     if (!await _canLeaveInvoiceForm()) return;
     if (!mounted) return;
     setState(() {
+      _rememberTab(1);
       _selectedIndex = 1;
       invoiceToEdit = null;
       _invoiceToClone = null;
@@ -491,6 +577,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (!await _canLeaveInvoiceForm()) return;
     if (!mounted) return;
     setState(() {
+      _rememberTab(1);
       _selectedIndex = 1;
       invoiceToEdit = null;
       _invoiceToClone = quotation;
@@ -504,7 +591,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return await _invoiceFormGuard.canLeave?.call() ?? true;
   }
 
-  Future<void> _selectTab(int index) async {
+  Future<void> _selectTab(int index, {bool remember = true}) async {
     if (_selectedIndex == index) return;
     if (_selectedIndex == 1 && !await _canLeaveInvoiceForm()) return;
     if (_selectedIndex == 7 && index != 7) await _refreshUser();
@@ -516,6 +603,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     }
     if (!mounted) return;
     setState(() {
+      if (remember) _rememberTab(index);
       _selectedIndex = index;
       if (index != 1) {
         invoiceToEdit = null;
@@ -553,8 +641,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           const SingleActivator(LogicalKeyboardKey.keyQ, control: true): () =>
               _selectTab(1),
         },
-        child: Focus(
+        child: KeyboardNav(
           focusNode: _shortcutsFocusNode,
+          bindings: _keyBindings(context),
+          onBack: _goBack,
+          onShowKeys: _showKeys,
           child: Scaffold(
             body: Row(
               children: [
@@ -608,7 +699,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       children: [
                         Positioned(
                           left: 16,
-                          right: 36,
+                          right: 66,
                           child: Image.asset(
                             Theme.of(context).brightness == Brightness.dark
                                 ? BrandAssets.lockupDark
@@ -620,6 +711,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             semanticLabel: AppConfig.name,
                           ),
                         ),
+                        Positioned(right: 36, child: _keyHintsToggle()),
                         Positioned(
                           right: 6,
                           child: Tooltip(
@@ -782,6 +874,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    _keyHintsToggle(),
                     const SizedBox(height: 4),
                     Tooltip(
                       message: AppLocalizations.of(context)!
@@ -1323,7 +1417,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     // Use LayoutBuilder so the layout switches based on actual rendered width,
     // not just state — prevents overflow errors during the AnimatedContainer transition.
-    return LayoutBuilder(
+    final item = LayoutBuilder(
       builder: (context, constraints) {
         final useExpanded = constraints.maxWidth > 110;
 
@@ -1459,6 +1553,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         );
       },
+    );
+    return KeyHint(
+        keyLabel: _tabKeys[index], alignment: Alignment.topLeft, child: item);
+  }
+
+  /// Keyboard icon: shows or hides the key badges (also the K key).
+  Widget _keyHintsToggle() {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    return ValueListenableBuilder<bool>(
+      valueListenable: KeyHints.visible,
+      builder: (context, on, _) => Tooltip(
+        message: '${on ? l10n.keyNavHideHints : l10n.keyNavShowHints} (K)',
+        child: Semantics(
+          button: true,
+          toggled: on,
+          label: l10n.keyNavToggleHints,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: KeyHints.toggle,
+            onLongPress: _showKeys,
+            borderRadius: BorderRadius.circular(6),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Icon(on ? Icons.keyboard_rounded : Icons.keyboard_outlined,
+                  color: on ? scheme.primary : scheme.onSurfaceVariant,
+                  size: 20),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -2519,7 +2644,12 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     if (cb == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final tiles = <(IconData, String, String?, DashboardAction)>[
-      (Icons.bolt_rounded, l10n.quickActionQuickBill, null, DashboardAction.quickBill),
+      (
+        Icons.bolt_rounded,
+        l10n.quickActionQuickBill,
+        null,
+        DashboardAction.quickBill
+      ),
       (
         Icons.receipt_long_rounded,
         l10n.quickActionNewInvoice,
@@ -2569,12 +2699,15 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
             for (final t in tiles)
               SizedBox(
                 width: w,
-                child: _QuickActionTile(
-                  icon: t.$1,
-                  label: t.$2,
-                  shortcut: t.$3,
-                  primary: t.$4 == DashboardAction.quickBill,
-                  onTap: () => cb(t.$4),
+                child: KeyHint(
+                  keyLabel: _quickActionKeys[t.$4],
+                  child: _QuickActionTile(
+                    icon: t.$1,
+                    label: t.$2,
+                    shortcut: t.$3,
+                    primary: t.$4 == DashboardAction.quickBill,
+                    onTap: () => cb(t.$4),
+                  ),
                 ),
               ),
           ],
@@ -3244,26 +3377,36 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18, color: scheme.onSurface),
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontSize: 18, color: scheme.onSurface),
                   ),
                   if (subtitle?.isNotEmpty ?? false) ...[
                     const SizedBox(height: 4),
                     Row(children: [
-                      Icon(Icons.warning_amber_rounded, size: 13, color: subtitleColor ?? CvSwatch.danger),
+                      Icon(Icons.warning_amber_rounded,
+                          size: 13, color: subtitleColor ?? CvSwatch.danger),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
                           subtitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11, color: subtitleColor ?? CvSwatch.danger, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: subtitleColor ?? CvSwatch.danger,
+                              fontWeight: FontWeight.w600),
                         ),
                       ),
                     ]),
@@ -5109,6 +5252,15 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
 }
 
 /// One big, easy-to-hit dashboard shortcut (icon over label).
+/// Single keys for the dashboard tiles (same keys as KeyboardNav).
+const Map<DashboardAction, String> _quickActionKeys = {
+  DashboardAction.quickBill: 'B',
+  DashboardAction.newInvoice: 'N',
+  DashboardAction.invoices: 'I',
+  DashboardAction.customers: 'C',
+  DashboardAction.products: 'P',
+};
+
 class _QuickActionTile extends StatelessWidget {
   final IconData icon;
   final String label;

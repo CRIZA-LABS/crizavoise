@@ -12,6 +12,7 @@ import 'package:crizavoise/common/common.dart';
 import 'package:crizavoise/services/feedback_sounds.dart';
 import 'package:crizavoise/services/voice_typing.dart';
 import 'package:crizavoise/widgets/product_photo.dart';
+import 'package:crizavoise/widgets/item_info_popup.dart';
 import 'package:crizavoise/widgets/license_banner.dart';
 import 'package:crizavoise/domain/invoice_calculator.dart';
 import 'package:crizavoise/domain/invoice_totals_calculator.dart';
@@ -4866,6 +4867,31 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     );
   }
 
+  /// Ctrl+I: prices and past sales of the product highlighted in the search
+  /// list, else of the line added last, with this customer's last prices.
+  void _openItemInfo() {
+    Product? product;
+    if (_showProductDropdownV2 && filteredProducts.isNotEmpty) {
+      product = filteredProducts[
+          _highlightedProductIndexV2.clamp(0, filteredProducts.length - 1)];
+    } else if (invoiceItems.isNotEmpty) {
+      product = invoiceItems.last.product;
+    }
+    if (product == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context)!.itemInfoPickFirst)));
+      return;
+    }
+    showItemInfo(
+      context,
+      product: product,
+      user: widget.user,
+      customerId: selectedCustomer?.id,
+      customerName: selectedCustomer?.name,
+      currencySymbol: _currencySymbol,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isLoading && customers.isEmpty) {
@@ -4921,263 +4947,273 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
 
     final bool showingSuccessScreen = !isEditing && _invoice != null;
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyS, control: true): () {
-          if (showingSuccessScreen) return;
-          if (invoiceItems.isNotEmpty && !isLoading) {
-            if (_invoice == null) {
-              _createInvoice();
-            } else if (_invoice!.isDraft) {
-              _finalizeDraft();
+    return ItemInfoShortcut(
+      onPressed: _openItemInfo,
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyS, control: true): () {
+            if (showingSuccessScreen) return;
+            if (invoiceItems.isNotEmpty && !isLoading) {
+              if (_invoice == null) {
+                _createInvoice();
+              } else if (_invoice!.isDraft) {
+                _finalizeDraft();
+              } else {
+                _updateInvoice();
+              }
             } else {
-              _updateInvoice();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(AppLocalizations.of(context)!
+                        .createInvoiceAddItemBeforeCreatingMessage)),
+              );
             }
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                  content: Text(AppLocalizations.of(context)!
-                      .createInvoiceAddItemBeforeCreatingMessage)),
-            );
-          }
-        },
-        const SingleActivator(LogicalKeyboardKey.keyQ, control: true):
-            () async {
-          if (showingSuccessScreen) {
-            if (mounted) await resetValues('Invoice');
-          } else if (isEditing) {
-            if (await _confirmLeaveIfDirty() && mounted) {
-              widget.onCreateNewInvoice?.call();
-              await resetValues('Invoice');
+          },
+          const SingleActivator(LogicalKeyboardKey.keyQ, control: true):
+              () async {
+            if (showingSuccessScreen) {
+              if (mounted) await resetValues('Invoice');
+            } else if (isEditing) {
+              if (await _confirmLeaveIfDirty() && mounted) {
+                widget.onCreateNewInvoice?.call();
+                await resetValues('Invoice');
+              }
+            } else {
+              if (kDebugMode) print("already in create invoice page !");
             }
-          } else {
-            if (kDebugMode) print("already in create invoice page !");
-          }
+          },
+          const SingleActivator(LogicalKeyboardKey.keyF, control: true): () {
+            if (showingSuccessScreen) return;
+            _productSearchFocusNodeV2.requestFocus();
+            if (searchController.text.trim().isNotEmpty) {
+              setState(() => _showProductDropdownV2 = true);
+            }
+          },
+          const SingleActivator(LogicalKeyboardKey.keyM, control: true): () {
+            if (showingSuccessScreen) return;
+            _addAdHocItemDialog();
+          },
+          // Drafts can be previewed (number shows DRAFT) but not printed —
+          // same rule as the buttons.
+          const SingleActivator(LogicalKeyboardKey.keyO, control: true): () {
+            if (_invoice == null) return;
+            InvoicePdfServices.previewPDF(context, _invoice!);
+          },
+          const SingleActivator(LogicalKeyboardKey.keyP, control: true): () {
+            if (_invoice == null || _invoice!.isDraft) return;
+            InvoicePdfServices.generatePDF(context, _invoice!);
+          },
         },
-        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () {
-          if (showingSuccessScreen) return;
-          _productSearchFocusNodeV2.requestFocus();
-          if (searchController.text.trim().isNotEmpty) {
-            setState(() => _showProductDropdownV2 = true);
-          }
-        },
-        const SingleActivator(LogicalKeyboardKey.keyM, control: true): () {
-          if (showingSuccessScreen) return;
-          _addAdHocItemDialog();
-        },
-        // Drafts can be previewed (number shows DRAFT) but not printed —
-        // same rule as the buttons.
-        const SingleActivator(LogicalKeyboardKey.keyO, control: true): () {
-          if (_invoice == null) return;
-          InvoicePdfServices.previewPDF(context, _invoice!);
-        },
-        const SingleActivator(LogicalKeyboardKey.keyP, control: true): () {
-          if (_invoice == null || _invoice!.isDraft) return;
-          InvoicePdfServices.generatePDF(context, _invoice!);
-        },
-      },
-      child: Focus(
-        focusNode: _screenFocusNode,
-        autofocus: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () => _screenFocusNode.requestFocus(),
-          child: _withUnsavedChangesPopScope(Scaffold(
-            appBar: AppBar(
-              title: LayoutBuilder(
-                builder: (context, titleConstraints) {
-                  // The old title Row had three unconstrained children (title +
-                  // optional button, date, and a 24px-font invoice number +
-                  // tooltip) with nothing able to shrink — any one of them being
-                  // a little long (a longer invoice number, "Edit Invoice" plus
-                  // the button, etc.) pushed the total past the AppBar's
-                  // available width and overflowed. Now each piece is wrapped in
-                  // Flexible with ellipsis so it can never force an overflow, the
-                  // oversized 24px invoice-number font is toned down, and the
-                  // lowest-priority piece (the date) is dropped entirely on
-                  // narrow windows instead of fighting for space.
-                  final compact = titleConstraints.maxWidth < 640;
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                _invoice != null && !isEditing
-                                    ? AppLocalizations.of(context)!
-                                        .createInvoiceCreatedTitleShort(
-                                            _invoiceTypeLabel(invoiceType))
-                                    : widget.invoiceToEdit != null
-                                        ? AppLocalizations.of(context)!
-                                            .createInvoiceEditTitle(
-                                                _invoiceTypeLabel(invoiceType))
-                                        : widget.convertFromQuotationId != null
-                                            ? AppLocalizations.of(context)!
-                                                .createInvoiceConvertTitle
-                                            : widget.cloneFrom != null
-                                                ? AppLocalizations.of(context)!
-                                                    .createInvoiceDuplicateAsTitle(
-                                                        _invoiceTypeLabel(
-                                                            invoiceType))
-                                                : AppLocalizations.of(context)!
-                                                    .createInvoiceAppBarTitle(
-                                                        _invoiceTypeLabel(
-                                                            invoiceType)),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
-                              ),
-                            ),
-                            if (isEditing) ...[
-                              const SizedBox(width: 12),
-                              ElevatedButton.icon(
-                                onPressed: () async {
-                                  if (await _confirmLeaveIfDirty() && mounted) {
-                                    widget.onCreateNewInvoice?.call();
-                                    await resetValues('Invoice');
-                                  }
-                                },
-                                icon: const Icon(Icons.add, size: 16),
-                                label: Text(
-                                    compact
-                                        ? AppLocalizations.of(context)!
-                                            .createInvoiceNewShortLabel
-                                        : AppLocalizations.of(context)!
-                                            .createInvoiceNewInvoiceShortcutLabel,
-                                    style: const TextStyle(fontSize: 13)),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Theme.of(context)
-                                      .colorScheme
-                                      .surfaceContainer,
-                                  foregroundColor:
-                                      Theme.of(context).primaryColor,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 8),
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (!compact)
-                        Text(DateFormat(_datePattern).format(DateTime.now())),
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
+        child: Focus(
+          focusNode: _screenFocusNode,
+          autofocus: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => _screenFocusNode.requestFocus(),
+            child: _withUnsavedChangesPopScope(Scaffold(
+              appBar: AppBar(
+                title: LayoutBuilder(
+                  builder: (context, titleConstraints) {
+                    // The old title Row had three unconstrained children (title +
+                    // optional button, date, and a 24px-font invoice number +
+                    // tooltip) with nothing able to shrink — any one of them being
+                    // a little long (a longer invoice number, "Edit Invoice" plus
+                    // the button, etc.) pushed the total past the AppBar's
+                    // available width and overflowed. Now each piece is wrapped in
+                    // Flexible with ellipsis so it can never force an overflow, the
+                    // oversized 24px invoice-number font is toned down, and the
+                    // lowest-priority piece (the date) is dropped entirely on
+                    // narrow windows instead of fighting for space.
+                    final compact = titleConstraints.maxWidth < 640;
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Flexible(
                                 child: Text(
-                                  style: TextStyle(fontSize: compact ? 15 : 18),
-                                  '$invoiceType Number : #[${_docPrefix.isNotEmpty && _manualNumber != null ? _docPrefix : ''}${_manualNumber ?? currentInvoiceNumber}]',
+                                  _invoice != null && !isEditing
+                                      ? AppLocalizations.of(context)!
+                                          .createInvoiceCreatedTitleShort(
+                                              _invoiceTypeLabel(invoiceType))
+                                      : widget.invoiceToEdit != null
+                                          ? AppLocalizations.of(context)!
+                                              .createInvoiceEditTitle(
+                                                  _invoiceTypeLabel(
+                                                      invoiceType))
+                                          : widget.convertFromQuotationId !=
+                                                  null
+                                              ? AppLocalizations.of(context)!
+                                                  .createInvoiceConvertTitle
+                                              : widget.cloneFrom != null
+                                                  ? AppLocalizations.of(
+                                                          context)!
+                                                      .createInvoiceDuplicateAsTitle(
+                                                          _invoiceTypeLabel(
+                                                              invoiceType))
+                                                  : AppLocalizations.of(
+                                                          context)!
+                                                      .createInvoiceAppBarTitle(
+                                                          _invoiceTypeLabel(
+                                                              invoiceType)),
                                   overflow: TextOverflow.ellipsis,
                                   maxLines: 1,
                                 ),
                               ),
-                              if (_manualNumber != null ||
-                                  (_invoice?.manualNumber ?? false)) ...[
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.white70),
-                                    borderRadius: BorderRadius.circular(999),
+                              if (isEditing) ...[
+                                const SizedBox(width: 12),
+                                ElevatedButton.icon(
+                                  onPressed: () async {
+                                    if (await _confirmLeaveIfDirty() &&
+                                        mounted) {
+                                      widget.onCreateNewInvoice?.call();
+                                      await resetValues('Invoice');
+                                    }
+                                  },
+                                  icon: const Icon(Icons.add, size: 16),
+                                  label: Text(
+                                      compact
+                                          ? AppLocalizations.of(context)!
+                                              .createInvoiceNewShortLabel
+                                          : AppLocalizations.of(context)!
+                                              .createInvoiceNewInvoiceShortcutLabel,
+                                      style: const TextStyle(fontSize: 13)),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Theme.of(context)
+                                        .colorScheme
+                                        .surfaceContainer,
+                                    foregroundColor:
+                                        Theme.of(context).primaryColor,
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 8),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
                                   ),
-                                  child: Text(
-                                      AppLocalizations.of(context)!
-                                          .invoiceNumberManualBadge,
-                                      style: const TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600)),
                                 ),
                               ],
-                              const SizedBox(width: 6),
-                              if (_canTypeNumber)
-                                IconButton(
-                                  icon:
-                                      const Icon(Icons.edit_outlined, size: 18),
-                                  tooltip: AppLocalizations.of(context)!
-                                      .invoiceNumberEditTooltip,
-                                  visualDensity: VisualDensity.compact,
-                                  onPressed: _editNumber,
-                                )
-                              else
-                                Tooltip(
-                                  message:
-                                      'Invoice numbers are generated automatically.\n'
-                                      'An admin can allow typing your own number in\n'
-                                      'Settings → Accessibility → Custom invoice numbers.',
-                                  child: const Icon(Icons.info_outline,
-                                      size: 16, color: Colors.white70),
-                                ),
                             ],
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-                  Theme.of(context).primaryColor,
-              foregroundColor: Colors.white,
-              elevation: 0,
-            ),
-            body: !isEditing && _invoice != null
-                ? buildInvoiceSuccessScreen()
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      // V2 owns every width now — no falling back to the old
-                      // Card-heavy tablet/mobile layouts. Above the threshold we
-                      // use the two-column desktop composition (items table +
-                      // sticky right panel, each scrolling independently). Below
-                      // it, the same flat V2 pieces stack into one scrollable
-                      // column instead.
-                      const wideBreakpoint = 980.0;
-                      final isWide = constraints.maxWidth >= wideBreakpoint;
-
-                      return Container(
-                        color: Theme.of(context).scaffoldBackgroundColor,
-                        padding: const EdgeInsets.all(AppPadding.small),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: isWide
-                                  ? _buildDesktopLayoutV2(
-                                      tax,
-                                      subtotal,
-                                      total,
-                                      grossSubtotal,
-                                      totalDiscount,
-                                      invoiceDiscountAmount)
-                                  : SingleChildScrollView(
-                                      child: _buildStackedLayoutV2(
-                                          tax,
-                                          subtotal,
-                                          total,
-                                          grossSubtotal,
-                                          totalDiscount,
-                                          invoiceDiscountAmount),
+                        if (!compact)
+                          Text(DateFormat(_datePattern).format(DateTime.now())),
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    style:
+                                        TextStyle(fontSize: compact ? 15 : 18),
+                                    '$invoiceType Number : #[${_docPrefix.isNotEmpty && _manualNumber != null ? _docPrefix : ''}${_manualNumber ?? currentInvoiceNumber}]',
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                  ),
+                                ),
+                                if (_manualNumber != null ||
+                                    (_invoice?.manualNumber ?? false)) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: Colors.white70),
+                                      borderRadius: BorderRadius.circular(999),
                                     ),
+                                    child: Text(
+                                        AppLocalizations.of(context)!
+                                            .invoiceNumberManualBadge,
+                                        style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600)),
+                                  ),
+                                ],
+                                const SizedBox(width: 6),
+                                if (_canTypeNumber)
+                                  IconButton(
+                                    icon: const Icon(Icons.edit_outlined,
+                                        size: 18),
+                                    tooltip: AppLocalizations.of(context)!
+                                        .invoiceNumberEditTooltip,
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: _editNumber,
+                                  )
+                                else
+                                  Tooltip(
+                                    message:
+                                        'Invoice numbers are generated automatically.\n'
+                                        'An admin can allow typing your own number in\n'
+                                        'Settings → Accessibility → Custom invoice numbers.',
+                                    child: const Icon(Icons.info_outline,
+                                        size: 16, color: Colors.white70),
+                                  ),
+                              ],
                             ),
-                            AppSpacing.hSmall,
-                            _actionButtonsV2(),
-                          ],
+                          ),
                         ),
-                      );
-                    },
-                  ),
-          )),
+                      ],
+                    );
+                  },
+                ),
+                backgroundColor:
+                    Theme.of(context).appBarTheme.backgroundColor ??
+                        Theme.of(context).primaryColor,
+                foregroundColor: Colors.white,
+                elevation: 0,
+              ),
+              body: !isEditing && _invoice != null
+                  ? buildInvoiceSuccessScreen()
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        // V2 owns every width now — no falling back to the old
+                        // Card-heavy tablet/mobile layouts. Above the threshold we
+                        // use the two-column desktop composition (items table +
+                        // sticky right panel, each scrolling independently). Below
+                        // it, the same flat V2 pieces stack into one scrollable
+                        // column instead.
+                        const wideBreakpoint = 980.0;
+                        final isWide = constraints.maxWidth >= wideBreakpoint;
+
+                        return Container(
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                          padding: const EdgeInsets.all(AppPadding.small),
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: isWide
+                                    ? _buildDesktopLayoutV2(
+                                        tax,
+                                        subtotal,
+                                        total,
+                                        grossSubtotal,
+                                        totalDiscount,
+                                        invoiceDiscountAmount)
+                                    : SingleChildScrollView(
+                                        child: _buildStackedLayoutV2(
+                                            tax,
+                                            subtotal,
+                                            total,
+                                            grossSubtotal,
+                                            totalDiscount,
+                                            invoiceDiscountAmount),
+                                      ),
+                              ),
+                              AppSpacing.hSmall,
+                              _actionButtonsV2(),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+            )),
+          ),
         ),
       ),
     );

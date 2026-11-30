@@ -1,3 +1,4 @@
+import 'package:crizavoise/widgets/item_info_popup.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -56,6 +57,31 @@ class _ProductManagementScreenV2State
   bool _isAscending = true;
   bool _isLoading = false;
   final FocusNode _searchFocusNode = FocusNode();
+
+  /// Row the item info popup (Ctrl+I) opens for: moved with Up/Down in the
+  /// search box or by pointing at a row. Shown only once it was moved.
+  int _cursorRow = 0;
+  bool _cursorShown = false;
+
+  void _moveCursor(int delta) {
+    if (_products.isEmpty) return;
+    setState(() {
+      _cursorShown = true;
+      _cursorRow = (_cursorRow + delta).clamp(0, _products.length - 1);
+    });
+  }
+
+  void _openItemInfo() {
+    if (_products.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context)!.itemInfoPickFirst)));
+      return;
+    }
+    final row = _cursorRow.clamp(0, _products.length - 1);
+    setState(() => _cursorShown = true);
+    showItemInfo(context, product: _products[row], user: widget.user);
+  }
+
   final ScrollController _horizontalScrollController = ScrollController();
   Timer? _searchDebounce;
   int _loadRequestId = 0;
@@ -961,7 +987,8 @@ class _ProductManagementScreenV2State
         String? barcode = existing?.barcode;
         if (barcodeRaw.isNotEmpty &&
             barcodeRaw.length <= 48 &&
-            !await ProductQuickCode.barcodeTaken(barcodeRaw, excludeProductId: existing?.id)) {
+            !await ProductQuickCode.barcodeTaken(barcodeRaw,
+                excludeProductId: existing?.id)) {
           barcode = barcodeRaw;
         }
         final product = Product(
@@ -1978,7 +2005,9 @@ class _ProductManagementScreenV2State
                 label: Text(AppLocalizations.of(context)!.actionExport),
               ),
               // Actions of installed add-ons, e.g. "Print barcode labels"; hidden when there are none.
-              ProductAddonActionsButton(loadProducts: () => ref.read(productRepositoryProvider).getAllProducts()),
+              ProductAddonActionsButton(
+                  loadProducts: () =>
+                      ref.read(productRepositoryProvider).getAllProducts()),
               if (widget.user.isAdmin())
                 PopupMenuButton<String>(
                   tooltip: AppLocalizations.of(context)!
@@ -2092,14 +2121,34 @@ class _ProductManagementScreenV2State
     return Row(
       children: [
         Expanded(
-          child: TextField(
-            focusNode: _searchFocusNode,
-            onChanged: _onSearchChangedV2,
-            // Borders and corners come from the app theme, like every other field.
-            decoration: InputDecoration(
-              hintText: l10n.productMgmtSearchHint,
-              prefixIcon: const Icon(Icons.search, size: 20),
-              isDense: true,
+          child: Focus(
+            // Up/Down move the row cursor for Ctrl+I without leaving the box.
+            onKeyEvent: (node, event) {
+              if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+                return KeyEventResult.ignored;
+              }
+              if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+                _moveCursor(1);
+                return KeyEventResult.handled;
+              }
+              if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                _moveCursor(-1);
+                return KeyEventResult.handled;
+              }
+              return KeyEventResult.ignored;
+            },
+            child: TextField(
+              focusNode: _searchFocusNode,
+              onChanged: (v) {
+                _cursorRow = 0;
+                _onSearchChangedV2(v);
+              },
+              // Borders and corners come from the app theme, like every other field.
+              decoration: InputDecoration(
+                hintText: l10n.productMgmtSearchHint,
+                prefixIcon: const Icon(Icons.search, size: 20),
+                isDense: true,
+              ),
             ),
           ),
         ),
@@ -2164,8 +2213,10 @@ class _ProductManagementScreenV2State
                   onPressed: _openColumnsSettingsV2,
                   icon: const Icon(Icons.tune, size: 18),
                   style: IconButton.styleFrom(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(CvRadius.control)),
-                    side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(CvRadius.control)),
+                    side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant),
                   ),
                 ),
               PopupMenuButton<String>(
@@ -2191,7 +2242,8 @@ class _ProductManagementScreenV2State
                   padding: const EdgeInsets.all(9),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(CvRadius.control),
-                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                    border: Border.all(
+                        color: Theme.of(context).colorScheme.outlineVariant),
                   ),
                   child: const Icon(Icons.view_column_outlined, size: 18),
                 ),
@@ -2294,100 +2346,112 @@ class _ProductManagementScreenV2State
 
   Widget _tableRowV2(Product p, int index) {
     final serial = _currentPage * _pageSize + index + 1;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 9, 4, 9),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom:
-              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+    final cursor = _cursorShown && index == _cursorRow;
+    return MouseRegion(
+      onEnter: (_) {
+        if (_cursorRow != index) setState(() => _cursorRow = index);
+      },
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 9, 4, 9),
+        decoration: BoxDecoration(
+          color: cursor
+              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08)
+              : null,
+          border: Border(
+            bottom:
+                BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 56,
-            child: Text('$serial',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 12.5,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ),
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  ProductThumb(
-                      productId: p.id,
-                      size: 32,
-                      fallback: const SizedBox.shrink(),
-                      trailingGap: 8),
-                  if ((p.quickCode ?? '').isNotEmpty) ...[
-                    QuickCodeBadge(p.quickCode!),
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(
-                    child: Text(p.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                  ),
-                  // Product / Service tag on the name's line: one line per row instead of two.
-                  if (_businessType == BusinessType.both && _columnsConfig.type) ...[
-                    const SizedBox(width: 8),
-                    _typeTagV2(p.type),
-                  ],
-                  const SizedBox(width: 12), // keeps the tag clear of the price column
-                ]),
-                if (_showListCol('aliasName') && (p.aliasName ?? '').isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text('(${p.aliasName})',
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant)),
-                  ),
-              ],
+        child: Row(
+          children: [
+            SizedBox(
+              width: 56,
+              child: Text('$serial',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text('$_currencySymbol${AmountFormat.money(p.price)}',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-          ),
-          ..._optionalRowCellsV2(p),
-          SizedBox(
-            width: 116,
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.visibility_outlined, size: 18),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => _viewProductV2(p),
-                  tooltip: AppLocalizations.of(context)!.actionView,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => _editProductV2(p),
-                  tooltip: AppLocalizations.of(context)!.actionEdit,
-                ),
-                if (widget.user.isAdmin())
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    ProductThumb(
+                        productId: p.id,
+                        size: 32,
+                        fallback: const SizedBox.shrink(),
+                        trailingGap: 8),
+                    if ((p.quickCode ?? '').isNotEmpty) ...[
+                      QuickCodeBadge(p.quickCode!),
+                      const SizedBox(width: 8),
+                    ],
+                    Flexible(
+                      child: Text(p.name,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                    // Product / Service tag on the name's line: one line per row instead of two.
+                    if (_businessType == BusinessType.both &&
+                        _columnsConfig.type) ...[
+                      const SizedBox(width: 8),
+                      _typeTagV2(p.type),
+                    ],
+                    const SizedBox(
+                        width: 12), // keeps the tag clear of the price column
+                  ]),
+                  if (_showListCol('aliasName') &&
+                      (p.aliasName ?? '').isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text('(${p.aliasName})',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant)),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Text('$_currencySymbol${AmountFormat.money(p.price)}',
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+            ),
+            ..._optionalRowCellsV2(p),
+            SizedBox(
+              width: 116,
+              child: Row(
+                children: [
                   IconButton(
-                    icon: const Icon(Icons.delete_outline, size: 18),
+                    icon: const Icon(Icons.visibility_outlined, size: 18),
                     visualDensity: VisualDensity.compact,
-                    color: Theme.of(context).colorScheme.error,
-                    onPressed: () => _deleteProductV2(p),
-                    tooltip: AppLocalizations.of(context)!.actionDelete,
+                    onPressed: () => _viewProductV2(p),
+                    tooltip: AppLocalizations.of(context)!.actionView,
                   ),
-              ],
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _editProductV2(p),
+                    tooltip: AppLocalizations.of(context)!.actionEdit,
+                  ),
+                  if (widget.user.isAdmin())
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline, size: 18),
+                      visualDensity: VisualDensity.compact,
+                      color: Theme.of(context).colorScheme.error,
+                      onPressed: () => _deleteProductV2(p),
+                      tooltip: AppLocalizations.of(context)!.actionDelete,
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -2855,7 +2919,9 @@ class _ProductManagementScreenV2State
             if (codeError != null) return;
             final barcode = barcodeCtrl.text.trim();
             if (!dialogContext.mounted) return;
-            final barcodeIssue = await BarcodeField.uniqueError(dialogContext, barcode, excludeProductId: product.id);
+            final barcodeIssue = await BarcodeField.uniqueError(
+                dialogContext, barcode,
+                excludeProductId: product.id);
             setDialogState(() => barcodeError = barcodeIssue);
             if (barcodeIssue != null) return;
             final price = double.parse(priceCtrl.text.trim());
@@ -3042,25 +3108,27 @@ class _ProductManagementScreenV2State
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Expanded(
-                                  child: QuickCodeField(
-                                    controller: quickCtrl,
-                                    nameController: nameCtrl,
-                                    excludeProductId: product.id,
-                                    readOnly: !isEdit,
-                                    errorText: quickError,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: BarcodeField(
-                                    controller: barcodeCtrl,
-                                    readOnly: !isEdit,
-                                    errorText: barcodeError,
-                                  ),
-                                ),
-                              ]),
+                              Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: QuickCodeField(
+                                        controller: quickCtrl,
+                                        nameController: nameCtrl,
+                                        excludeProductId: product.id,
+                                        readOnly: !isEdit,
+                                        errorText: quickError,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: BarcodeField(
+                                        controller: barcodeCtrl,
+                                        readOnly: !isEdit,
+                                        errorText: barcodeError,
+                                      ),
+                                    ),
+                                  ]),
                               if (_columnsConfig.description) ...[
                                 const SizedBox(height: 16),
                                 field(
@@ -3359,90 +3427,93 @@ class _ProductManagementScreenV2State
   }
 
   Widget _buildV2(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // The table section (`_tableSectionV2`) no longer relies on
-            // `Expanded` to fill leftover space — it sizes itself naturally
-            // (header row + actual row heights + pagination row), and sits
-            // in a plain SliverToBoxAdapter below the rest of the page's
-            // content, inside this CustomScrollView. Since nothing here
-            // is forced into a box smaller than it needs, there is nothing
-            // to overflow: if the natural content is taller than the
-            // visible viewport, the page simply scrolls further to show it,
-            // and if it fits (e.g. only a couple of products), it fits with
-            // no extra scrolling — no guessed heights involved anywhere.
-            final isNarrow = constraints.maxWidth < 700;
+    return ItemInfoShortcut(
+      onPressed: _openItemInfo,
+      child: Scaffold(
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // The table section (`_tableSectionV2`) no longer relies on
+              // `Expanded` to fill leftover space — it sizes itself naturally
+              // (header row + actual row heights + pagination row), and sits
+              // in a plain SliverToBoxAdapter below the rest of the page's
+              // content, inside this CustomScrollView. Since nothing here
+              // is forced into a box smaller than it needs, there is nothing
+              // to overflow: if the natural content is taller than the
+              // visible viewport, the page simply scrolls further to show it,
+              // and if it fits (e.g. only a couple of products), it fits with
+              // no extra scrolling — no guessed heights involved anywhere.
+              final isNarrow = constraints.maxWidth < 700;
 
-            return Stack(
-              children: [
-                CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (widget.user.isAdmin())
-                              _buildColumnsDiscoveryBanner(),
-                            _headerBarV2(),
-                            const SizedBox(height: 12),
-                            if (_showStatsCardsV2) ...[
-                              _statCardsRowV2(),
+              return Stack(
+                children: [
+                  CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (widget.user.isAdmin())
+                                _buildColumnsDiscoveryBanner(),
+                              _headerBarV2(),
+                              const SizedBox(height: 12),
+                              if (_showStatsCardsV2) ...[
+                                _statCardsRowV2(),
+                                const SizedBox(height: 12),
+                              ],
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: _flatCardDecorationV2(context),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _searchFilterRowV2(),
+                                    const SizedBox(height: 10),
+                                    _tabsRowV2(),
+                                  ],
+                                ),
+                              ),
                               const SizedBox(height: 12),
                             ],
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: _flatCardDecorationV2(context),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _searchFilterRowV2(),
-                                  const SizedBox(height: 10),
-                                  _tabsRowV2(),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      sliver: SliverToBoxAdapter(
-                        child: _tableSectionV2(),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        sliver: SliverToBoxAdapter(
+                          child: _tableSectionV2(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  // The Add/Edit panel now floats as an overlay on top of the
+                  // page instead of living in a Row next to the main content.
+                  // Previously it was a fixed-width (400px) sibling in a Row,
+                  // which forced the main content's Expanded down to almost
+                  // nothing (and could itself overflow) on narrower windows.
+                  // As an overlay it never steals width from the table.
+                  if (_showAddPanelV2) ...[
+                    Positioned.fill(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _showAddPanelV2 = false),
+                        child: Container(
+                            color: Colors.black.withValues(alpha: 0.3)),
                       ),
                     ),
-                  ],
-                ),
-                // The Add/Edit panel now floats as an overlay on top of the
-                // page instead of living in a Row next to the main content.
-                // Previously it was a fixed-width (400px) sibling in a Row,
-                // which forced the main content's Expanded down to almost
-                // nothing (and could itself overflow) on narrower windows.
-                // As an overlay it never steals width from the table.
-                if (_showAddPanelV2) ...[
-                  Positioned.fill(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _showAddPanelV2 = false),
-                      child:
-                          Container(color: Colors.black.withValues(alpha: 0.3)),
+                    Positioned(
+                      top: 16,
+                      right: 16,
+                      bottom: 16,
+                      width: isNarrow ? constraints.maxWidth - 32 : 550,
+                      child: _addPanelV2(),
                     ),
-                  ),
-                  Positioned(
-                    top: 16,
-                    right: 16,
-                    bottom: 16,
-                    width: isNarrow ? constraints.maxWidth - 32 : 550,
-                    child: _addPanelV2(),
-                  ),
+                  ],
                 ],
-              ],
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

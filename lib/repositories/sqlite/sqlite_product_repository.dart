@@ -1,4 +1,6 @@
+import 'package:crizavoise/database/product_price_history_service.dart';
 import 'package:crizavoise/database/product_service.dart';
+import 'package:crizavoise/models/product_price_history.dart';
 import 'package:crizavoise/models/product.dart';
 import 'package:crizavoise/models/product_list_stats.dart';
 import 'package:crizavoise/repositories/product_repository.dart';
@@ -91,4 +93,8 @@ class SqliteProductRepository implements ProductRepository {
   @override
   Future<void> upsertProductMetadata(ProductMetadata metadata) =>
       ProductService.upsertProductMetadata(metadata);
+  @override
+  Future<ProductPriceHistory> getPriceHistory(String productId,
+          {String? customerId}) =>
+      ProductPriceHistoryService.load(productId, customerId: customerId);
 }

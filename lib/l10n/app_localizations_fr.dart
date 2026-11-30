@@ -7213,4 +7213,78 @@ class AppLocalizationsFr extends AppLocalizations {
   String gstExportDone(String path) {
     return 'Saved the GST files in $path';
   }
+
+  @override
+  String get keyNavKeysTitle => 'Keyboard keys';
+
+  @override
+  String get keyNavHelpNote =>
+      'Single keys work when you are not typing. Esc leaves a box, then goes back.';
+
+  @override
+  String get keyNavBack => 'Leave a box, then go back';
+
+  @override
+  String get keyNavShowKeys => 'Show this list';
+
+  @override
+  String get keyNavToggleHints => 'Show or hide key hints';
+
+  @override
+  String get keyNavShowHints => 'Show key hints';
+
+  @override
+  String get keyNavHideHints => 'Hide key hints';
+
+  @override
+  String get itemInfoShortcut => 'Item info: prices, stock and past sales';
+
+  @override
+  String get itemInfoSell => 'Sell price';
+
+  @override
+  String get itemInfoBuy => 'Buy price';
+
+  @override
+  String get itemInfoMargin => 'Margin';
+
+  @override
+  String get itemInfoStock => 'Stock';
+
+  @override
+  String get itemInfoLowest => 'Lowest sold';
+
+  @override
+  String get itemInfoHighest => 'Highest sold';
+
+  @override
+  String get itemInfoAverage => 'Average sold';
+
+  @override
+  String itemInfoCustomer(String name) {
+    return 'Last prices to $name';
+  }
+
+  @override
+  String itemInfoRecent(int count, String units) {
+    return 'Recent sales ($count bills, $units sold)';
+  }
+
+  @override
+  String get itemInfoPurchases => 'Recent purchases';
+
+  @override
+  String get itemInfoNoSales => 'Not sold yet.';
+
+  @override
+  String get itemInfoTaxIncl => 'tax incl.';
+
+  @override
+  String get itemInfoTaxExcl => 'tax extra';
+
+  @override
+  String get itemInfoCloseHint => 'Ctrl + I or Esc closes';
+
+  @override
+  String get itemInfoPickFirst => 'Pick an item first (arrow keys or mouse).';
 }

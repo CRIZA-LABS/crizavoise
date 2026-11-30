@@ -1,5 +1,6 @@
 import 'package:crizavoise/models/product.dart';
 import 'package:crizavoise/models/product_list_stats.dart';
+import 'package:crizavoise/models/product_price_history.dart';
 
 abstract class ProductRepository {
   Future<void> insertProduct(Product product);
@@ -41,4 +42,7 @@ abstract class ProductRepository {
   Future<Map<String, ProductMetadata>> getAllProductMetadata();
   Future<Map<String, ProductMetadata>> getProductMetadataForIds(List<String> productIds);
   Future<void> upsertProductMetadata(ProductMetadata metadata);
+  /// Past sale and purchase prices (item info popup, Ctrl+I).
+  Future<ProductPriceHistory> getPriceHistory(String productId,
+      {String? customerId});
 }
