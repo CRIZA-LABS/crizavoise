@@ -217,6 +217,6 @@ For closed-source or hosted use without these obligations, see the [commercial l
 Every third-party licence is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in the app under **Settings → About → Open-source licenses**.
 
 ## Credits
-Made by **Criza Labs** — https://criza.dev. Need a custom build, online billing or help for your business? Write to connect@criza.dev.
+Designed and built by **[AbrarAli S.](https://criza.dev/about/team#abrar-ali)**, published by **Criza Labs** — https://criza.dev. Need a custom build, online billing or help for your business? Write to connect@criza.dev.
 
 <sub>Acknowledgement: the first version of the code came from Invoiso (MIT License); its notice is kept in THIRD_PARTY_NOTICES.md.</sub>
