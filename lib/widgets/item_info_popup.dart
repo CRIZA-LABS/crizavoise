@@ -73,6 +73,8 @@ Future<void> showItemInfo(
   String? customerId,
   String? customerName,
   String currencySymbol = '',
+  VoidCallback? onEnter,
+  String? enterLabel,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final config = await container
@@ -88,19 +90,42 @@ Future<void> showItemInfo(
     } catch (_) {}
   }
   if (!context.mounted) return;
+  var entered = false;
   await showDialog<void>(
     context: context,
-    builder: (context) => ItemInfoShortcut(
-      onPressed: () => Navigator.of(context).pop(),
-      child: _ItemInfoDialog(
-        product: product,
-        history: history,
-        hideCost: hideCost,
-        customerName: customerName,
-        symbol: currencySymbol,
-      ),
-    ),
+    builder: (context) {
+      void enter() {
+        entered = true;
+        Navigator.of(context).pop();
+      }
+
+      // Enter runs [onEnter] (add the item, edit the line), Esc closes.
+      return ItemInfoShortcut(
+        onPressed: () => Navigator.of(context).pop(),
+        child: CallbackShortcuts(
+          bindings: {
+            if (onEnter != null) ...{
+              const SingleActivator(LogicalKeyboardKey.enter): enter,
+              const SingleActivator(LogicalKeyboardKey.numpadEnter): enter,
+            },
+          },
+          child: Focus(
+            autofocus: true,
+            child: _ItemInfoDialog(
+              product: product,
+              history: history,
+              hideCost: hideCost,
+              customerName: customerName,
+              symbol: currencySymbol,
+              enterLabel: onEnter == null ? null : enterLabel,
+              onEnter: onEnter == null ? null : enter,
+            ),
+          ),
+        ),
+      );
+    },
   );
+  if (entered) onEnter?.call();
 }
 
 class _ItemInfoDialog extends StatelessWidget {
@@ -109,8 +134,12 @@ class _ItemInfoDialog extends StatelessWidget {
   final bool hideCost;
   final String? customerName;
   final String symbol;
+  final String? enterLabel;
+  final VoidCallback? onEnter;
 
   const _ItemInfoDialog({
+    this.enterLabel,
+    this.onEnter,
     required this.product,
     required this.history,
     required this.hideCost,
@@ -290,6 +319,12 @@ class _ItemInfoDialog extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(MaterialLocalizations.of(context).closeButtonLabel),
         ),
+        if (onEnter != null)
+          FilledButton.icon(
+            onPressed: onEnter,
+            icon: const Icon(Icons.keyboard_return_rounded, size: 16),
+            label: Text(enterLabel ?? 'OK'),
+          ),
       ],
     );
   }

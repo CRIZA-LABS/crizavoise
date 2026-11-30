@@ -268,44 +268,89 @@ Future<void> showKeyboardKeysDialog(
   ];
   return showDialog<void>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.keyNavKeysTitle),
-      content: SizedBox(
-        width: 380,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.keyNavHelpNote,
-                  style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 12),
-              for (final (k, label) in rows)
+    builder: (context) {
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      final small = theme.textTheme.bodySmall;
+      // A compact two-column sheet: key cap + label, no big card around it.
+      return Dialog(
+        insetPadding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560, maxHeight: 520),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 8, 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.keyboard_outlined,
+                        size: 18, color: scheme.onSurfaceVariant),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(l10n.keyNavKeysTitle,
+                          style: theme.textTheme.titleSmall),
+                    ),
+                    IconButton(
+                      tooltip: MaterialLocalizations.of(context)
+                          .closeButtonLabel,
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 18,
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 96,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: KeyCap(k),
-                        ),
-                      ),
-                      Expanded(child: Text(label)),
-                    ],
+                  padding: const EdgeInsets.only(right: 8, bottom: 8),
+                  child: Text(l10n.keyNavHelpNote,
+                      style: small?.copyWith(color: scheme.onSurfaceVariant)),
+                ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: LayoutBuilder(builder: (context, c) {
+                      final colW = c.maxWidth >= 440
+                          ? (c.maxWidth - 8) / 2
+                          : c.maxWidth;
+                      return Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final (k, label) in rows)
+                            SizedBox(
+                              width: colW,
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 3),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 70,
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: KeyCap(k),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.bodyMedium),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    }),
                   ),
                 ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(MaterialLocalizations.of(context).closeButtonLabel),
-        ),
-      ],
-    ),
+      );
+    },
   );
 }

@@ -18,7 +18,6 @@ import 'package:crizavoise/screens/settings/app_info_screen.dart';
 import 'package:crizavoise/screens/settings/license_screen.dart';
 import 'package:crizavoise/screens/settings/company_info_screen.dart';
 import 'package:crizavoise/screens/settings/company_management_screen.dart';
-import 'package:crizavoise/screens/settings/customization_screen.dart';
 // import 'package:crizavoise/screens/settings/user_management_screen.dart';
 import 'package:crizavoise/screens/settings/user_management_screen_v2.dart';
 import 'package:crizavoise/models/user.dart';
@@ -32,11 +31,16 @@ class SettingsScreen extends ConsumerStatefulWidget {
   final Object? openAccessibilityToken;
   // Same, for the About (app info) section.
   final Object? openAboutToken;
+
+  /// Opens Add-ons at "Custom work" with card [index] marked (0 = own PDF
+  /// template, 1 = custom fields). Custom work moved there on 2026-11-30.
+  final ValueChanged<int>? onOpenCustomWork;
   const SettingsScreen(
       {super.key,
       required this.currentUser,
       this.openAccessibilityToken,
-      this.openAboutToken});
+      this.openAboutToken,
+      this.onOpenCustomWork});
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -60,7 +64,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const _idLicense = 11;
 
   int _selectedIndex = 0;
-  int? _highlightCustomIndex;
   Object? _handledAccessibilityToken;
   Object? _handledAboutToken;
 
@@ -121,7 +124,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _idInvoice,
       _idPdf,
       _idProductColumns,
-      _idCustomize,
       if (!cfg.isCloud) _idBackup,
       _idAccessibility,
       if (!cfg.isCloud && AppConfig.licensingEnabled) _idLicense,
@@ -256,7 +258,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final railOrder = _railOrder(cfg);
     final int idx =
         _selectedIndex < railOrder.length ? railOrder[_selectedIndex] : -1;
-    final int customizeIndex = railOrder.indexOf(_idCustomize);
 
     switch (idx) {
       case _idCompanyInfo:
@@ -271,26 +272,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return cfg.extraSettingsTab!(context);
       case _idPdf:
         return PdfSettingsScreenV2(
-          onNavigateToCustomization: () {
-            setState(() {
-              _selectedIndex = customizeIndex;
-              _highlightCustomIndex = 0;
-            });
-          },
+          onNavigateToCustomization: widget.onOpenCustomWork == null
+              ? null
+              : () => widget.onOpenCustomWork!(0),
         );
       case _idInvoice:
         return InvoiceSettingsScreenV2(
-          onNavigateToCustomization: () {
-            setState(() {
-              _selectedIndex = customizeIndex;
-              _highlightCustomIndex = 1;
-            });
-          },
+          onNavigateToCustomization: widget.onOpenCustomWork == null
+              ? null
+              : () => widget.onOpenCustomWork!(1),
         );
       case _idSoftwareInfo:
         return _buildAppInfoScreen();
-      case _idCustomize:
-        return CustomizationScreen(highlightIndex: _highlightCustomIndex);
       case _idProductColumns:
         return const ProductColumnsSettingsScreen();
       case _idAccessibility:

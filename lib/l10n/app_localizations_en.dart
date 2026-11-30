@@ -7156,7 +7156,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemInfoTaxExcl => 'tax extra';
 
   @override
-  String get itemInfoCloseHint => 'Ctrl + I or Esc closes';
+  String get itemInfoCloseHint => 'Esc closes';
 
   @override
   String get itemInfoPickFirst => 'Pick an item first (arrow keys or mouse).';
@@ -7290,4 +7290,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get driveErrorFailed =>
       'Something went wrong with Google Drive. Try again.';
+
+  @override
+  String get addonsScanQr => 'Scan QR';
+
+  @override
+  String get addonsWaSettings => 'WhatsApp settings';
+
+  @override
+  String get addonsMoreActions => 'More actions';
+
+  @override
+  String get addonsRestart => 'Restart';
+
+  @override
+  String get addonsWaLinkAgain => 'Link again';
+
+  @override
+  String get addonsWaLinkAgainConfirm =>
+      'This forgets the linked phone. You scan a new QR code to link it again.';
+
+  @override
+  String get addonsWaHelp =>
+      'Not sending or stuck? Try Restart first. If that does not help, use Link again and scan the new code.';
+
+  @override
+  String get addonsWaLog => 'Open log';
+
+  @override
+  String get itemInfoAddToBill => 'Add to bill';
+
+  @override
+  String get itemInfoChangeQty => 'Change quantity';
+
+  @override
+  String get shortcutBillLines => 'New bill: pick a line';
+
+  @override
+  String get shortcutLineQty => 'New bill: quantity of the picked line';
+
+  @override
+  String get shortcutLineQtyEdit => 'New bill: type the quantity';
+
+  @override
+  String get shortcutLineRemove => 'New bill: remove the picked line';
 }

@@ -193,6 +193,7 @@ class AddonHost {
   /// [licenseKeyOverride] is for tests; the app uses the saved key.
   Future<void> start(AddonManifest m, {String? licenseKeyOverride}) async {
     if (_running.containsKey(m.id)) return;
+    await killLeftovers(m.id); // a browser left by a crash or power cut would lock the add-on's data
     // "@node": the shared runtime the store installs once, so add-on downloads stay small.
     final exe = m.entry.first == '@node' ? await nodeRuntimePath() : p.join(m.dir.path, m.entry.first);
     if (!await File(exe).exists()) throw StateError('runtime missing: $exe');
@@ -231,14 +232,86 @@ class AddonHost {
 
   Future<void> stop(String id) async {
     final r = _running.remove(id);
-    if (r == null) return;
+    if (r != null) {
+      try {
+        await _post(r, '/v1/shutdown', {}).timeout(const Duration(seconds: 3));
+      } catch (_) {}
+      // The add-on closes its browser first (up to 10 s), so give it time before a hard kill.
+      await r.process.exitCode.timeout(const Duration(seconds: 15), onTimeout: () {
+        r.process.kill();
+        return -1;
+      });
+    }
+    await killLeftovers(id);
+  }
+
+  /// Closes programs an add-on left running after a crash, a hard kill or a power cut (for example the hidden
+  /// browser of WhatsApp Link). They keep the add-on's files locked, so updates, removal and the next start fail.
+  /// Only processes whose command line points inside this add-on's own folder are touched.
+  Future<void> killLeftovers(String id) async {
+    if (_running.containsKey(id)) return;
+    final dir = p.join((await addonsFolder()).path, id);
     try {
-      await _post(r, '/v1/shutdown', {}).timeout(const Duration(seconds: 3));
+      if (Platform.isWindows) {
+        final d = dir.replaceAll("'", "''");
+        await Process.run('powershell.exe', [
+          '-NoProfile', '-NonInteractive', '-Command',
+          "Get-CimInstance Win32_Process | Where-Object { \$_.CommandLine -and \$_.CommandLine.Contains('$d') } | "
+              'ForEach-Object { Stop-Process -Id \$_.ProcessId -Force -ErrorAction SilentlyContinue }',
+        ]).timeout(const Duration(seconds: 20));
+      } else {
+        await Process.run('pkill', ['-f', dir]).timeout(const Duration(seconds: 5));
+      }
     } catch (_) {}
-    await r.process.exitCode.timeout(const Duration(seconds: 5), onTimeout: () {
-      r.process.kill();
-      return -1;
-    });
+  }
+
+  /// Restarts a running add-on (stop, then start with the saved key).
+  Future<void> restart(AddonManifest m) async {
+    await stop(m.id);
+    await start(m);
+  }
+
+  /// WhatsApp Link: forget the saved link and show a fresh QR code, from any state (stuck, error, linked).
+  /// Older add-on versions have no /v1/relink, so the app clears the session folder itself.
+  Future<void> relink(AddonManifest m) async {
+    final r = _running[m.id];
+    if (r != null) {
+      try {
+        final res = await _post(r, '/v1/relink', {}).timeout(const Duration(seconds: 5));
+        if (res.statusCode == 200) return;
+      } catch (_) {}
+    }
+    await stop(m.id);
+    await deleteWithRetry(Directory(p.join(m.dir.path, 'data', 'session')), id: m.id);
+    await start(m);
+  }
+
+  /// Deletes [dir], closing leftovers of add-on [id] and retrying while Windows still holds a file.
+  Future<void> deleteWithRetry(Directory dir, {String? id}) async {
+    for (var i = 0; ; i++) {
+      try {
+        if (await dir.exists()) await dir.delete(recursive: true);
+        return;
+      } on FileSystemException {
+        if (i >= 5) rethrow;
+        if (id != null) await killLeftovers(id);
+        await Future<void>.delayed(Duration(milliseconds: 500 * (i + 1)));
+      }
+    }
+  }
+
+  /// Renames [from] to [to], retrying the same way.
+  Future<void> renameWithRetry(Directory from, String to, {String? id}) async {
+    for (var i = 0; ; i++) {
+      try {
+        await from.rename(to);
+        return;
+      } on FileSystemException {
+        if (i >= 5) rethrow;
+        if (id != null) await killLeftovers(id);
+        await Future<void>.delayed(Duration(milliseconds: 500 * (i + 1)));
+      }
+    }
   }
 
   Future<AddonStatus> status(String id) async {

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 import 'package:qr/qr.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,6 +12,7 @@ import 'package:crizavoise/addons/addon_store.dart';
 import 'package:crizavoise/addons/device_code.dart';
 import 'package:crizavoise/common/app_config.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
+import 'package:crizavoise/screens/settings/customization_screen.dart';
 import 'package:crizavoise/theme/tokens.dart';
 
 /// Settings -> Add-ons: the add-on store. One add-on key at the top (it can unlock one add-on, several or all),
@@ -19,7 +21,10 @@ import 'package:crizavoise/theme/tokens.dart';
 class AddonsScreen extends StatefulWidget {
   /// For tests: a store with another catalog URL.
   final AddonStore? store;
-  const AddonsScreen({super.key, this.store});
+
+  /// Custom-work card to mark (a Settings link pointed here), or null.
+  final int? customWorkHighlight;
+  const AddonsScreen({super.key, this.store, this.customWorkHighlight});
 
   @override
   State<AddonsScreen> createState() => _AddonsScreenState();
@@ -263,23 +268,39 @@ class _AddonsScreenState extends State<AddonsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(CvSpace.lg),
         children: [
-          Text(l10n.addonsIntro, style: TextStyle(color: scheme.onSurfaceVariant)),
-          const SizedBox(height: CvSpace.md),
           _keyCard(l10n, scheme),
           const SizedBox(height: CvSpace.lg),
           if (_loadingStore && ids.isEmpty) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
           if (_storeError != null)
-            Card(
-              color: scheme.surfaceContainerHighest,
-              child: ListTile(
-                leading: Icon(_storeError == 'offline' ? Icons.cloud_off_rounded : Icons.gpp_bad_outlined),
-                title: Text(_storeErrorText(l10n, _storeError!)),
-                trailing: TextButton(onPressed: _reload, child: Text(l10n.addonsRetry)),
+            Padding(
+              padding: const EdgeInsets.only(bottom: CvSpace.sm),
+              child: Card(
+                color: scheme.surfaceContainerHighest,
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(_storeError == 'offline' ? Icons.cloud_off_rounded : Icons.gpp_bad_outlined),
+                  title: Text(_storeErrorText(l10n, _storeError!)),
+                  trailing: TextButton(onPressed: _reload, child: Text(l10n.addonsRetry)),
+                ),
               ),
             ),
-          for (final id in ids) _addonCard(l10n, scheme, catalog?.byId(id), _installedById(id)),
+          if (ids.isNotEmpty)
+            LayoutBuilder(builder: (context, c) {
+              final cols = (c.maxWidth / 340).floor().clamp(1, 4);
+              final w = (c.maxWidth - (cols - 1) * CvSpace.md) / cols;
+              return Wrap(
+                spacing: CvSpace.md,
+                runSpacing: CvSpace.md,
+                children: [
+                  for (final id in ids)
+                    SizedBox(width: w, child: _addonCard(l10n, scheme, catalog?.byId(id), _installedById(id))),
+                ],
+              );
+            }),
           if (!_loadingStore && ids.isEmpty && _storeError == null)
             Text(l10n.addonsNone, style: TextStyle(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: CvSpace.xl),
+          CustomWorkSection(highlightIndex: widget.customWorkHighlight),
         ],
       ),
     );
@@ -305,59 +326,63 @@ class _AddonsScreenState extends State<AddonsScreen> {
         color = scheme.error;
       }
     }
+    final small = TextStyle(color: scheme.onSurfaceVariant, fontSize: 12);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(CvSpace.lg),
+        padding: const EdgeInsets.fromLTRB(CvSpace.md, CvSpace.sm, CvSpace.sm, CvSpace.sm),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.key_rounded),
+            const Icon(Icons.key_rounded, size: 18),
             const SizedBox(width: CvSpace.sm),
-            Expanded(child: Text(l10n.addonsKeyTitle, style: Theme.of(context).textTheme.titleMedium)),
-            TextButton(onPressed: () => launchUrl(Uri.parse('${AppConfig.addonsUrl}#trial')), child: Text(l10n.addonsFreeTrial)),
-            TextButton(onPressed: () => _askForKey('all add-ons'), child: Text(l10n.addonsGetKey)),
-          ]),
-          const SizedBox(height: CvSpace.xs),
-          Text(l10n.addonsKeyHelp, style: TextStyle(color: scheme.onSurfaceVariant)),
-          const SizedBox(height: CvSpace.md),
-          Row(children: [
+            Text(l10n.addonsKeyTitle, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(width: CvSpace.md),
             Expanded(
               child: TextField(
                 controller: _keyCtrl,
+                style: const TextStyle(fontSize: 13),
                 decoration: const InputDecoration(hintText: 'CVA1.…', isDense: true),
                 onSubmitted: (_) => _saveKey(),
               ),
             ),
             const SizedBox(width: CvSpace.sm),
             FilledButton(onPressed: _saveKey, child: Text(l10n.actionSave)),
+            TextButton(onPressed: () => launchUrl(Uri.parse('${AppConfig.addonsUrl}#trial')), child: Text(l10n.addonsFreeTrial)),
+            TextButton(onPressed: () => _askForKey('all add-ons'), child: Text(l10n.addonsGetKey)),
           ]),
-          if (line != null) ...[
-            const SizedBox(height: CvSpace.sm),
-            Text(line, style: TextStyle(color: color)),
-          ],
-          if (_deviceCode != null) ...[
-            const SizedBox(height: CvSpace.sm),
-            Row(children: [
-              Icon(Icons.computer_rounded, size: 18, color: scheme.onSurfaceVariant),
-              const SizedBox(width: CvSpace.xs),
-              Flexible(
-                child: Text(l10n.addonsDeviceCode(_deviceCode!),
-                    style: TextStyle(color: scheme.onSurfaceVariant)),
-              ),
-              IconButton(
-                tooltip: l10n.actionCopy,
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.copy_rounded, size: 16),
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: _deviceCode!));
-                  _snack(l10n.addonsDeviceCodeCopied);
-                },
-              ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Wrap(spacing: CvSpace.md, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              if (line != null) Text(line, style: TextStyle(color: color, fontSize: 12)),
+              if (line == null) Text(l10n.addonsKeyHelp, style: small),
+              if (_deviceCode != null)
+                InkWell(
+                  onTap: () async {
+                    await Clipboard.setData(ClipboardData(text: _deviceCode!));
+                    _snack(l10n.addonsDeviceCodeCopied);
+                  },
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.computer_rounded, size: 14, color: scheme.onSurfaceVariant),
+                    const SizedBox(width: 4),
+                    Text(l10n.addonsDeviceCode(_deviceCode!), style: small),
+                    const SizedBox(width: 4),
+                    Icon(Icons.copy_rounded, size: 12, color: scheme.onSurfaceVariant),
+                  ]),
+                ),
             ]),
-          ],
+          ),
         ]),
       ),
     );
   }
+
+  String? _stateText(AppLocalizations l10n, String id, AddonStatus st) => switch (st.state) {
+        'stopped' => l10n.addonsStateStopped,
+        'locked' => l10n.addonsStateLocked,
+        'starting' || 'disconnected' => l10n.addonsStateStarting,
+        'qr' => l10n.addonsStateQr,
+        'ready' => id == AddonHost.whatsAppLink ? l10n.addonsStateReady(st.me == null ? '' : '+${st.me}') : l10n.addonsStateOn,
+        _ => l10n.addonsStateError(st.error ?? ''),
+      };
 
   Widget _addonCard(AppLocalizations l10n, ColorScheme scheme, StoreAddon? store, AddonManifest? m) {
     final id = store?.id ?? m!.id;
@@ -370,138 +395,296 @@ class _AddonsScreenState extends State<AddonsScreen> {
     final progress = _busy[id];
     final covered = _key?.covers(id) ?? false;
     final update = (store != null && m != null && compareVersions(store.version, m.version) > 0) ? store : null;
-    final stateText = m == null
-        ? null
-        : switch (st.state) {
-            'stopped' => l10n.addonsStateStopped,
-            'locked' => l10n.addonsStateLocked,
-            'starting' || 'disconnected' => l10n.addonsStateStarting,
-            'qr' => l10n.addonsStateQr,
-            'ready' => id == AddonHost.whatsAppLink ? l10n.addonsStateReady(st.me == null ? '' : '+${st.me}') : l10n.addonsStateOn,
-            _ => l10n.addonsStateError(st.error ?? ''),
-          };
+    final stateText = m == null ? null : _stateText(l10n, id, st);
+    final isWa = id == AddonHost.whatsAppLink;
+    final dotColor = st.isReady
+        ? CrizaTokens.of(context).success
+        : (st.state == 'error' || st.state == 'locked')
+            ? scheme.error
+            : scheme.outline;
+
+    // The one main action of the card; the rest sits in the ⋮ menu.
+    Widget? primary;
+    if (m == null && store != null) {
+      primary = FilledButton.icon(
+        onPressed: busy || !covered || store.file == null || _catalog == null ? null : () => _install(store),
+        icon: const Icon(Icons.download_rounded, size: 16),
+        label: Text(store.file == null ? l10n.addonsNotForThisComputer : l10n.addonsInstall),
+      );
+    } else if (update != null) {
+      primary = FilledButton.icon(
+        onPressed: busy ? null : () => _install(update),
+        icon: const Icon(Icons.system_update_alt_rounded, size: 16),
+        label: Text(l10n.addonsUpdateTo(update.version)),
+      );
+    } else if (m != null && isWa && running && !st.isReady) {
+      primary = FilledButton.icon(
+        onPressed: () => _openWhatsAppSettings(m),
+        icon: const Icon(Icons.qr_code_2_rounded, size: 16),
+        label: Text(st.state == 'qr' ? l10n.addonsScanQr : l10n.addonsWaSettings),
+      );
+    } else if (m != null && !running) {
+      primary = OutlinedButton.icon(
+        onPressed: busy ? null : () => _run(id, () => _host.start(m)),
+        icon: const Icon(Icons.play_arrow_rounded, size: 16),
+        label: Text(l10n.addonsStart),
+      );
+    }
+
     return Card(
-      margin: const EdgeInsets.only(bottom: CvSpace.md),
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(CvSpace.lg),
+        padding: const EdgeInsets.fromLTRB(CvSpace.md, CvSpace.md, CvSpace.xs, CvSpace.sm),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
             Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(CvRadius.md)),
-              child: Icon(id == AddonHost.whatsAppLink ? Icons.chat_rounded : id == 'barcode-labels' ? Icons.qr_code_2_rounded : Icons.extension_rounded,
-                  color: scheme.onPrimaryContainer),
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(CvRadius.sm)),
+              child: Icon(isWa ? Icons.chat_rounded : id == 'barcode-labels' ? Icons.qr_code_2_rounded : Icons.extension_rounded,
+                  size: 18, color: scheme.onPrimaryContainer),
             ),
-            const SizedBox(width: CvSpace.md),
+            const SizedBox(width: CvSpace.sm),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 2),
-                Wrap(spacing: CvSpace.sm, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  if (m != null) _chip(l10n.addonsInstalledVersion(m.version), scheme.secondaryContainer, scheme.onSecondaryContainer),
-                  if (update != null) _chip(l10n.addonsUpdateTo(update.version), scheme.tertiaryContainer, scheme.onTertiaryContainer),
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall),
+                Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  if (m != null) Text('v${m.version}', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
                   if (store != null && m == null && store.price.isNotEmpty) _chip(store.price, scheme.surfaceContainerHighest, scheme.onSurface),
                   if (!covered) _chip(l10n.addonsNeedsKey, scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
-                  if (stateText != null)
-                    Text(stateText, style: TextStyle(color: st.isReady ? CrizaTokens.of(context).success : scheme.onSurfaceVariant)),
                 ]),
               ]),
             ),
-          ]),
-          if (description.isNotEmpty) ...[
-            const SizedBox(height: CvSpace.sm),
-            Text(description),
-          ],
-          if (notice.isNotEmpty) ...[
-            const SizedBox(height: CvSpace.sm),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.info_outline_rounded, size: 18, color: scheme.error),
-              const SizedBox(width: CvSpace.xs),
-              Expanded(child: Text(notice, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13))),
-            ]),
-          ],
-          if (m == null && store != null && !covered) ...[
-            const SizedBox(height: CvSpace.sm),
-            Text(l10n.addonsKeyNeededToInstall, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13)),
-          ],
-          if (busy) ...[
-            const SizedBox(height: CvSpace.md),
-            LinearProgressIndicator(value: progress),
-          ],
-          const SizedBox(height: CvSpace.md),
-          Wrap(spacing: CvSpace.sm, runSpacing: CvSpace.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            if (m == null && store != null)
-              FilledButton.icon(
-                onPressed: busy || !covered || store.file == null || _catalog == null ? null : () => _install(store),
-                icon: const Icon(Icons.download_rounded, size: 18),
-                label: Text(store.file == null ? l10n.addonsNotForThisComputer : l10n.addonsInstall),
+            if (notice.isNotEmpty)
+              Tooltip(
+                message: notice,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(Icons.info_outline_rounded, size: 16, color: scheme.onSurfaceVariant),
+                ),
               ),
-            if (update != null)
-              FilledButton.icon(
-                onPressed: busy ? null : () => _install(update),
-                icon: const Icon(Icons.system_update_alt_rounded, size: 18),
-                label: Text(l10n.addonsUpdateTo(update.version)),
-              ),
-            if (m != null && !running)
-              OutlinedButton.icon(
-                onPressed: busy ? null : () => _run(id, () => _host.start(m)),
-                icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                label: Text(l10n.addonsStart),
-              ),
-            if (m != null && running)
-              OutlinedButton.icon(
-                onPressed: busy ? null : () => _run(id, () => _host.stop(id)),
-                icon: const Icon(Icons.stop_rounded, size: 18),
-                label: Text(l10n.addonsStop),
-              ),
-            if (st.isReady && id == AddonHost.whatsAppLink)
-              TextButton(onPressed: busy ? null : () => _run(id, () => _host.logout(id)), child: Text(l10n.addonsUnlink)),
-            if (!covered) TextButton(onPressed: () => _askForKey(name), child: Text(l10n.addonsGetKey)),
-            TextButton.icon(
-              onPressed: () => launchUrl(Uri.parse('${AppConfig.addonsUrl}#$id')),
-              icon: const Icon(Icons.open_in_new_rounded, size: 16),
-              label: Text(l10n.addonsMoreDetails),
-            ),
-            if (m != null)
-              TextButton(
-                onPressed: busy ? null : () => _remove(m),
-                style: TextButton.styleFrom(foregroundColor: scheme.error),
-                child: Text(l10n.addonsRemove),
-              ),
-          ]),
-          if (m != null)
-            SwitchListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              value: _auto[id] ?? false,
-              title: Text(l10n.addonsAutoStart),
-              onChanged: (on) async {
-                setState(() => _auto[id] = on);
-                await _host.setAutoStart(id, on);
+            PopupMenuButton<String>(
+              tooltip: l10n.addonsMoreActions,
+              icon: const Icon(Icons.more_vert_rounded, size: 18),
+              onSelected: (v) async {
+                switch (v) {
+                  case 'wa':
+                    _openWhatsAppSettings(m!);
+                  case 'stop':
+                    _run(id, () => _host.stop(id));
+                  case 'restart':
+                    _run(id, () => _host.restart(m!));
+                  case 'auto':
+                    final on = !(_auto[id] ?? false);
+                    setState(() => _auto[id] = on);
+                    await _host.setAutoStart(id, on);
+                  case 'key':
+                    _askForKey(name);
+                  case 'details':
+                    launchUrl(Uri.parse('${AppConfig.addonsUrl}#$id'));
+                  case 'remove':
+                    _remove(m!);
+                }
               },
+              itemBuilder: (_) => [
+                if (m != null && isWa) PopupMenuItem(value: 'wa', child: Text(l10n.addonsWaSettings)),
+                if (m != null && running) PopupMenuItem(value: 'restart', child: Text(l10n.addonsRestart)),
+                if (m != null && running) PopupMenuItem(value: 'stop', child: Text(l10n.addonsStop)),
+                if (m != null)
+                  CheckedPopupMenuItem(value: 'auto', checked: _auto[id] ?? false, child: Text(l10n.addonsAutoStart)),
+                if (!covered) PopupMenuItem(value: 'key', child: Text(l10n.addonsGetKey)),
+                PopupMenuItem(value: 'details', child: Text(l10n.addonsMoreDetails)),
+                if (m != null)
+                  PopupMenuItem(value: 'remove', child: Text(l10n.addonsRemove, style: TextStyle(color: scheme.error))),
+              ],
             ),
-          if (st.state == 'qr' && st.qr != null) ...[
-            const SizedBox(height: CvSpace.sm),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(CvRadius.md)),
-                padding: const EdgeInsets.all(12),
-                child: SizedBox.square(dimension: 220, child: CustomPaint(painter: _QrPainter(st.qr!))),
+          ]),
+          if (description.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: CvSpace.sm, right: CvSpace.sm),
+              child: Text(description,
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+            ),
+          if (busy)
+            Padding(
+              padding: const EdgeInsets.only(top: CvSpace.sm, right: CvSpace.sm),
+              child: LinearProgressIndicator(value: progress),
+            ),
+          const SizedBox(height: CvSpace.sm),
+          Row(children: [
+            if (stateText != null) ...[
+              Icon(Icons.circle, size: 8, color: dotColor),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(stateText, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
               ),
-              const SizedBox(width: CvSpace.lg),
-              Expanded(child: Text(l10n.addonsScanHelp)),
-            ]),
-          ],
+            ] else
+              const Spacer(),
+            if (primary != null)
+              Padding(padding: const EdgeInsets.only(right: CvSpace.xs), child: primary),
+          ]),
         ]),
       ),
     );
   }
 
+  Future<void> _openWhatsAppSettings(AddonManifest m) async {
+    await showDialog<void>(context: context, builder: (_) => _WhatsAppSettingsDialog(host: _host, manifest: m));
+    await _refreshStatus();
+  }
+
   Widget _chip(String text, Color bg, Color fg) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-        child: Text(text, style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w600)),
+        child: Text(text, style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w600)),
       );
+}
+
+/// WhatsApp Link settings: live status, the QR code to scan, and the ways back when it misbehaves:
+/// Link again (forget the saved link, new QR), Restart (keep the link), Unlink, and the log for support.
+class _WhatsAppSettingsDialog extends StatefulWidget {
+  final AddonHost host;
+  final AddonManifest manifest;
+  const _WhatsAppSettingsDialog({required this.host, required this.manifest});
+
+  @override
+  State<_WhatsAppSettingsDialog> createState() => _WhatsAppSettingsDialogState();
+}
+
+class _WhatsAppSettingsDialogState extends State<_WhatsAppSettingsDialog> {
+  AddonStatus _st = AddonStatus.stopped;
+  bool _busy = false;
+  Timer? _poll;
+
+  String get _id => widget.manifest.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+    _poll = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    final st = await widget.host.status(_id);
+    if (mounted) setState(() => _st = st);
+  }
+
+  Future<void> _do(Future<void> Function() action) async {
+    setState(() => _busy = true);
+    try {
+      await action();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.addonsStartFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      await _refresh();
+    }
+  }
+
+  Future<void> _linkAgain() async {
+    final l10n = AppLocalizations.of(context)!;
+    if (_st.isReady) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.addonsWaLinkAgain),
+          content: Text(l10n.addonsWaLinkAgainConfirm),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.actionCancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.addonsWaLinkAgain)),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    await _do(() => widget.host.relink(widget.manifest));
+  }
+
+  Future<void> _openLog() async {
+    final f = File(p.join(widget.manifest.dir.path, 'data', 'addon.log'));
+    if (!await f.exists()) return;
+    if (Platform.isWindows) {
+      await Process.run('notepad.exe', [f.path]);
+    } else {
+      await launchUrl(Uri.file(f.path));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final running = widget.host.isRunning(_id);
+    final st = running ? _st : AddonStatus.stopped;
+    final (String text, Color color) = switch (st.state) {
+      'ready' => (l10n.addonsStateReady(st.me == null ? '' : '+${st.me}'), CrizaTokens.of(context).success),
+      'qr' => (l10n.addonsStateQr, scheme.primary),
+      'starting' || 'disconnected' => (l10n.addonsStateStarting, scheme.onSurfaceVariant),
+      'stopped' => (l10n.addonsStateStopped, scheme.onSurfaceVariant),
+      'locked' => (l10n.addonsStateLocked, scheme.error),
+      _ => (l10n.addonsStateError(st.error ?? ''), scheme.error),
+    };
+    final starting = running && (st.state == 'starting' || st.state == 'disconnected');
+    return AlertDialog(
+      title: Row(children: [
+        const Icon(Icons.chat_rounded, size: 20),
+        const SizedBox(width: CvSpace.sm),
+        Expanded(child: Text(l10n.addonsWaSettings)),
+      ]),
+      content: SizedBox(
+        width: 440,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.circle, size: 10, color: color),
+            const SizedBox(width: CvSpace.sm),
+            Expanded(child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w600))),
+            if (starting || _busy) const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+          ]),
+          if (st.state == 'qr' && st.qr != null) ...[
+            const SizedBox(height: CvSpace.md),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(CvRadius.md)),
+                padding: const EdgeInsets.all(10),
+                child: SizedBox.square(dimension: 200, child: CustomPaint(painter: _QrPainter(st.qr!))),
+              ),
+              const SizedBox(width: CvSpace.md),
+              Expanded(child: Text(l10n.addonsScanHelp, style: const TextStyle(fontSize: 13))),
+            ]),
+          ],
+          const SizedBox(height: CvSpace.md),
+          Text(l10n.addonsWaHelp, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+        ]),
+      ),
+      actionsAlignment: MainAxisAlignment.spaceBetween,
+      actions: [
+        TextButton.icon(
+          onPressed: _openLog,
+          icon: const Icon(Icons.description_outlined, size: 16),
+          label: Text(l10n.addonsWaLog),
+        ),
+        Wrap(spacing: CvSpace.xs, children: [
+          if (!running)
+            FilledButton(onPressed: _busy ? null : () => _do(() => widget.host.start(widget.manifest)), child: Text(l10n.addonsStart)),
+          if (running)
+            OutlinedButton(onPressed: _busy ? null : () => _do(() => widget.host.restart(widget.manifest)), child: Text(l10n.addonsRestart)),
+          if (running && st.isReady)
+            TextButton(onPressed: _busy ? null : () => _do(() => widget.host.logout(_id)), child: Text(l10n.addonsUnlink)),
+          FilledButton.tonal(onPressed: _busy ? null : _linkAgain, child: Text(l10n.addonsWaLinkAgain)),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(MaterialLocalizations.of(context).closeButtonLabel)),
+        ]),
+      ],
+    );
+  }
 }
 
 /// Draws a QR code (the `qr` package only encodes it).

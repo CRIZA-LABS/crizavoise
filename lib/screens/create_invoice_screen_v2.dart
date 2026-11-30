@@ -13,6 +13,7 @@ import 'package:crizavoise/services/feedback_sounds.dart';
 import 'package:crizavoise/services/voice_typing.dart';
 import 'package:crizavoise/widgets/product_photo.dart';
 import 'package:crizavoise/widgets/item_info_popup.dart';
+import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/widgets/license_banner.dart';
 import 'package:crizavoise/domain/invoice_calculator.dart';
 import 'package:crizavoise/domain/invoice_totals_calculator.dart';
@@ -207,6 +208,15 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   // the popup dialog is now reserved for the Ctrl+F shortcut only).
   bool _showProductDropdownV2 = false;
   int _highlightedProductIndexV2 = 0;
+
+  /// Bill line picked with the keyboard (Up/Down) or a click: + and - change
+  /// its quantity, Enter edits it in place, Delete removes it, Ctrl+I shows
+  /// its prices. Null = no line picked.
+  int? _selectedLine;
+
+  /// Bumped to ask the selected line's quantity box to take focus.
+  int _qtyEditToken = 0;
+  final Map<InvoiceItem, GlobalKey> _lineKeys = Map.identity();
   final FocusNode _productSearchFocusNodeV2 = FocusNode();
   final ScrollController _productDropdownScrollControllerV2 =
       ScrollController();
@@ -4870,12 +4880,25 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   /// Ctrl+I: prices and past sales of the product highlighted in the search
   /// list, else of the line added last, with this customer's last prices.
   void _openItemInfo() {
+    final l10n = AppLocalizations.of(context)!;
     Product? product;
+    VoidCallback? onEnter;
+    String? enterLabel;
     if (_showProductDropdownV2 && filteredProducts.isNotEmpty) {
-      product = filteredProducts[
+      final p = filteredProducts[
           _highlightedProductIndexV2.clamp(0, filteredProducts.length - 1)];
+      product = p;
+      onEnter = () => _selectProductFromDropdownV2(p);
+      enterLabel = l10n.itemInfoAddToBill;
     } else if (invoiceItems.isNotEmpty) {
-      product = invoiceItems.last.product;
+      final line = _selectedLine != null && _selectedLine! < invoiceItems.length
+          ? _selectedLine!
+          : invoiceItems.length - 1;
+      product = invoiceItems[line].product;
+      if (_showQuantity && !_lockedByCreditNotes) {
+        onEnter = () => _editLineQty(line);
+        enterLabel = l10n.itemInfoChangeQty;
+      }
     }
     if (product == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -4889,7 +4912,117 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       customerId: selectedCustomer?.id,
       customerName: selectedCustomer?.name,
       currencySymbol: _currencySymbol,
+      onEnter: onEnter,
+      enterLabel: enterLabel,
     );
+  }
+
+  // ── Bill lines by keyboard ─────────────────────────────────────────────
+
+  void _selectLine(int? index) {
+    if (index == null || invoiceItems.isEmpty) {
+      setState(() => _selectedLine = null);
+      return;
+    }
+    final i = index.clamp(0, invoiceItems.length - 1);
+    setState(() => _selectedLine = i);
+    final key = _lineKeys[invoiceItems[i]];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = key?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx,
+            duration: const Duration(milliseconds: 120),
+            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+        Scrollable.ensureVisible(ctx,
+            duration: const Duration(milliseconds: 120),
+            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
+      }
+    });
+  }
+
+  /// Puts the cursor in line [index]'s quantity box.
+  void _editLineQty(int index) {
+    if (index < 0 || index >= invoiceItems.length) return;
+    _selectLine(index);
+    setState(() => _qtyEditToken++);
+  }
+
+  void _setLineQty(int index, double qty) {
+    if (index < 0 || index >= invoiceItems.length) return;
+    if (!_fractionalQuantity) qty = qty.roundToDouble();
+    if (qty <= 0) return;
+    setState(() => invoiceItems[index].quantity = qty);
+  }
+
+  void _removeLine(int index) {
+    if (index < 0 || index >= invoiceItems.length) return;
+    setState(() {
+      invoiceItems.removeAt(index);
+      _selectedLine = invoiceItems.isEmpty
+          ? null
+          : index.clamp(0, invoiceItems.length - 1);
+    });
+  }
+
+  /// Keys on the bill while no text box has focus.
+  KeyEventResult _onScreenKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    // While typing (search, quantity box, any field) keys belong to the field.
+    if (isTypingFocused()) return KeyEventResult.ignored;
+    final k = HardwareKeyboard.instance;
+    if (k.isControlPressed || k.isAltPressed || k.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    if (invoiceItems.isEmpty || _invoice != null && !isEditing) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final sel = _selectedLine;
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _selectLine(sel == null ? 0 : sel + 1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      _selectLine(sel == null ? invoiceItems.length - 1 : sel - 1);
+      return KeyEventResult.handled;
+    }
+    if (sel == null || sel >= invoiceItems.length) {
+      return KeyEventResult.ignored;
+    }
+    if (key == LogicalKeyboardKey.escape) {
+      _selectLine(null);
+      return KeyEventResult.handled;
+    }
+    if (_lockedByCreditNotes) return KeyEventResult.ignored;
+    final ch = event.character;
+    if (_showQuantity &&
+        (ch == '+' || key == LogicalKeyboardKey.numpadAdd)) {
+      _setLineQty(sel, invoiceItems[sel].quantity + 1);
+      return KeyEventResult.handled;
+    }
+    if (_showQuantity &&
+        (ch == '-' || key == LogicalKeyboardKey.numpadSubtract)) {
+      _setLineQty(sel, invoiceItems[sel].quantity - 1);
+      return KeyEventResult.handled;
+    }
+    if (_showQuantity &&
+        (key == LogicalKeyboardKey.enter ||
+            key == LogicalKeyboardKey.numpadEnter ||
+            key == LogicalKeyboardKey.f2)) {
+      _editLineQty(sel);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.delete) {
+      _removeLine(sel);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.keyE) {
+      _editInvoiceItem(sel);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 
   @override
@@ -5007,6 +5140,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         child: Focus(
           focusNode: _screenFocusNode,
           autofocus: true,
+          onKeyEvent: _onScreenKey,
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () => _screenFocusNode.requestFocus(),
@@ -6462,6 +6596,14 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           child: Focus(
             onKeyEvent: (node, event) {
               if (!_showProductDropdownV2 || filteredProducts.isEmpty) {
+                // Down from the search box moves to the bill lines.
+                if (event is KeyDownEvent &&
+                    event.logicalKey == LogicalKeyboardKey.arrowDown &&
+                    invoiceItems.isNotEmpty) {
+                  _screenFocusNode.requestFocus();
+                  _selectLine(_selectedLine ?? invoiceItems.length - 1);
+                  return KeyEventResult.handled;
+                }
                 return KeyEventResult.ignored;
               }
               if (event is KeyDownEvent || event is KeyRepeatEvent) {
@@ -6601,7 +6743,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   void _selectProductFromDropdownV2(Product product) {
     addInvoiceProductPrompt(product);
     searchController.clear();
-    _productSearchFocusNodeV2.unfocus();
+    // Focus stays on the bill (not nowhere), so arrows, + / - and Ctrl+I work
+    // on the lines right away.
+    _screenFocusNode.requestFocus();
     if (!mounted) return;
     setState(() => _showProductDropdownV2 = false);
   }
@@ -6801,13 +6945,22 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
 
   Widget _buildInvoiceItemRowV2(int index) {
     final item = invoiceItems[index];
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+    final selected = _selectedLine == index;
+    final scheme = Theme.of(context).colorScheme;
+    final row = Container(
+      key: _lineKeys.putIfAbsent(item, () => GlobalKey()),
+      padding: const EdgeInsets.fromLTRB(6, 14, 0, 14),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
+        color: selected
+            ? Theme.of(context).primaryColor.withValues(alpha: 0.06)
+            : scheme.surfaceContainer,
         border: Border(
-          bottom:
-              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          left: BorderSide(
+              width: 3,
+              color: selected
+                  ? Theme.of(context).primaryColor
+                  : Colors.transparent),
+          bottom: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       child: Row(
@@ -6922,12 +7075,24 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         _buildItemDetail(
                             'HSN/SAC', item.product.hsncode.toString()),
                       if (_showQuantity)
-                        _buildItemDetail(
-                            _quantityLabel.trim().isNotEmpty
-                                ? _quantityLabel.trim()
-                                : 'Qty',
-                            '${item.quantity == item.quantity.roundToDouble() ? item.quantity.toInt().toString() : item.quantity.toString()}'
-                            '${item.effectiveUnit.trim().isEmpty ? '' : ' ${item.effectiveUnit}'}'),
+                        _QuickQtyField(
+                          label: _quantityLabel.trim().isNotEmpty
+                              ? _quantityLabel.trim()
+                              : 'Qty',
+                          quantity: item.quantity,
+                          unit: item.effectiveUnit.trim(),
+                          fractional: _fractionalQuantity,
+                          enabled: !_lockedByCreditNotes,
+                          editToken: _qtyEditToken,
+                          selected: selected,
+                          onFocused: () {
+                            if (_selectedLine != index) {
+                              setState(() => _selectedLine = index);
+                            }
+                          },
+                          onChanged: (q) => _setLineQty(index, q),
+                          onDone: () => _screenFocusNode.requestFocus(),
+                        ),
                       if (_columnsConfig.defaultDiscount || item.discount > 0)
                         _buildItemDetail(
                             'Discount',
@@ -7016,12 +7181,20 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
               color: Theme.of(context).colorScheme.error,
               onPressed: () {
                 if (!mounted) return;
-                setState(() => invoiceItems.removeAt(index));
+                _removeLine(index);
               },
             ),
           ],
         ],
       ),
+    );
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () {
+        _screenFocusNode.requestFocus();
+        _selectLine(index);
+      },
+      child: row,
     );
   }
 
@@ -7102,15 +7275,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                 Expanded(
                   child: invoiceItems.isEmpty
                       ? Center(child: _itemsEmptyStateV2())
-                      : Scrollbar(
+                      : ListView.builder(
                           controller: _invoiceItemsScrollController,
-                          thumbVisibility: true,
-                          child: ListView.builder(
-                            controller: _invoiceItemsScrollController,
-                            itemCount: invoiceItems.length,
-                            itemBuilder: (context, index) =>
-                                _buildInvoiceItemRowV2(index),
-                          ),
+                          itemCount: invoiceItems.length,
+                          itemBuilder: (context, index) =>
+                              _buildInvoiceItemRowV2(index),
                         ),
                 )
               else
@@ -8245,6 +8414,179 @@ class _UnitPickerState extends State<_UnitPicker> {
             onChanged: widget.onUnitChanged,
           ),
         ],
+      ],
+    );
+  }
+}
+
+
+/// Quantity of a bill line, changed in place: - and + buttons, or type in the
+/// box (Up/Down step it, Enter or Tab keeps it, Esc puts back the old value).
+class _QuickQtyField extends StatefulWidget {
+  final String label;
+  final double quantity;
+  final String unit;
+  final bool fractional;
+  final bool enabled;
+
+  /// Bumped by the screen to edit the selected line's quantity: the box
+  /// takes focus when it changes while [selected] is true.
+  final int editToken;
+  final bool selected;
+  final VoidCallback onFocused;
+  final ValueChanged<double> onChanged;
+  final VoidCallback onDone;
+
+  const _QuickQtyField({
+    required this.label,
+    required this.quantity,
+    required this.unit,
+    required this.fractional,
+    required this.enabled,
+    required this.editToken,
+    required this.selected,
+    required this.onFocused,
+    required this.onChanged,
+    required this.onDone,
+  });
+
+  @override
+  State<_QuickQtyField> createState() => _QuickQtyFieldState();
+}
+
+class _QuickQtyFieldState extends State<_QuickQtyField> {
+  late final TextEditingController _ctrl =
+      TextEditingController(text: _fmt(widget.quantity));
+  final FocusNode _focus = FocusNode();
+
+  static String _fmt(double q) =>
+      q == q.roundToDouble() ? q.toInt().toString() : q.toString();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (_focus.hasFocus) {
+        widget.onFocused();
+        _ctrl.selection =
+            TextSelection(baseOffset: 0, extentOffset: _ctrl.text.length);
+      } else {
+        _commit();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(_QuickQtyField old) {
+    super.didUpdateWidget(old);
+    if (!_focus.hasFocus && old.quantity != widget.quantity) {
+      _ctrl.text = _fmt(widget.quantity);
+    }
+    if (widget.selected && widget.editToken != old.editToken) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _commit() {
+    final v = double.tryParse(_ctrl.text.trim().replaceAll(',', '.'));
+    if (v == null || v <= 0) {
+      _ctrl.text = _fmt(widget.quantity);
+      return;
+    }
+    if (v != widget.quantity) widget.onChanged(v);
+  }
+
+  void _step(double by) {
+    final cur = double.tryParse(_ctrl.text.trim()) ?? widget.quantity;
+    final next = (widget.fractional ? cur + by : (cur + by).roundToDouble());
+    if (next <= 0) return;
+    _ctrl.text = _fmt(next);
+    if (!_focus.hasFocus) widget.onChanged(next);
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent e) {
+    if (e is! KeyDownEvent && e is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final k = e.logicalKey;
+    if (k == LogicalKeyboardKey.arrowUp) {
+      _step(1);
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.arrowDown) {
+      _step(-1);
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.escape) {
+      _ctrl.text = _fmt(widget.quantity);
+      widget.onDone();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    Widget btn(IconData icon, double by) => InkWell(
+          onTap: widget.enabled ? () => _step(by) : null,
+          borderRadius: BorderRadius.circular(6),
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: Icon(icon, size: 16, color: scheme.onSurfaceVariant),
+          ),
+        );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('${widget.label}: ',
+            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+        btn(Icons.remove_rounded, -1),
+        SizedBox(
+          width: 58,
+          height: 28,
+          child: Focus(
+            onKeyEvent: _onKey,
+            child: TextField(
+              controller: _ctrl,
+              focusNode: _focus,
+              enabled: widget.enabled,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              keyboardType:
+                  TextInputType.numberWithOptions(decimal: widget.fractional),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(
+                    widget.fractional ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]')),
+              ],
+              decoration: const InputDecoration(
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              ),
+              onSubmitted: (_) {
+                _commit();
+                widget.onDone();
+              },
+            ),
+          ),
+        ),
+        btn(Icons.add_rounded, 1),
+        if (widget.unit.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Text(widget.unit,
+                style:
+                    TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+          ),
       ],
     );
   }

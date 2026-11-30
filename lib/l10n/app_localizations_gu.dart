@@ -7148,7 +7148,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get itemInfoTaxExcl => 'ટેક્સ અલગ';
 
   @override
-  String get itemInfoCloseHint => 'Ctrl + I અથવા Esc થી બંધ';
+  String get itemInfoCloseHint => 'Esc થી બંધ';
 
   @override
   String get itemInfoPickFirst => 'પહેલા એક આઇટમ પસંદ કરો (એરો કી અથવા માઉસ).';
@@ -7281,4 +7281,48 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get driveErrorFailed =>
       'Google Drive માં કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.';
+
+  @override
+  String get addonsScanQr => 'QR સ્કેન કરો';
+
+  @override
+  String get addonsWaSettings => 'WhatsApp સેટિંગ્સ';
+
+  @override
+  String get addonsMoreActions => 'વધુ વિકલ્પો';
+
+  @override
+  String get addonsRestart => 'ફરી શરૂ કરો';
+
+  @override
+  String get addonsWaLinkAgain => 'ફરી લિંક કરો';
+
+  @override
+  String get addonsWaLinkAgainConfirm =>
+      'આથી લિંક કરેલો ફોન દૂર થશે. ફરી લિંક કરવા નવો QR કોડ સ્કેન કરો.';
+
+  @override
+  String get addonsWaHelp =>
+      'મોકલતું નથી કે અટક્યું છે? પહેલા \"ફરી શરૂ કરો\" અજમાવો. તોય ન ચાલે તો \"ફરી લિંક કરો\" પસંદ કરી નવો કોડ સ્કેન કરો.';
+
+  @override
+  String get addonsWaLog => 'લૉગ ખોલો';
+
+  @override
+  String get itemInfoAddToBill => 'બિલમાં ઉમેરો';
+
+  @override
+  String get itemInfoChangeQty => 'જથ્થો બદલો';
+
+  @override
+  String get shortcutBillLines => 'નવું બિલ: લાઇન પસંદ કરો';
+
+  @override
+  String get shortcutLineQty => 'નવું બિલ: પસંદ કરેલી લાઇનનો જથ્થો';
+
+  @override
+  String get shortcutLineQtyEdit => 'નવું બિલ: જથ્થો લખો';
+
+  @override
+  String get shortcutLineRemove => 'નવું બિલ: પસંદ કરેલી લાઇન દૂર કરો';
 }

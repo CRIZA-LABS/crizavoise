@@ -12172,7 +12172,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemInfoCloseHint.
   ///
   /// In en, this message translates to:
-  /// **'Ctrl + I or Esc closes'**
+  /// **'Esc closes'**
   String get itemInfoCloseHint;
 
   /// No description provided for @itemInfoPickFirst.
@@ -12408,6 +12408,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong with Google Drive. Try again.'**
   String get driveErrorFailed;
+
+  /// No description provided for @addonsScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get addonsScanQr;
+
+  /// No description provided for @addonsWaSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp settings'**
+  String get addonsWaSettings;
+
+  /// No description provided for @addonsMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get addonsMoreActions;
+
+  /// No description provided for @addonsRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get addonsRestart;
+
+  /// No description provided for @addonsWaLinkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Link again'**
+  String get addonsWaLinkAgain;
+
+  /// No description provided for @addonsWaLinkAgainConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This forgets the linked phone. You scan a new QR code to link it again.'**
+  String get addonsWaLinkAgainConfirm;
+
+  /// No description provided for @addonsWaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sending or stuck? Try Restart first. If that does not help, use Link again and scan the new code.'**
+  String get addonsWaHelp;
+
+  /// No description provided for @addonsWaLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Open log'**
+  String get addonsWaLog;
+
+  /// No description provided for @itemInfoAddToBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to bill'**
+  String get itemInfoAddToBill;
+
+  /// No description provided for @itemInfoChangeQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Change quantity'**
+  String get itemInfoChangeQty;
+
+  /// No description provided for @shortcutBillLines.
+  ///
+  /// In en, this message translates to:
+  /// **'New bill: pick a line'**
+  String get shortcutBillLines;
+
+  /// No description provided for @shortcutLineQty.
+  ///
+  /// In en, this message translates to:
+  /// **'New bill: quantity of the picked line'**
+  String get shortcutLineQty;
+
+  /// No description provided for @shortcutLineQtyEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'New bill: type the quantity'**
+  String get shortcutLineQtyEdit;
+
+  /// No description provided for @shortcutLineRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'New bill: remove the picked line'**
+  String get shortcutLineRemove;
 }
 
 class _AppLocalizationsDelegate

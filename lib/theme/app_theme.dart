@@ -112,6 +112,13 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: text.titleLarge?.copyWith(color: isDark ? p.text : CvBrand.paper),
       ),
+      // No scroll bars anywhere (owner 2026-11-30): pages still scroll with the
+      // wheel, touchpad, arrow keys and Page Up/Down.
+      scrollbarTheme: const ScrollbarThemeData(
+        thickness: WidgetStatePropertyAll(0),
+        thumbColor: WidgetStatePropertyAll(Colors.transparent),
+        trackVisibility: WidgetStatePropertyAll(false),
+      ),
       cardTheme: CardThemeData(
         color: p.surface1,
         surfaceTintColor: Colors.transparent,

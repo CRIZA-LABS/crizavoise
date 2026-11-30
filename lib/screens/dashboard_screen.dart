@@ -499,9 +499,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           currentUser: _currentUser,
           openAccessibilityToken: _accessibilityJumpToken,
           openAboutToken: _aboutJumpToken,
+          onOpenCustomWork: (i) {
+            setState(() => _customWorkHighlight = i);
+            _selectTab(14);
+          },
         );
       case 14:
-        return const AddonsScreen();
+        return AddonsScreen(customWorkHighlight: _customWorkHighlight);
       case 9: // Services (Cash / UPI-Bank exchange); shown after New Invoice
         return CashExchangeScreen(user: _currentUser);
       case 10 when !_purchaseBillsLocked:
@@ -1162,73 +1166,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
   */
 
-  bool _moreExpanded = false;
+  /// Custom-work card to mark on the Add-ons screen (set by Settings links).
+  int? _customWorkHighlight;
 
-  /// Collapsible "More" group: every secondary destination stays one tap
-  /// away. It opens by itself when the current page is one of its items.
+  /// "More": the secondary destinations, always shown (no dropdown; the
+  /// sidebar has room). A small label heads them, or a thin rule when the
+  /// sidebar shows icons only.
   Widget _buildMoreGroup(List<(int, IconData, IconData, String)> items) {
     if (items.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    final containsSelected = items.any((i) => i.$1 == _selectedIndex);
-    final open = _moreExpanded || containsSelected;
     return Column(
       children: [
         LayoutBuilder(builder: (context, constraints) {
           final wide = constraints.maxWidth > 110;
-          final header = InkWell(
-            onTap: containsSelected
-                ? null
-                : () => setState(() => _moreExpanded = !_moreExpanded),
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding:
-                  EdgeInsets.symmetric(horizontal: wide ? 12 : 0, vertical: 11),
-              child: Row(
-                mainAxisAlignment:
-                    wide ? MainAxisAlignment.start : MainAxisAlignment.center,
-                children: [
-                  Icon(open ? Icons.expand_less : Icons.apps_outlined,
-                      size: 20, color: scheme.onSurfaceVariant),
-                  if (wide) ...[
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(l10n.navMore,
-                          style: TextStyle(
-                              color: scheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600)),
-                    ),
-                    Icon(
-                        open
-                            ? Icons.keyboard_arrow_up
-                            : Icons.keyboard_arrow_down,
-                        size: 18,
-                        color: scheme.onSurfaceVariant),
-                  ],
-                ],
-              ),
-            ),
-          );
           return Padding(
-            padding:
-                EdgeInsets.symmetric(horizontal: wide ? 10 : 8, vertical: 2),
-            child: Tooltip(
-                message: l10n.navMore,
-                child:
-                    Material(type: MaterialType.transparency, child: header)),
+            padding: EdgeInsets.fromLTRB(wide ? 22 : 16, 10, wide ? 22 : 16, 4),
+            child: wide
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(l10n.navMore.toUpperCase(),
+                        style: TextStyle(
+                            fontSize: 11,
+                            letterSpacing: 0.6,
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700)),
+                  )
+                : Divider(height: 1, color: scheme.outlineVariant),
           );
         }),
-        AnimatedSize(
-          duration: CvMotion.scaled(context, CvMotion.base),
-          curve: CvMotion.standard,
-          alignment: Alignment.topCenter,
-          child: open
-              ? Column(children: [
-                  for (final (i, outline, filled, label) in items)
-                    _buildNavItem(i, outline, filled, label),
-                ])
-              : const SizedBox(width: double.infinity),
-        ),
+        for (final (i, outline, filled, label) in items)
+          _buildNavItem(i, outline, filled, label),
       ],
     );
   }

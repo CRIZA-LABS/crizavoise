@@ -193,6 +193,8 @@ class _MyAppState extends ConsumerState<MyApp> {
     return MaterialApp(
       title: AppConfig.name,
       debugShowCheckedModeBanner: false,
+      scrollBehavior:
+          const MaterialScrollBehavior().copyWith(scrollbars: false),
       themeMode: themeMode,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
