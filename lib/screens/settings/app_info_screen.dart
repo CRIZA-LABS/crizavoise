@@ -56,7 +56,6 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen> {
         title: Text(l10n.appInfoTitle),
         backgroundColor:
             Theme.of(context).appBarTheme.backgroundColor ?? primaryColor,
-        foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
       ),

@@ -112,6 +112,7 @@ class AppShortcuts {
       ('Ctrl + F', l10n.shortcutAddProductDescription),
       ('Ctrl + M', l10n.shortcutAddCustomItemDescription),
       ('Ctrl + D', l10n.shortcutSaveDraft),
+      ('Ctrl + W', l10n.shortcutWhatsApp),
       ('Ctrl + N', l10n.shortcutNewRecord),
       ('Ctrl + O', l10n.shortcutPreviewPdfDescription),
       ('Ctrl + P', l10n.shortcutPrintPdfDescription),

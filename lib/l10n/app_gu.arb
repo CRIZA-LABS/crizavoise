@@ -460,5 +460,17 @@
   "keyStripEdit": "લાઇન બદલો",
   "keyStripItemInfo": "આઇટમ માહિતી",
   "shortcutSaveDraft": "બિલ: ડ્રાફ્ટ સેવ કરો",
-  "shortcutNewRecord": "યાદીઓ: નવો ગ્રાહક, પ્રોડક્ટ, બિલ…"
+  "shortcutNewRecord": "યાદીઓ: નવો ગ્રાહક, પ્રોડક્ટ, બિલ…",
+  "addonsNotInstalled": "ઇન્સ્ટોલ નથી",
+  "addonsSwitchOn": "ચાલુ કરો (CrizaVoise સાથે શરૂ થશે)",
+  "addonsSwitchOff": "બંધ કરો",
+  "shortcutWhatsApp": "બિલ: WhatsApp પર મોકલો",
+  "customWorkOnlineTitle": "ઓનલાઇન બિલિંગ સોફ્ટવેર",
+  "customWorkOnlineDescription": "વેબ પર તમારું બિલિંગ: કોઈ પણ બ્રાઉઝર, ફોન કે ઓફિસ PC પરથી, તમારા લોગિન અને ડોમેન સાથે.",
+  "customWorkCloudTitle": "ક્લાઉડ સેટઅપ અને સિંક",
+  "customWorkCloudDescription": "તમારો ડેટા ઓનલાઇન બેકઅપ અને સિંક, જેથી નવું કે બગડેલું PC થોડી મિનિટોમાં ફરી કામ કરે.",
+  "customWorkMultiPcTitle": "ઘણા કમ્પ્યુટર અને બ્રાન્ચ",
+  "customWorkMultiPcDescription": "ઘણા કાઉન્ટર કે દુકાનો એક જ પ્રોડક્ટ, સ્ટોક અને ગ્રાહકો પર બિલ બનાવે.",
+  "customWorkMigrationTitle": "તમારો ડેટા લાવો",
+  "customWorkMigrationDescription": "અમે Excel, Tally, Vyapar કે બીજી એપમાંથી તમારા પ્રોડક્ટ, ગ્રાહકો અને શરૂઆતની બાકી રકમ લાવીએ છીએ."
 }

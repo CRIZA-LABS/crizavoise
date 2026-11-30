@@ -12594,6 +12594,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lists: new customer, product, bill…'**
   String get shortcutNewRecord;
+
+  /// No description provided for @addonsNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get addonsNotInstalled;
+
+  /// No description provided for @addonsSwitchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on (starts with CrizaVoise)'**
+  String get addonsSwitchOn;
+
+  /// No description provided for @addonsSwitchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get addonsSwitchOff;
+
+  /// No description provided for @shortcutWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill: send on WhatsApp'**
+  String get shortcutWhatsApp;
+
+  /// No description provided for @customWorkOnlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online billing software'**
+  String get customWorkOnlineTitle;
+
+  /// No description provided for @customWorkOnlineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your billing on the web: open it from any browser, phone or office PC, with your own login and domain.'**
+  String get customWorkOnlineDescription;
+
+  /// No description provided for @customWorkCloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud setup and sync'**
+  String get customWorkCloudTitle;
+
+  /// No description provided for @customWorkCloudDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data backed up and kept in sync online, so a new or broken PC is back to work in minutes.'**
+  String get customWorkCloudDescription;
+
+  /// No description provided for @customWorkMultiPcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple computers and branches'**
+  String get customWorkMultiPcTitle;
+
+  /// No description provided for @customWorkMultiPcDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Several counters or shops billing into one shared set of products, stock and customers.'**
+  String get customWorkMultiPcDescription;
+
+  /// No description provided for @customWorkMigrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move your data in'**
+  String get customWorkMigrationTitle;
+
+  /// No description provided for @customWorkMigrationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We bring your products, customers and opening balances over from Excel, Tally, Vyapar or another app.'**
+  String get customWorkMigrationDescription;
 }
 
 class _AppLocalizationsDelegate

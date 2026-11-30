@@ -8,6 +8,7 @@ import 'package:crizavoise/common/constants.dart';
 import 'package:crizavoise/domain/invoice_calculator.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/services/speech_service.dart';
+import 'package:crizavoise/addons/addon_host.dart';
 import 'package:crizavoise/services/whatsapp_share_service.dart';
 import 'package:crizavoise/services/pdf/pdf_service.dart';
 import 'package:crizavoise/database/invoice_number_service.dart';
@@ -2324,7 +2325,7 @@ class _InvoiceManagementScreenV2State
     );
     if (!isWide) return menu;
     return Wrap(
-      spacing: 4,
+      spacing: 2,
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
@@ -2366,6 +2367,14 @@ class _InvoiceManagementScreenV2State
               CvSwatch.neutral,
               l10n.actionPrint,
               () => InvoicePdfServices.generatePDF(context, invoice)),
+          // Shown only while WhatsApp Link is linked: then the shop sends bills that way all day.
+          ValueListenableBuilder<bool>(
+            valueListenable: AddonHost.instance.whatsAppLinked,
+            builder: (context, linked, _) => linked
+                ? _buildActionButton(Icons.chat_outlined, CvSwatch.success,
+                    l10n.whatsAppShareAction, () => WhatsAppShareService.share(context, invoice))
+                : const SizedBox.shrink(),
+          ),
         ],
         menu,
       ],
@@ -2445,7 +2454,7 @@ class _InvoiceManagementScreenV2State
                     maxLines: 1, style: style)),
           const SizedBox(width: 12), // keeps OUTSTANDING clear of ACTIONS
           SizedBox(
-              width: isWide ? 256 : 48,
+              width: isWide ? 304 : 48,
               child: Text(l10n.invoiceMgmtColActions.toUpperCase(),
                   maxLines: 1, style: style)),
         ],
@@ -2682,7 +2691,7 @@ class _InvoiceManagementScreenV2State
             ),
           const SizedBox(width: 12),
           SizedBox(
-              width: isWide ? 256 : 48, child: _rowActionsV2(invoice, isWide)),
+              width: isWide ? 304 : 48, child: _rowActionsV2(invoice, isWide)),
         ],
       ),
     );
@@ -2917,9 +2926,6 @@ class _InvoiceManagementScreenV2State
         appBar: AppBar(
           title: Text(AppLocalizations.of(context)!
               .invoiceMgmtManagementTitle(widget.filterType)),
-          backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-              Theme.of(context).primaryColor,
-          foregroundColor: Colors.white,
           elevation: 0,
           centerTitle: false,
           actions: [..._headerBarV2(isWide), const SizedBox(width: 8)],

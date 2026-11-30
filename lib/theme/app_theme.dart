@@ -104,13 +104,18 @@ class AppTheme {
       focusColor: p.focus.withValues(alpha: 0.18),
       extensions: [CrizaTokens(palette: p)],
       appBarTheme: AppBarTheme(
-        // Ink bar in light mode (the icon's tile), raised surface in dark.
-        backgroundColor: isDark ? p.surface2 : CvBrand.ink,
-        foregroundColor: isDark ? p.text : CvBrand.paper,
+        // Headers follow the theme (owner, 2026-11-30: no black bars): the
+        // page surface with ink text, a hairline underneath, in both themes.
+        backgroundColor: p.surface1,
+        foregroundColor: p.text,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: text.titleLarge?.copyWith(color: isDark ? p.text : CvBrand.paper),
+        shape: Border(bottom: BorderSide(color: p.border)),
+        iconTheme: IconThemeData(color: p.text),
+        actionsIconTheme: IconThemeData(color: p.text),
+        titleTextStyle: text.titleLarge?.copyWith(color: p.text),
       ),
       // No scroll bars anywhere (owner 2026-11-30): pages still scroll with the
       // wheel, touchpad, arrow keys and Page Up/Down.

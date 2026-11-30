@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:crizavoise/services/backend_services.dart';
 import 'package:crizavoise/models/invoice.dart';
 import 'package:crizavoise/models/refund.dart';
+import 'package:crizavoise/addons/addon_host.dart';
 import 'package:crizavoise/services/pdf_service.dart';
+import 'package:crizavoise/services/whatsapp_share_service.dart';
 import 'package:crizavoise/services/thermal_printer_service_v1.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -228,9 +230,21 @@ class InvoicePdfServices {
           ),
         ),
         actions: [
+          // Linked WhatsApp: send this bill from its details too.
+          if (!invoice.isDraft)
+            ValueListenableBuilder<bool>(
+              valueListenable: AddonHost.instance.whatsAppLinked,
+              builder: (context, linked, _) => !linked
+                  ? const SizedBox.shrink()
+                  : TextButton.icon(
+                      onPressed: () => WhatsAppShareService.share(context, invoice),
+                      icon: const Icon(Icons.chat_outlined, size: 18),
+                      label: Text(AppLocalizations.of(context)!.whatsAppShareAction),
+                    ),
+            ),
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close')),
+              child: Text(MaterialLocalizations.of(context).closeButtonLabel)),
         ],
       ),
     );

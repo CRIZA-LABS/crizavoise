@@ -158,4 +158,48 @@ void main() {
     expect(saved!.isDraft, isTrue);
     expect(saved.items.map((i) => (i.product.id, i.quantity)).toList(), [('pA', 3.0)]);
   });
+
+  testWidgets('fast billing: after adding an item the cursor is back in the product search', (tester) async {
+    final c = product('pC', 'Product C');
+    final draft = (await tester.runAsync(() async {
+      await ProductService.insertProduct(c);
+      await InvoiceService.insertInvoice(Invoice(
+        id: '00000002',
+        customer: customer,
+        items: [InvoiceItem(product: c, quantity: 1)],
+        date: DateTime(2026, 1, 2),
+        type: 'Invoice',
+        isDraft: true,
+      ));
+      return InvoiceService.getInvoiceById('00000002');
+    }))!;
+    tester.view.physicalSize = const Size(1800, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sqliteRepositoryOverrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: CreateInvoiceScreenV2(invoiceToEdit: draft)),
+      ),
+    ));
+    await settle(tester);
+    final search = find.ancestor(of: find.byIcon(Icons.search), matching: find.byType(TextField)).first;
+    bool searchFocused() => tester
+        .widget<EditableText>(find.descendant(of: search, matching: find.byType(EditableText)))
+        .focusNode
+        .hasFocus;
+
+    await tester.tap(search);
+    await tester.enterText(search, 'Product C');
+    await settle(tester);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await waitFor(tester, find.widgetWithText(ElevatedButton, 'Add'));
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Add').first);
+    await settle(tester);
+    expect(quantities(tester).length, greaterThanOrEqualTo(1));
+    expect(searchFocused(), isTrue, reason: 'back in search for the next item');
+    await tester.pump(const Duration(seconds: 1)); // let the search box's close delay run out
+  });
 }

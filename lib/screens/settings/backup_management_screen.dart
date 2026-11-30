@@ -178,9 +178,6 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.backupManagementTitle),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-            Theme.of(context).primaryColor,
-        foregroundColor: Colors.white,
         actionsPadding: EdgeInsets.only(right: 50),
         actions: [
           IconButton(

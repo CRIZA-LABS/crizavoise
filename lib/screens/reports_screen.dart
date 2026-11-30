@@ -268,8 +268,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final currency = SupportedCurrencies.all.firstWhere((c) => c.code == code,
         orElse: () => SupportedCurrencies.all.first);
     final dateFormat = results[1] as DateFormatOption;
-    final hideCost = (results[2] as ProductColumnsConfig).purchasePriceAdminOnly &&
-        !widget.isAdmin;
+    final hideCost =
+        (results[2] as ProductColumnsConfig).purchasePriceAdminOnly &&
+            !widget.isAdmin;
     if (mounted) {
       setState(() {
         _hideCost = hideCost;
@@ -449,8 +450,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           if (!mounted) return;
           setState(() {
             _dailyReport = _cashUpi
-                ? ReportService.mergeDailyCashUpi(r[0] as List<DailyPoint>,
-                    r[2] as Map<String, CashDailyNet>)
+                ? ReportService.mergeDailyCashUpi(
+                    r[0] as List<DailyPoint>, r[2] as Map<String, CashDailyNet>)
                 : r[0] as List<DailyPoint>;
             _missingCostItemCount = r[1] as int;
             _dailyPage = 0;
@@ -819,7 +820,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       appBar: AppBar(
         backgroundColor:
             Theme.of(context).appBarTheme.backgroundColor ?? primary,
-        foregroundColor: Colors.white,
         elevation: 0,
         title: Text(AppLocalizations.of(context)!.navReports,
             style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -832,7 +832,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2))),
+                           strokeWidth: 2))),
             )
           else
             IconButton(
@@ -896,7 +896,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             _currencyScopeItem(_CurrencyScope.selected, primary),
             _currencyScopeItem(_CurrencyScope.all, primary),
           ],
-          if (_selectedIndex != 6 && _selectedIndex != 7 && _selectedIndex != 8) ...[
+          if (_selectedIndex != 6 &&
+              _selectedIndex != 7 &&
+              _selectedIndex != 8) ...[
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Divider(
@@ -1087,16 +1089,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     return SizedBox(
       width: double.infinity,
       child: Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(text,
-            style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface)),
-        if (trailing != null) trailing,
-      ],
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(text,
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface)),
+          if (trailing != null) trailing,
+        ],
       ),
     );
   }
@@ -1353,24 +1355,24 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                   const Color(0xFF7C3AED),
                                   Icons.trending_up)),
                           if (!_hideCost) ...[
-                          const SizedBox(width: 12),
-                          Expanded(
-                              child: _kpiCard(
-                                  l10n.reportsTotalProfitLabel,
-                                  _money(_kpi.profit),
-                                  _kpi.profit < 0
-                                      ? const Color(0xFFDC2626)
-                                      : const Color(0xFF16A34A),
-                                  Icons.savings_outlined)),
-                          const SizedBox(width: 12),
-                          Expanded(
-                              child: _kpiCard(
-                                  l10n.reportsRealizedProfitLabel,
-                                  _money(_kpi.realizedProfit),
-                                  _kpi.realizedProfit < 0
-                                      ? const Color(0xFFDC2626)
-                                      : const Color(0xFF16A34A),
-                                  Icons.payments_outlined)),
+                            const SizedBox(width: 12),
+                            Expanded(
+                                child: _kpiCard(
+                                    l10n.reportsTotalProfitLabel,
+                                    _money(_kpi.profit),
+                                    _kpi.profit < 0
+                                        ? const Color(0xFFDC2626)
+                                        : const Color(0xFF16A34A),
+                                    Icons.savings_outlined)),
+                            const SizedBox(width: 12),
+                            Expanded(
+                                child: _kpiCard(
+                                    l10n.reportsRealizedProfitLabel,
+                                    _money(_kpi.realizedProfit),
+                                    _kpi.realizedProfit < 0
+                                        ? const Color(0xFFDC2626)
+                                        : const Color(0xFF16A34A),
+                                    Icons.payments_outlined)),
                           ],
                         ],
                       ),
@@ -1391,30 +1393,35 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   children: [
                     _cardTitle(
                       l10n.reportsMonthlyRevenueTrendTitle,
-                      trailing: _hideCost ? null : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _exportBtn(l10n.reportsExportCsvLabel, () async {
-                            final csv = ReportService.exportTrendCsv(_trend);
-                            await _saveCsv(csv, 'revenue_report_$ts.csv');
-                          }),
-                          const SizedBox(width: 4),
-                          _exportBtn(l10n.customerMgmtExportPdfMenuLabel,
-                              () async {
-                            final (from, to) = _range;
-                            final bytes =
-                                await ReportService.exportRevenueReportPdf(
-                              _trend,
-                              _kpi,
-                              currencySymbol: _sym,
-                              showFooterBranding: _showFooterBranding,
-                              dateRangeLabel:
-                                  '${_formatDate(from)} – ${_formatDate(to)}  •  $_currencyScopeLabel',
-                            );
-                            await _savePdf(bytes, 'revenue_report_$ts.pdf');
-                          }),
-                        ],
-                      ),
+                      trailing: _hideCost
+                          ? null
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _exportBtn(l10n.reportsExportCsvLabel,
+                                    () async {
+                                  final csv =
+                                      ReportService.exportTrendCsv(_trend);
+                                  await _saveCsv(csv, 'revenue_report_$ts.csv');
+                                }),
+                                const SizedBox(width: 4),
+                                _exportBtn(l10n.customerMgmtExportPdfMenuLabel,
+                                    () async {
+                                  final (from, to) = _range;
+                                  final bytes = await ReportService
+                                      .exportRevenueReportPdf(
+                                    _trend,
+                                    _kpi,
+                                    currencySymbol: _sym,
+                                    showFooterBranding: _showFooterBranding,
+                                    dateRangeLabel:
+                                        '${_formatDate(from)} – ${_formatDate(to)}  •  $_currencyScopeLabel',
+                                  );
+                                  await _savePdf(
+                                      bytes, 'revenue_report_$ts.pdf');
+                                }),
+                              ],
+                            ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -1444,9 +1451,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           _legend(const Color(0xFF22C55E),
                               l10n.dashboardCollectedLabel),
                           if (!_hideCost) ...[
-                          const SizedBox(width: 24),
-                          _legend(
-                              const Color(0xFF7C3AED), l10n.reportsProfitLabel),
+                            const SizedBox(width: 24),
+                            _legend(const Color(0xFF7C3AED),
+                                l10n.reportsProfitLabel),
                           ],
                         ],
                       ),
@@ -1487,8 +1494,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       child: Row(
         children: [
           Expanded(flex: 2, child: _TableHead(l10n.reportsMonthColumnLabel)),
-          Expanded(
-              flex: 1, child: _TableHead(l10n.navInvoices, right: true)),
+          Expanded(flex: 1, child: _TableHead(l10n.navInvoices, right: true)),
           Expanded(
               flex: 2, child: _TableHead(l10n.reportsBilledLabel, right: true)),
           Expanded(
@@ -1498,15 +1504,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               flex: 2,
               child: _TableHead(l10n.dashboardOutstandingLabel, right: true)),
           if (!_hideCost) ...[
-          Expanded(
-              flex: 2,
-              child: _TableHead(l10n.reportsCogsColumnLabel, right: true)),
-          Expanded(
-              flex: 2,
-              child: _TableHead(l10n.reportsProfitLabel, right: true)),
-          Expanded(
-              flex: 1,
-              child: _TableHead(l10n.reportsMarginColumnLabel, right: true)),
+            Expanded(
+                flex: 2,
+                child: _TableHead(l10n.reportsCogsColumnLabel, right: true)),
+            Expanded(
+                flex: 2,
+                child: _TableHead(l10n.reportsProfitLabel, right: true)),
+            Expanded(
+                flex: 1,
+                child: _TableHead(l10n.reportsMarginColumnLabel, right: true)),
           ],
         ],
       ),
@@ -1522,8 +1528,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             style: TextStyle(
                 fontSize: 13,
                 fontWeight: weight,
-                color: color ??
-                    Theme.of(context).colorScheme.onSurfaceVariant)),
+                color:
+                    color ?? Theme.of(context).colorScheme.onSurfaceVariant)),
       );
 
   Widget _revenueRow(MonthlyPoint p) {
@@ -1547,13 +1553,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           _revenueCell(_money(p.collected)),
           _revenueCell(_money(p.outstanding)),
           if (!_hideCost) ...[
-          _revenueCell(_money(p.cogs)),
-          _revenueCell(_money(p.profit),
-              color: p.profit < 0
-                  ? const Color(0xFFDC2626)
-                  : const Color(0xFF16A34A),
-              weight: FontWeight.w600),
-          _revenueCell('${p.marginPercent.toStringAsFixed(0)}%', flex: 1),
+            _revenueCell(_money(p.cogs)),
+            _revenueCell(_money(p.profit),
+                color: p.profit < 0
+                    ? const Color(0xFFDC2626)
+                    : const Color(0xFF16A34A),
+                weight: FontWeight.w600),
+            _revenueCell('${p.marginPercent.toStringAsFixed(0)}%', flex: 1),
           ],
         ],
       ),
@@ -1591,14 +1597,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           _revenueCell(_money(collected), weight: FontWeight.w700),
           _revenueCell(_money(outstanding), weight: FontWeight.w700),
           if (!_hideCost) ...[
-          _revenueCell(_money(cogs), weight: FontWeight.w700),
-          _revenueCell(_money(profit),
-              weight: FontWeight.w700,
-              color: profit < 0
-                  ? const Color(0xFFDC2626)
-                  : const Color(0xFF16A34A)),
-          _revenueCell('${margin.toStringAsFixed(0)}%',
-              flex: 1, weight: FontWeight.w700),
+            _revenueCell(_money(cogs), weight: FontWeight.w700),
+            _revenueCell(_money(profit),
+                weight: FontWeight.w700,
+                color: profit < 0
+                    ? const Color(0xFFDC2626)
+                    : const Color(0xFF16A34A)),
+            _revenueCell('${margin.toStringAsFixed(0)}%',
+                flex: 1, weight: FontWeight.w700),
           ],
         ],
       ),
@@ -1664,12 +1670,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
           ),
           if (!_hideCost)
-          BarChartRodData(
-            toY: e.value.profit,
-            color: const Color(0xFF7C3AED),
-            width: 8,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-          ),
+            BarChartRodData(
+              toY: e.value.profit,
+              color: const Color(0xFF7C3AED),
+              width: 8,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(4)),
+            ),
         ],
       );
     }).toList();
@@ -1843,8 +1850,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 final csv = ReportService
                                     .exportAgedReceivableSummaryCsv(
                                         _agedSummary);
-                                await _saveCsv(
-                                    csv, 'ar_aging_summary_$ts.csv');
+                                await _saveCsv(csv, 'ar_aging_summary_$ts.csv');
                               }),
                               const SizedBox(width: 4),
                               _exportBtn(l10n.customerMgmtExportPdfMenuLabel,
@@ -1895,8 +1901,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             _exportBtn(l10n.reportsExportCsvLabel, () async {
                               final csv =
                                   ReportService.exportAgedReceivablesCsv(_aged);
-                              await _saveCsv(
-                                  csv, 'aged_receivables_$ts.csv');
+                              await _saveCsv(csv, 'aged_receivables_$ts.csv');
                             }),
                             const SizedBox(width: 4),
                             _exportBtn(l10n.customerMgmtExportPdfMenuLabel,
@@ -2160,15 +2165,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
   }
 
-  Widget _agedMoneyCell(double v, {Color? color, FontWeight? weight}) => Expanded(
+  Widget _agedMoneyCell(double v, {Color? color, FontWeight? weight}) =>
+      Expanded(
         flex: 2,
         child: Text(v == 0 ? '—' : _money(v),
             textAlign: TextAlign.right,
             style: TextStyle(
                 fontSize: 13,
                 fontWeight: weight,
-                color: color ??
-                    Theme.of(context).colorScheme.onSurfaceVariant)),
+                color:
+                    color ?? Theme.of(context).colorScheme.onSurfaceVariant)),
       );
 
   Widget _agedSummaryRow(AgedReceivableSummaryRow r) {
@@ -2397,8 +2403,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           Expanded(flex: 2, child: _TableHead(l10n.fieldTaxRateLabel)),
           Expanded(
               flex: 3,
-              child:
-                  _TableHead(l10n.reportsTaxableAmountLabel, right: true)),
+              child: _TableHead(l10n.reportsTaxableAmountLabel, right: true)),
           Expanded(
               flex: 3,
               child: _TableHead(l10n.reportsTaxCollectedLabel, right: true)),
@@ -2415,9 +2420,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Widget _taxRow(TaxBucket b, double total) {
     final share =
         total == 0 ? '0' : (b.taxCollected / total * 100).toStringAsFixed(1);
-    final rateStr = b.rate % 1 == 0
-        ? b.rate.toStringAsFixed(0)
-        : b.rate.toStringAsFixed(1);
+    final rateStr =
+        b.rate % 1 == 0 ? b.rate.toStringAsFixed(0) : b.rate.toStringAsFixed(1);
     return Container(
       decoration: BoxDecoration(
         border: Border(
@@ -2440,8 +2444,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   textAlign: TextAlign.right,
                   style: TextStyle(
                       fontSize: 14,
-                      color:
-                          Theme.of(context).colorScheme.onSurfaceVariant))),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 3,
               child: Text(_money(b.taxCollected),
@@ -2456,8 +2459,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   textAlign: TextAlign.right,
                   style: TextStyle(
                       fontSize: 14,
-                      color:
-                          Theme.of(context).colorScheme.onSurfaceVariant))),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text('$share%',
@@ -2665,7 +2667,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 child: Container(
                                   height: 20,
                                   decoration: BoxDecoration(
-                                    color: Theme.of(context).colorScheme.primary,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                 ),
@@ -3160,64 +3163,73 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                               .reportsProfitLabel
                                           : AppLocalizations.of(context)!
                                               .reportsNavRevenueLabel),
-                              trailing: _hideCost ? null : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  TextButton.icon(
-                                    onPressed: () {
-                                      if (!mounted) return;
-                                      setState(() => _rankProductsByProfit =
-                                          !_rankProductsByProfit);
-                                      _loadTab(4);
-                                    },
-                                    icon: Icon(
-                                        _rankProductsByProfit
-                                            ? Icons.trending_up
-                                            : Icons.payments_outlined,
-                                        size: 16),
-                                    label: Text(
-                                        _rankProductsByProfit
-                                            ? AppLocalizations.of(context)!
-                                                .reportsRankByProfitLabel
-                                            : AppLocalizations.of(context)!
-                                                .reportsRankByRevenueLabel,
-                                        style: const TextStyle(fontSize: 12)),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 6),
+                              trailing: _hideCost
+                                  ? null
+                                  : Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        TextButton.icon(
+                                          onPressed: () {
+                                            if (!mounted) return;
+                                            setState(() =>
+                                                _rankProductsByProfit =
+                                                    !_rankProductsByProfit);
+                                            _loadTab(4);
+                                          },
+                                          icon: Icon(
+                                              _rankProductsByProfit
+                                                  ? Icons.trending_up
+                                                  : Icons.payments_outlined,
+                                              size: 16),
+                                          label: Text(
+                                              _rankProductsByProfit
+                                                  ? AppLocalizations.of(
+                                                          context)!
+                                                      .reportsRankByProfitLabel
+                                                  : AppLocalizations.of(
+                                                          context)!
+                                                      .reportsRankByRevenueLabel,
+                                              style: const TextStyle(
+                                                  fontSize: 12)),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 6),
+                                          ),
+                                        ),
+                                        _exportBtn(
+                                            AppLocalizations.of(context)!
+                                                .reportsExportCsvLabel,
+                                            () async {
+                                          final csv = ReportService
+                                              .exportTopProductsCsv(
+                                                  _topProducts);
+                                          await _saveCsv(
+                                              csv, 'top_products_$ts.csv');
+                                        }),
+                                        const SizedBox(width: 4),
+                                        _exportBtn(
+                                            AppLocalizations.of(context)!
+                                                .customerMgmtExportPdfMenuLabel,
+                                            () async {
+                                          final (from, to) = _range;
+                                          final bytes = await ReportService
+                                              .exportTopProductsPdf(
+                                            _topProducts,
+                                            currencySymbol: _sym,
+                                            rankByProfit: _rankProductsByProfit,
+                                            showFooterBranding:
+                                                _showFooterBranding,
+                                            dateRangeLabel:
+                                                '${_formatDate(from)} – ${_formatDate(to)}  •  $_currencyScopeLabel',
+                                          );
+                                          await _savePdf(
+                                              bytes, 'top_products_$ts.pdf');
+                                        }),
+                                      ],
                                     ),
-                                  ),
-                                  _exportBtn(
-                                      AppLocalizations.of(context)!
-                                          .reportsExportCsvLabel, () async {
-                                    final csv =
-                                        ReportService.exportTopProductsCsv(
-                                            _topProducts);
-                                    await _saveCsv(csv, 'top_products_$ts.csv');
-                                  }),
-                                  const SizedBox(width: 4),
-                                  _exportBtn(
-                                      AppLocalizations.of(context)!
-                                          .customerMgmtExportPdfMenuLabel,
-                                      () async {
-                                    final (from, to) = _range;
-                                    final bytes = await ReportService
-                                        .exportTopProductsPdf(
-                                      _topProducts,
-                                      currencySymbol: _sym,
-                                      rankByProfit: _rankProductsByProfit,
-                                      showFooterBranding: _showFooterBranding,
-                                      dateRangeLabel:
-                                          '${_formatDate(from)} – ${_formatDate(to)}  •  $_currencyScopeLabel',
-                                    );
-                                    await _savePdf(
-                                        bytes, 'top_products_$ts.pdf');
-                                  }),
-                                ],
-                              ),
                             ),
                           ),
                           if (!_hideCost && _missingCostItemCount > 0)
@@ -3361,11 +3373,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: _TableHead(l10n.reportsDiscountGivenColumnLabel,
                   right: true)),
           if (!_hideCost) ...[
-          Expanded(
-              flex: 2, child: _TableHead(l10n.reportsProfitLabel, right: true)),
-          Expanded(
-              flex: 1,
-              child: _TableHead(l10n.reportsMarginColumnLabel, right: true)),
+            Expanded(
+                flex: 2,
+                child: _TableHead(l10n.reportsProfitLabel, right: true)),
+            Expanded(
+                flex: 1,
+                child: _TableHead(l10n.reportsMarginColumnLabel, right: true)),
           ],
         ],
       ),
@@ -3417,23 +3430,24 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       fontSize: 13,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           if (!_hideCost) ...[
-          Expanded(
-              flex: 2,
-              child: Text(_money(p.profit),
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: p.profit < 0
-                          ? const Color(0xFFDC2626)
-                          : const Color(0xFF16A34A)))),
-          Expanded(
-              flex: 1,
-              child: Text('${p.marginPercent.toStringAsFixed(0)}%',
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                      fontSize: 13,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant))),
+            Expanded(
+                flex: 2,
+                child: Text(_money(p.profit),
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: p.profit < 0
+                            ? const Color(0xFFDC2626)
+                            : const Color(0xFF16A34A)))),
+            Expanded(
+                flex: 1,
+                child: Text('${p.marginPercent.toStringAsFixed(0)}%',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                        fontSize: 13,
+                        color:
+                            Theme.of(context).colorScheme.onSurfaceVariant))),
           ],
         ],
       ),
@@ -3458,8 +3472,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              AppLocalizations.of(context)!.reportsInventoryExcludedBannerMessage(
-                  _inventorySummary.excludedCount),
+              AppLocalizations.of(context)!
+                  .reportsInventoryExcludedBannerMessage(
+                      _inventorySummary.excludedCount),
               style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)),
             ),
           ),
@@ -3528,7 +3543,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           Expanded(
                               child: _kpiCard(
                                   l10n.reportsInventoryProductCountLabel,
-                                  _fmtInt.format(_inventorySummary.productCount),
+                                  _fmtInt
+                                      .format(_inventorySummary.productCount),
                                   const Color(0xFF334155),
                                   Icons.category_outlined)),
                         ],
@@ -3558,10 +3574,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                               final rows = await ref
                                   .read(reportRepositoryProvider)
                                   .getInventoryValuationRows(limit: null);
-                              final csv = ReportService
-                                  .exportInventoryValuationCsv(
+                              final csv =
+                                  ReportService.exportInventoryValuationCsv(
                                       rows, _inventorySummary);
-                              await _saveCsv(csv, 'inventory_valuation_$ts.csv');
+                              await _saveCsv(
+                                  csv, 'inventory_valuation_$ts.csv');
                             }),
                             const SizedBox(width: 4),
                             _exportBtn(l10n.customerMgmtExportPdfMenuLabel,
@@ -3576,7 +3593,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 currencySymbol: _sym,
                                 showFooterBranding: _showFooterBranding,
                               );
-                              await _savePdf(bytes, 'inventory_valuation_$ts.pdf');
+                              await _savePdf(
+                                  bytes, 'inventory_valuation_$ts.pdf');
                             }),
                           ],
                         ),
@@ -3628,11 +3646,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       child: Row(
         children: [
           Expanded(
-              flex: 4, child: _TableHead(l10n.reportsInventoryProductColumnLabel)),
+              flex: 4,
+              child: _TableHead(l10n.reportsInventoryProductColumnLabel)),
           Expanded(
               flex: 2,
-              child:
-                  _TableHead(l10n.reportsInventoryStockColumnLabel, right: true)),
+              child: _TableHead(l10n.reportsInventoryStockColumnLabel,
+                  right: true)),
           Expanded(
               flex: 2,
               child: _TableHead(l10n.reportsInventoryPurchasePriceColumnLabel,
@@ -3729,36 +3748,39 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
                             child: _cardTitle(
                               l10n.reportsDailySalesProfitTitle,
-                              trailing: _hideCost ? null : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _exportBtn(l10n.reportsExportCsvLabel,
-                                      () async {
-                                    final csv =
-                                        ReportService.exportDailyReportCsv(
+                              trailing: _hideCost
+                                  ? null
+                                  : Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        _exportBtn(l10n.reportsExportCsvLabel,
+                                            () async {
+                                          final csv = ReportService
+                                              .exportDailyReportCsv(_dailyLines,
+                                                  cashUpi: _cashUpi);
+                                          await _saveCsv(
+                                              csv, 'daily_report_$ts.csv');
+                                        }),
+                                        const SizedBox(width: 4),
+                                        _exportBtn(
+                                            l10n.customerMgmtExportPdfMenuLabel,
+                                            () async {
+                                          final (from, to) = _dailyRange;
+                                          final bytes = await ReportService
+                                              .exportDailyReportPdf(
                                             _dailyLines,
-                                            cashUpi: _cashUpi);
-                                    await _saveCsv(csv, 'daily_report_$ts.csv');
-                                  }),
-                                  const SizedBox(width: 4),
-                                  _exportBtn(
-                                      l10n.customerMgmtExportPdfMenuLabel,
-                                      () async {
-                                    final (from, to) = _dailyRange;
-                                    final bytes = await ReportService
-                                        .exportDailyReportPdf(
-                                      _dailyLines,
-                                      currencySymbol: _sym,
-                                      showFooterBranding: _showFooterBranding,
-                                      dateRangeLabel:
-                                          '${_formatDate(from)} – ${_formatDate(to)}  •  $_currencyScopeLabel',
-                                      cashUpi: _cashUpi,
-                                    );
-                                    await _savePdf(
-                                        bytes, 'daily_report_$ts.pdf');
-                                  }),
-                                ],
-                              ),
+                                            currencySymbol: _sym,
+                                            showFooterBranding:
+                                                _showFooterBranding,
+                                            dateRangeLabel:
+                                                '${_formatDate(from)} – ${_formatDate(to)}  •  $_currencyScopeLabel',
+                                            cashUpi: _cashUpi,
+                                          );
+                                          await _savePdf(
+                                              bytes, 'daily_report_$ts.pdf');
+                                        }),
+                                      ],
+                                    ),
                             ),
                           ),
                           _rangeModeSelector(
@@ -3805,11 +3827,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 runSpacing: 8,
                                 children: [
                                   for (final (v, label) in [
-                                    (_DailyView.all,
-                                        l10n.invoiceMgmtStatusAllLabel),
+                                    (
+                                      _DailyView.all,
+                                      l10n.invoiceMgmtStatusAllLabel
+                                    ),
                                     (_DailyView.invoices, l10n.navInvoices),
-                                    (_DailyView.exchanges,
-                                        l10n.reportsTransactionsLabel),
+                                    (
+                                      _DailyView.exchanges,
+                                      l10n.reportsTransactionsLabel
+                                    ),
                                   ])
                                     _rangeModeChip(label, _dailyView == v, () {
                                       if (!mounted) return;
@@ -3981,22 +4007,23 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               flex: 2,
               child: _TableHead(l10n.reportsSalesColumnLabel, right: true)),
           if (!_hideCost) ...[
-          Expanded(
-              flex: 2,
-              child: _TableHead(l10n.reportsCogsColumnLabel, right: true)),
-          Expanded(
-              flex: 2, child: _TableHead(l10n.reportsProfitLabel, right: true)),
-          Expanded(
-              flex: 1,
-              child: _TableHead(l10n.reportsMarginColumnLabel, right: true)),
+            Expanded(
+                flex: 2,
+                child: _TableHead(l10n.reportsCogsColumnLabel, right: true)),
+            Expanded(
+                flex: 2,
+                child: _TableHead(l10n.reportsProfitLabel, right: true)),
+            Expanded(
+                flex: 1,
+                child: _TableHead(l10n.reportsMarginColumnLabel, right: true)),
           ],
           if (_cashUpi) ...[
-          Expanded(
-              flex: 2,
-              child: _TableHead(l10n.cashExchangeCashLabel, right: true)),
-          Expanded(
-              flex: 2,
-              child: _TableHead(l10n.cashExchangeUpiBankLabel, right: true)),
+            Expanded(
+                flex: 2,
+                child: _TableHead(l10n.cashExchangeCashLabel, right: true)),
+            Expanded(
+                flex: 2,
+                child: _TableHead(l10n.cashExchangeUpiBankLabel, right: true)),
           ],
         ],
       ),
@@ -4042,12 +4069,18 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               const SizedBox(height: 8),
             ],
             row([
-              _kpiCard(l10n.reportsSalesColumnLabel, _money(sum((d) => d.billed)),
-                  Theme.of(context).primaryColor, Icons.receipt_long,
+              _kpiCard(
+                  l10n.reportsSalesColumnLabel,
+                  _money(sum((d) => d.billed)),
+                  Theme.of(context).primaryColor,
+                  Icons.receipt_long,
                   outlined: true),
               if (!_hideCost) ...[
-                _kpiCard(l10n.reportsCogsColumnLabel, _money(sum((d) => d.cogs)),
-                    const Color(0xFFEA580C), Icons.inventory_2_outlined,
+                _kpiCard(
+                    l10n.reportsCogsColumnLabel,
+                    _money(sum((d) => d.cogs)),
+                    const Color(0xFFEA580C),
+                    Icons.inventory_2_outlined,
                     outlined: true),
                 _kpiCard(
                     _cashUpi
@@ -4183,7 +4216,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               cell(1, ex ? '—' : '${d.marginPercent.toStringAsFixed(0)}%'),
             ],
             if (_cashUpi)
-              for (final v in ex ? [d.cash, d.upiBank] : [d.paidCash, d.paidUpi])
+              for (final v
+                  in ex ? [d.cash, d.upiBank] : [d.paidCash, d.paidUpi])
                 cell(2, _money(v), color: signed(v), bold: true),
           ],
         ),
@@ -4444,10 +4478,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               _exportBtn(l10n.reportsExportCsvLabel, () async {
-                                final csv = ReportService
-                                    .exportInvoiceStatusCsv(filtered);
-                                await _saveCsv(
-                                    csv, 'invoice_status_$ts.csv');
+                                final csv =
+                                    ReportService.exportInvoiceStatusCsv(
+                                        filtered);
+                                await _saveCsv(csv, 'invoice_status_$ts.csv');
                               }),
                               const SizedBox(width: 4),
                               _exportBtn(l10n.customerMgmtExportPdfMenuLabel,
@@ -4463,16 +4497,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                   _InvoiceFilter.overdue =>
                                     l10n.dashboardOverdueSectionTitle,
                                 };
-                                final bytes = await ReportService
-                                    .exportInvoiceStatusPdf(
+                                final bytes =
+                                    await ReportService.exportInvoiceStatusPdf(
                                   filtered,
                                   currencySymbol: _sym,
                                   showFooterBranding: _showFooterBranding,
                                   dateRangeLabel:
                                       '$_invoiceStatusRangeLabel  •  $filterName  •  $_currencyScopeLabel',
                                 );
-                                await _savePdf(
-                                    bytes, 'invoice_status_$ts.pdf');
+                                await _savePdf(bytes, 'invoice_status_$ts.pdf');
                               }),
                             ],
                           ),

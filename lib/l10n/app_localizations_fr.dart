@@ -7509,4 +7509,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shortcutNewRecord => 'Lists: new customer, product, bill…';
+
+  @override
+  String get addonsNotInstalled => 'Not installed';
+
+  @override
+  String get addonsSwitchOn => 'Turn on (starts with CrizaVoise)';
+
+  @override
+  String get addonsSwitchOff => 'Turn off';
+
+  @override
+  String get shortcutWhatsApp => 'Bill: send on WhatsApp';
+
+  @override
+  String get customWorkOnlineTitle => 'Online billing software';
+
+  @override
+  String get customWorkOnlineDescription =>
+      'Your billing on the web: open it from any browser, phone or office PC, with your own login and domain.';
+
+  @override
+  String get customWorkCloudTitle => 'Cloud setup and sync';
+
+  @override
+  String get customWorkCloudDescription =>
+      'Your data backed up and kept in sync online, so a new or broken PC is back to work in minutes.';
+
+  @override
+  String get customWorkMultiPcTitle => 'Multiple computers and branches';
+
+  @override
+  String get customWorkMultiPcDescription =>
+      'Several counters or shops billing into one shared set of products, stock and customers.';
+
+  @override
+  String get customWorkMigrationTitle => 'Move your data in';
+
+  @override
+  String get customWorkMigrationDescription =>
+      'We bring your products, customers and opening balances over from Excel, Tally, Vyapar or another app.';
 }

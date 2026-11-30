@@ -30,7 +30,9 @@ class StoreFile {
 class StoreAddon {
   final String id, name, version, description, notice, price, runtime;
   final StoreFile? file; // for this computer's platform; null = not available here
-  StoreAddon(this.id, this.name, this.version, this.description, this.notice, this.price, this.runtime, this.file);
+  final int order; // place in the store list (lower first), same number as in the add-on's addon.json
+  StoreAddon(this.id, this.name, this.version, this.description, this.notice, this.price, this.runtime, this.file,
+      [this.order = 999]);
 }
 
 class StoreCatalog {
@@ -177,6 +179,7 @@ class AddonStore {
               a['price'] as String? ?? '',
               a['runtime'] as String? ?? 'node',
               StoreFile.fromJson((a['files'] as Map?)?[platform]),
+              (a['order'] as num?)?.toInt() ?? 999,
             ),
       ],
     );

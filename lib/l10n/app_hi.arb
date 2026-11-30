@@ -1911,5 +1911,17 @@
   "keyStripEdit": "लाइन बदलें",
   "keyStripItemInfo": "आइटम जानकारी",
   "shortcutSaveDraft": "बिल: ड्राफ़्ट सेव करें",
-  "shortcutNewRecord": "सूचियाँ: नया ग्राहक, प्रोडक्ट, बिल…"
+  "shortcutNewRecord": "सूचियाँ: नया ग्राहक, प्रोडक्ट, बिल…",
+  "addonsNotInstalled": "इंस्टॉल नहीं है",
+  "addonsSwitchOn": "चालू करें (CrizaVoise के साथ शुरू होगा)",
+  "addonsSwitchOff": "बंद करें",
+  "shortcutWhatsApp": "बिल: WhatsApp पर भेजें",
+  "customWorkOnlineTitle": "ऑनलाइन बिलिंग सॉफ़्टवेयर",
+  "customWorkOnlineDescription": "वेब पर आपकी बिलिंग: किसी भी ब्राउज़र, फ़ोन या ऑफ़िस PC से, अपने लॉगिन और डोमेन के साथ।",
+  "customWorkCloudTitle": "क्लाउड सेटअप और सिंक",
+  "customWorkCloudDescription": "आपका डेटा ऑनलाइन बैकअप और सिंक, ताकि नया या खराब PC कुछ मिनटों में फिर से काम करे।",
+  "customWorkMultiPcTitle": "कई कंप्यूटर और ब्रांच",
+  "customWorkMultiPcDescription": "कई काउंटर या दुकानें एक ही प्रोडक्ट, स्टॉक और ग्राहकों पर बिल बनाएँ।",
+  "customWorkMigrationTitle": "अपना डेटा लाएँ",
+  "customWorkMigrationDescription": "हम Excel, Tally, Vyapar या दूसरे ऐप से आपके प्रोडक्ट, ग्राहक और शुरुआती बैलेंस लाते हैं।"
 }

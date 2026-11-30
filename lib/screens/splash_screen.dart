@@ -76,7 +76,8 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (ctx) => TermsAcceptanceScreen(onAccepted: () => toLogin(ctx)),
+          builder: (ctx) =>
+              TermsAcceptanceScreen(onAccepted: () => toLogin(ctx)),
         ),
       );
     }
@@ -100,8 +101,11 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SvgPicture.asset(BrandAssets.markFor(Theme.of(context).brightness),
-                  width: 96, height: 96, semanticsLabel: AppConfig.name),
+              SvgPicture.asset(
+                  BrandAssets.markFor(Theme.of(context).brightness),
+                  width: 96,
+                  height: 96,
+                  semanticsLabel: AppConfig.name),
               const SizedBox(height: CvSpace.lg),
               Image.asset(
                 isDark ? BrandAssets.lockupDark : BrandAssets.lockupLight,

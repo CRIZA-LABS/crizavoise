@@ -102,6 +102,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   // Purchase Bills + Suppliers hidden for this user (Settings → Accessibility).
   bool get _purchaseBillsLocked =>
       _purchaseBillsAdminOnly && !_currentUser.isAdmin();
+
   /// null = automatic: wide on windows from 1200 px, icons only below, so
   /// small laptops keep room for the bill. The toggle sets it for good.
   bool? _sidebarChoice;
@@ -1169,32 +1170,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   /// Custom-work card to mark on the Add-ons screen (set by Settings links).
   int? _customWorkHighlight;
 
-  /// "More": the secondary destinations, always shown (no dropdown; the
-  /// sidebar has room). A small label heads them, or a thin rule when the
-  /// sidebar shows icons only.
+  /// The secondary destinations, always shown (no dropdown, no label).
   Widget _buildMoreGroup(List<(int, IconData, IconData, String)> items) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
+    // No "MORE" label (owner, 2026-11-30): the secondary items follow the
+    // main ones after a little space.
     return Column(
       children: [
-        LayoutBuilder(builder: (context, constraints) {
-          final wide = constraints.maxWidth > 110;
-          return Padding(
-            padding: EdgeInsets.fromLTRB(wide ? 22 : 16, 10, wide ? 22 : 16, 4),
-            child: wide
-                ? Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(l10n.navMore.toUpperCase(),
-                        style: TextStyle(
-                            fontSize: 11,
-                            letterSpacing: 0.6,
-                            color: scheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700)),
-                  )
-                : Divider(height: 1, color: scheme.outlineVariant),
-          );
-        }),
+        const SizedBox(height: 10),
         for (final (i, outline, filled, label) in items)
           _buildNavItem(i, outline, filled, label),
       ],
@@ -1728,9 +1711,6 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           : Colors.grey[50],
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.dashboardOverviewTitle),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-            Theme.of(context).primaryColor,
-        foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
         actions: [

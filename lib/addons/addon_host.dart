@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -21,8 +22,12 @@ class AddonManifest {
   /// Raw `actions` from addon.json (see addon_actions.dart).
   final List<Object?> actions;
 
+  /// Place in the Add-ons list (`store.order` in addon.json, lower first), so the list has one order from the
+  /// first frame, before the store catalog arrives.
+  final int order;
+
   AddonManifest._(this.id, this.name, this.version, this.description, this.notice, this.protocol,
-      this.entry, this.dir, this.actions);
+      this.entry, this.dir, this.actions, this.order);
 
   static AddonManifest? read(Directory dir) {
     try {
@@ -39,6 +44,7 @@ class AddonManifest {
         entry,
         dir,
         (j['actions'] as List?) ?? const [],
+        ((j['store'] as Map?)?['order'] as num?)?.toInt() ?? 999,
       );
     } catch (_) {
       return null;
@@ -183,6 +189,22 @@ class AddonHost {
         if (await autoStart(m.id)) await start(m);
       }
     } catch (_) {}
+    _watchWhatsApp();
+  }
+
+  /// True while WhatsApp Link runs and is linked to a phone. Screens show their WhatsApp send buttons only then
+  /// (owner, 2026-11-30: a shop that linked WhatsApp sends bills that way all day).
+  final ValueNotifier<bool> whatsAppLinked = ValueNotifier(false);
+  Timer? _waWatch;
+
+  void _watchWhatsApp() {
+    _waWatch?.cancel();
+    Future<void> check() async {
+      whatsAppLinked.value = isRunning(whatsAppLink) && (await status(whatsAppLink)).isReady;
+    }
+
+    check();
+    _waWatch = Timer.periodic(const Duration(seconds: 20), (_) => check());
   }
 
   bool isRunning(String id) => _running.containsKey(id);
@@ -316,15 +338,21 @@ class AddonHost {
 
   Future<AddonStatus> status(String id) async {
     final r = _running[id];
-    if (r == null) return AddonStatus.stopped;
+    if (r == null) {
+      if (id == whatsAppLink) whatsAppLinked.value = false;
+      return AddonStatus.stopped;
+    }
     try {
       final res = await http
           .get(Uri.parse('http://127.0.0.1:${r.port}/v1/status'), headers: _auth(r))
           .timeout(const Duration(seconds: 4));
       final j = jsonDecode(res.body) as Map<String, dynamic>;
-      return AddonStatus(j['state'] as String? ?? 'error',
+      final st = AddonStatus(j['state'] as String? ?? 'error',
           qr: j['qr'] as String?, me: j['me'] as String?, error: j['error'] as String?);
+      if (id == whatsAppLink) whatsAppLinked.value = st.isReady;
+      return st;
     } catch (_) {
+      if (id == whatsAppLink) whatsAppLinked.value = false;
       return const AddonStatus('error', error: 'no_answer');
     }
   }

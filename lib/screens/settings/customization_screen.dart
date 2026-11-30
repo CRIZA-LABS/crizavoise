@@ -28,6 +28,15 @@ class CustomWorkSection extends StatelessWidget {
           l10n.customizationWhiteLabelDescription),
       (Icons.category_rounded, l10n.customizationIndustryBuildTitle,
           l10n.customizationIndustryBuildDescription),
+      // Larger setups, made to order (owner, 2026-11-30).
+      (Icons.language_rounded, l10n.customWorkOnlineTitle,
+          l10n.customWorkOnlineDescription),
+      (Icons.cloud_sync_rounded, l10n.customWorkCloudTitle,
+          l10n.customWorkCloudDescription),
+      (Icons.devices_rounded, l10n.customWorkMultiPcTitle,
+          l10n.customWorkMultiPcDescription),
+      (Icons.move_down_rounded, l10n.customWorkMigrationTitle,
+          l10n.customWorkMigrationDescription),
     ];
 
     Future<void> request(String topic) async {

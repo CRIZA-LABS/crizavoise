@@ -65,12 +65,19 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
   (DateTime?, DateTime?) get _range {
     final now = DateTime.now();
     return switch (_period) {
-      _Period.today =>
-        (_fromSetup(DateTime(now.year, now.month, now.day)), _endOfDay(now)),
-      _Period.month => (_fromSetup(DateTime(now.year, now.month)), _endOfDay(now)),
+      _Period.today => (
+          _fromSetup(DateTime(now.year, now.month, now.day)),
+          _endOfDay(now)
+        ),
+      _Period.month => (
+          _fromSetup(DateTime(now.year, now.month)),
+          _endOfDay(now)
+        ),
       _Period.all => (null, null),
-      _Period.custom =>
-        (_fromSetup(_customRange!.start), _endOfDay(_customRange!.end)),
+      _Period.custom => (
+          _fromSetup(_customRange!.start),
+          _endOfDay(_customRange!.end)
+        ),
     };
   }
 
@@ -86,7 +93,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
       ref.read(settingsRepositoryProvider).getCurrency(),
       repo.getBalances(),
       repo.getOpening(),
-      repo.getPeriodTotals(DateTime(now.year, now.month, now.day), _endOfDay(now)),
+      repo.getPeriodTotals(
+          DateTime(now.year, now.month, now.day), _endOfDay(now)),
       repo.getPeriodTotals(DateTime(now.year, now.month), _endOfDay(now)),
     ]);
     if (!mounted) return;
@@ -203,8 +211,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
     _loadEntries();
   }
 
-  String _money(double v) =>
-      '$_sym${AmountFormat.moneyGrouped(v.abs())}';
+  String _money(double v) => '$_sym${AmountFormat.moneyGrouped(v.abs())}';
   String _signed(double v) => '${v < 0 ? '−' : '+'}${_money(v)}';
 
   String _accountLabel(AppLocalizations l10n, String? account) =>
@@ -224,7 +231,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
       };
 
   IconData _typeIcon(String type) => switch (type) {
-        CashLedgerEntry.upiToCash || CashLedgerEntry.cashToUpi =>
+        CashLedgerEntry.upiToCash ||
+        CashLedgerEntry.cashToUpi =>
           Icons.currency_exchange,
         CashLedgerEntry.opening => Icons.flag_outlined,
         CashLedgerEntry.expense => Icons.shopping_bag_outlined,
@@ -298,9 +306,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         final d = await showDatePicker(
             context: context,
             initialDate: value,
-            firstDate: floor == null || value.isBefore(floor)
-                ? DateTime(2000)
-                : floor,
+            firstDate:
+                floor == null || value.isBefore(floor) ? DateTime(2000) : floor,
             lastDate: DateTime.now().add(const Duration(days: 1)));
         if (d == null || !mounted) return;
         var t = TimeOfDay.fromDateTime(value);
@@ -312,13 +319,15 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
       },
       child: InputDecorator(
         decoration: InputDecoration(
-          labelText:
-              withTime ? l10n.cashExchangeDateTimeLabel : l10n.cashExchangeDateLabel,
+          labelText: withTime
+              ? l10n.cashExchangeDateTimeLabel
+              : l10n.cashExchangeDateLabel,
           border: const OutlineInputBorder(),
           isDense: true,
         ),
-        child: Text(DateFormat(withTime ? 'dd MMM yyyy, hh:mm a' : 'dd MMM yyyy')
-            .format(value)),
+        child: Text(
+            DateFormat(withTime ? 'dd MMM yyyy, hh:mm a' : 'dd MMM yyyy')
+                .format(value)),
       ),
     );
   }
@@ -369,7 +378,11 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
 
   Widget _pair(Widget a, Widget b) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)],
+        children: [
+          Expanded(child: a),
+          const SizedBox(width: 12),
+          Expanded(child: b)
+        ],
       );
 
   /// Name field that searches existing customers as you type. Picking one
@@ -431,8 +444,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
   void _error(String msg) => ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(msg), backgroundColor: CvSwatch.danger));
 
-  double _parse(TextEditingController c) =>
-      double.tryParse(c.text.trim()) ?? 0;
+  double _parse(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
 
   String? _opt(TextEditingController c) =>
       c.text.trim().isEmpty ? null : c.text.trim();
@@ -446,7 +458,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
   Future<void> _exchangeDialog(bool upiToCash,
       {CashLedgerEntry? editing}) async {
     final l10n = AppLocalizations.of(context)!;
-    final amount = TextEditingController(text: _init(editing?.exchangeAmount ?? 0));
+    final amount =
+        TextEditingController(text: _init(editing?.exchangeAmount ?? 0));
     final fee = TextEditingController(text: _init(editing?.serviceFee ?? 0));
     final name = TextEditingController(text: editing?.customerName);
     final nameFocus = FocusNode();
@@ -594,7 +607,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         : CashLedgerEntry.accountCash;
     var when = editing?.dateTime ?? DateTime.now();
     await _formDialog(
-      title: editing != null ? l10n.cashExchangeEditTitle : _typeLabel(l10n, type),
+      title:
+          editing != null ? l10n.cashExchangeEditTitle : _typeLabel(l10n, type),
       fields: (setDialog) => [
         _numField(amount, l10n.cashExchangeAmountLabel),
         if (!isDeposit) ...[
@@ -746,7 +760,9 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
           userName: widget.user.username,
           isAdmin: _isAdmin);
     } on StateError {
-      if (mounted) _error(AppLocalizations.of(context)!.cashExchangeChangeFailed);
+      if (mounted) {
+        _error(AppLocalizations.of(context)!.cashExchangeChangeFailed);
+      }
     }
     return true;
   }
@@ -765,7 +781,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         if (e.isExchange) _money(e.exchangeAmount),
         if (e.isExchange)
           '${l10n.cashExchangeFeeLabel} ${_money(e.serviceFee)} · ${_accountLabel(l10n, e.feeMethod)}',
-        if (e.cashDelta != 0) '${l10n.cashExchangeCashLabel} ${_signed(e.cashDelta)}',
+        if (e.cashDelta != 0)
+          '${l10n.cashExchangeCashLabel} ${_signed(e.cashDelta)}',
         if (e.upiDelta != 0)
           '${l10n.cashExchangeUpiBankLabel} ${_signed(e.upiDelta)}',
         DateFormat('dd MMM yyyy, hh:mm a').format(e.dateTime),
@@ -795,8 +812,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
 
   /// [children] / [pager] get the dialog's context and setState, so a pager
   /// can swap the page in place.
-  Future<void> _showChanges(
-      String title,
+  Future<void> _showChanges(String title,
       List<Widget> Function(BuildContext ctx, StateSetter setDialog) children,
       {List<Widget> Function(BuildContext ctx, StateSetter setDialog)? pager}) {
     final l10n = AppLocalizations.of(context)!;
@@ -833,14 +849,17 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
     final changes =
         await ref.read(cashLedgerRepositoryProvider).getHistory(entryId);
     if (!mounted) return;
-    await _showChanges(l10n.cashExchangeHistoryTitle, (_, __) => [
-      if (current != null)
-        _changeTile(l10n.cashExchangeHistoryCurrent, _summary(l10n, current)),
-      for (final c in changes) ...[
-        if (current != null || c != changes.first) const Divider(),
-        _changeTile(_changeTitle(l10n, c), _summary(l10n, c.entry)),
-      ],
-    ]);
+    await _showChanges(
+        l10n.cashExchangeHistoryTitle,
+        (_, __) => [
+              if (current != null)
+                _changeTile(
+                    l10n.cashExchangeHistoryCurrent, _summary(l10n, current)),
+              for (final c in changes) ...[
+                if (current != null || c != changes.first) const Divider(),
+                _changeTile(_changeTitle(l10n, c), _summary(l10n, c.entry)),
+              ],
+            ]);
   }
 
   /// Edits and deletes, 10 per page, newest first; only the page shown is
@@ -899,8 +918,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
           ),
         for (var i = 0; i < changes.length; i++) ...[
           if (i > 0) const Divider(),
-          _changeTile(_changeTitle(l10n, changes[i]),
-              _summary(l10n, changes[i].entry),
+          _changeTile(
+              _changeTitle(l10n, changes[i]), _summary(l10n, changes[i].entry),
               onTap: changes[i].action == 'edit'
                   ? () => openHistory(changes[i].entry.id)
                   : null),
@@ -917,9 +936,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         IconButton(
           icon: const Icon(Icons.chevron_right),
           tooltip: l10n.actionNext,
-          onPressed: page < pages() - 1
-              ? () => load(ctx, setDialog, page + 1)
-              : null,
+          onPressed:
+              page < pages() - 1 ? () => load(ctx, setDialog, page + 1) : null,
         ),
       ],
     );
@@ -986,7 +1004,9 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
   }
 
   Color _typeColor(String type) => switch (type) {
-        CashLedgerEntry.upiToCash || CashLedgerEntry.cashToUpi => CvSwatch.neutral,
+        CashLedgerEntry.upiToCash ||
+        CashLedgerEntry.cashToUpi =>
+          CvSwatch.neutral,
         CashLedgerEntry.expense => CvSwatch.warning,
         CashLedgerEntry.withdrawal => CvSwatch.neutral,
         CashLedgerEntry.bankDeposit => CvSwatch.success,
@@ -1035,7 +1055,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
           .format(e.dateTime),
       if (isPayment && e.notes != null) '${l10n.labelInvoice} ${e.notes}',
       if (e.receiptNumber != null) e.receiptNumber!,
-      if (isPayment && e.feeMethod != null) paymentMethodLabel(l10n, e.feeMethod!),
+      if (isPayment && e.feeMethod != null)
+        paymentMethodLabel(l10n, e.feeMethod!),
       if (e.customerPhone != null) e.customerPhone!,
       if (!isPayment && e.notes != null) e.notes!,
     ].join(' • ');
@@ -1192,7 +1213,6 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
     });
   }
 
-
   String _amount(double v) => v < 0 ? '−${_money(v)}' : _money(v);
 
   /// Active filters + the period's opening and closing balances.
@@ -1208,8 +1228,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         : _typeLabel(l10n, _typeFilter!);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    Widget block(String title, IconData icon, CashBalances? b,
-        {Color? tint}) {
+    Widget block(String title, IconData icon, CashBalances? b, {Color? tint}) {
       Widget value(String label, double v, {bool bold = false}) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1316,7 +1335,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
                           '${l10n.cashExchangeClosingBalance}: ${_amount(closingTotal)}',
                           style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: closingTotal < 0 ? CvSwatch.danger : null)),
+                              color:
+                                  closingTotal < 0 ? CvSwatch.danger : null)),
                     TextButton.icon(
                       onPressed: () =>
                           setState(() => _balancesOpen = !_balancesOpen),
@@ -1371,14 +1391,15 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
     final totalPages = (_total / _pageSize).ceil().clamp(1, 1 << 30);
     final start = _page * _pageSize + 1;
     final end = ((_page + 1) * _pageSize).clamp(0, _total);
-    final text = TextStyle(
-        fontSize: 13, color: Theme.of(context).colorScheme.onSurface);
+    final text =
+        TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         border: Border(
-            top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+            top: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant)),
       ),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -1425,7 +1446,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(l10n.invoiceMgmtPageOfLabel(_page + 1, totalPages),
+                  child: Text(
+                      l10n.invoiceMgmtPageOfLabel(_page + 1, totalPages),
                       style: text.copyWith(fontWeight: FontWeight.bold)),
                 ),
               ),
@@ -1452,9 +1474,6 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navServices),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-            Theme.of(context).primaryColor,
-        foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
       ),
@@ -1484,32 +1503,47 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
                         : 1;
                 // floor: fractional widths could otherwise push the last card
                 // of a row onto its own line.
-                final w =
-                    ((constraints.maxWidth - gap * (cols - 1)) / cols).floorToDouble();
+                final w = ((constraints.maxWidth - gap * (cols - 1)) / cols)
+                    .floorToDouble();
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Balances and income are business finance: admins only.
                     if (_isAdmin)
-                    Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        _stat(l10n.cashExchangeCashLabel, b.cash, CvSwatch.success,
-                            Icons.payments_outlined, w),
-                        _stat(l10n.cashExchangeUpiBankLabel, b.upiBank,
-                            CvSwatch.neutral, Icons.account_balance_wallet_outlined, w),
-                        _stat(l10n.cashExchangeTotalLabel, b.cash + b.upiBank,
-                            CvSwatch.neutral, Icons.summarize_outlined, w),
-                        _stat(l10n.cashExchangeIncomeTodayLabel,
-                            _today.serviceIncome, CvSwatch.success, Icons.trending_up, w),
-                        _stat(l10n.cashExchangeIncomeMonthLabel,
-                            _month.serviceIncome, CvSwatch.success,
-                            Icons.calendar_month_outlined, w),
-                        _stat(l10n.cashExchangeExpensesMonthLabel, _month.expenses,
-                            CvSwatch.warning, Icons.shopping_bag_outlined, w),
-                      ],
-                    ),
+                      Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          _stat(l10n.cashExchangeCashLabel, b.cash,
+                              CvSwatch.success, Icons.payments_outlined, w),
+                          _stat(
+                              l10n.cashExchangeUpiBankLabel,
+                              b.upiBank,
+                              CvSwatch.neutral,
+                              Icons.account_balance_wallet_outlined,
+                              w),
+                          _stat(l10n.cashExchangeTotalLabel, b.cash + b.upiBank,
+                              CvSwatch.neutral, Icons.summarize_outlined, w),
+                          _stat(
+                              l10n.cashExchangeIncomeTodayLabel,
+                              _today.serviceIncome,
+                              CvSwatch.success,
+                              Icons.trending_up,
+                              w),
+                          _stat(
+                              l10n.cashExchangeIncomeMonthLabel,
+                              _month.serviceIncome,
+                              CvSwatch.success,
+                              Icons.calendar_month_outlined,
+                              w),
+                          _stat(
+                              l10n.cashExchangeExpensesMonthLabel,
+                              _month.expenses,
+                              CvSwatch.warning,
+                              Icons.shopping_bag_outlined,
+                              w),
+                        ],
+                      ),
                     if (_opening == null) ...[
                       if (_isAdmin) const SizedBox(height: 16),
                       // Not a ListTile: its trailing button can't wrap and
@@ -1562,7 +1596,8 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
                         ),
                       ),
                     ],
-                    if (_isAdmin || _opening == null) const SizedBox(height: 20),
+                    if (_isAdmin || _opening == null)
+                      const SizedBox(height: 20),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,

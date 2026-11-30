@@ -14,6 +14,7 @@ import 'package:crizavoise/services/voice_typing.dart';
 import 'package:crizavoise/widgets/product_photo.dart';
 import 'package:crizavoise/widgets/item_info_popup.dart';
 import 'package:crizavoise/widgets/keyboard_nav.dart';
+import 'package:crizavoise/addons/addon_host.dart';
 import 'package:crizavoise/widgets/license_banner.dart';
 import 'package:crizavoise/domain/invoice_calculator.dart';
 import 'package:crizavoise/domain/invoice_totals_calculator.dart';
@@ -1470,20 +1471,18 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           ],
         ),
       ),
-    ).then((_) {
-      // Added from the product search: back to the search box for the next
-      // item (Down from there still reaches the bill lines).
-      if (_backToSearchAfterAdd) {
-        _backToSearchAfterAdd = false;
-        _productSearchFocusNodeV2.requestFocus();
-      } else {
-        _screenFocusNode.requestFocus();
-      }
-    });
+    ).then((_) => _backToSearch());
   }
 
-  /// Set when an item is picked in the product search, so focus returns there.
-  bool _backToSearchAfterAdd = false;
+  /// Fast billing: after an item is added (or its window is closed), the
+  /// cursor goes straight back to the product search for the next item. Down
+  /// from there still reaches the bill lines.
+  void _backToSearch() {
+    if (!mounted) return;
+    searchController.clear();
+    setState(() => _showProductDropdownV2 = false);
+    _productSearchFocusNodeV2.requestFocus();
+  }
 
   void addInvoiceProduct(InvoiceItem invoiceItem, {int? insertAt}) {
     final isAdHoc = invoiceItem.product.id.startsWith('custom-');
@@ -2947,7 +2946,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           );
         },
       ),
-    ).then((_) => _screenFocusNode.requestFocus());
+    ).then((_) => _backToSearch());
   }
 
   // void _filterProducts(String query) {
@@ -4752,6 +4751,23 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       onPressed: () =>
                           InvoicePdfServices.generatePDF(context, _invoice!),
                     ),
+                    // Linked WhatsApp: send the saved bill straight away.
+                    ValueListenableBuilder<bool>(
+                      valueListenable: AddonHost.instance.whatsAppLinked,
+                      builder: (context, linked, _) => !linked || _invoice!.isDraft
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: const EdgeInsets.only(left: 16),
+                              child: _buildSuccessActionButton(
+                                icon: Icons.chat,
+                                label: 'WhatsApp',
+                                tooltip: AppLocalizations.of(context)!.whatsAppShareAction,
+                                keyLabel: 'Ctrl W',
+                                color: CvSwatch.success,
+                                onPressed: () => WhatsAppShareService.share(context, _invoice!),
+                              ),
+                            ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -5054,9 +5070,6 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         appBar: AppBar(
           title: Text(AppLocalizations.of(context)!
               .createInvoiceAppBarTitle(_invoiceTypeLabel(invoiceType))),
-          backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-              Theme.of(context).primaryColor,
-          foregroundColor: Colors.white,
         ),
         body: Center(
           child: Column(
@@ -5153,6 +5166,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             if (_invoice != null && !_invoice!.isDraft) return;
             if (widget.convertFromQuotationId != null) return;
             _saveDraft();
+          },
+          // Send the saved bill on WhatsApp (straight through WhatsApp Link when it is linked).
+          const SingleActivator(LogicalKeyboardKey.keyW, control: true): () {
+            if (_invoice == null || _invoice!.isDraft) return;
+            WhatsAppShareService.share(context, _invoice!);
           },
           // Pick the customer (party) from anywhere on the bill.
           const SingleActivator(LogicalKeyboardKey.f3): () {
@@ -5257,8 +5275,6 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                                         backgroundColor: Theme.of(context)
                                             .colorScheme
                                             .surfaceContainer,
-                                        foregroundColor:
-                                            Theme.of(context).primaryColor,
                                         elevation: 0,
                                         shape: RoundedRectangleBorder(
                                           borderRadius:
@@ -5298,7 +5314,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 8, vertical: 2),
                                     decoration: BoxDecoration(
-                                      border: Border.all(color: Colors.white70),
+                                      border: Border.all(
+                                          color: Theme.of(context).colorScheme.outlineVariant),
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(
@@ -5325,8 +5342,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                                         'Invoice numbers are generated automatically.\n'
                                         'An admin can allow typing your own number in\n'
                                         'Settings → Accessibility → Custom invoice numbers.',
-                                    child: const Icon(Icons.info_outline,
-                                        size: 16, color: Colors.white70),
+                                    child: Icon(Icons.info_outline,
+                                        size: 16,
+                                        color: Theme.of(context).colorScheme.onSurfaceVariant),
                                   ),
                               ],
                             ),
@@ -5336,10 +5354,6 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     );
                   },
                 ),
-                backgroundColor:
-                    Theme.of(context).appBarTheme.backgroundColor ??
-                        Theme.of(context).primaryColor,
-                foregroundColor: Colors.white,
                 elevation: 0,
               ),
               body: !isEditing && _invoice != null
@@ -6839,7 +6853,6 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   }
 
   void _selectProductFromDropdownV2(Product product) {
-    _backToSearchAfterAdd = true;
     addInvoiceProductPrompt(product);
     searchController.clear();
     // Never leave focus nowhere: the bill holds it until the quantity window
@@ -8268,7 +8281,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       icon: Icons.chat_outlined,
                       label: 'WhatsApp',
                       tooltip:
-                          AppLocalizations.of(context)!.whatsAppShareAction,
+                          '${AppLocalizations.of(context)!.whatsAppShareAction} (Ctrl+W)',
+                      keyLabel: 'Ctrl W',
                       color: CvSwatch.neutral,
                       onPressed: hasSavedRow && !isDraftRow
                           ? () => WhatsAppShareService.share(context, _invoice!)

@@ -108,9 +108,6 @@ class _ProductColumnsSettingsScreenState
             : Colors.grey[50],
         appBar: AppBar(
           title: Text(AppLocalizations.of(context)!.productColumnsScreenTitle),
-          backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-              Theme.of(context).primaryColor,
-          foregroundColor: Colors.white,
           centerTitle: false,
         ),
         body: const Center(child: CircularProgressIndicator()),
@@ -124,9 +121,6 @@ class _ProductColumnsSettingsScreenState
           : Colors.grey[50],
       appBar: AppBar(
         title: Text(l10n.productColumnsScreenTitle),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-            Theme.of(context).primaryColor,
-        foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
       ),

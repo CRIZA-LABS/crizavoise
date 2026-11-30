@@ -1085,9 +1085,6 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
             : Colors.grey[50],
         appBar: AppBar(
           title: Text(AppLocalizations.of(context)!.purchaseBillMgmtTitle),
-          backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-              Theme.of(context).primaryColor,
-          foregroundColor: Colors.white,
           elevation: 0,
           centerTitle: false,
           actions: [..._headerBarV2(), const SizedBox(width: 8)],
@@ -2685,9 +2682,6 @@ class _PurchaseBillFormScreenState
   PreferredSizeWidget _buildFormAppBar(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AppBar(
-      backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-          Theme.of(context).primaryColor,
-      foregroundColor: Colors.white,
       elevation: 0,
       centerTitle: false,
       titleSpacing: 12,
@@ -2714,13 +2708,14 @@ class _PurchaseBillFormScreenState
                   : l10n.purchaseBillMgmtNewBillButton,
               style: const TextStyle(
                   fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white)),
+                  fontWeight: FontWeight.bold)),
           Text(
             _isEditing
                 ? l10n.purchaseBillMgmtUpdateSubtitle
                 : l10n.purchaseBillMgmtCreateSubtitle,
-            style: const TextStyle(fontSize: 12, color: Colors.white70),
+            style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -2732,8 +2727,7 @@ class _PurchaseBillFormScreenState
             icon: const Icon(Icons.save_outlined, size: 16),
             label: Text(l10n.purchaseBillMgmtSaveDraftButton),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: Colors.white54),
+              side: BorderSide(color: Theme.of(context).colorScheme.outline),
             ),
           ),
           const SizedBox(width: 8),
@@ -2754,13 +2748,13 @@ class _PurchaseBillFormScreenState
                         width: 14,
                         height: 14,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.save, size: 16, color: Colors.white),
+                            strokeWidth: 2))
+                    : const Icon(Icons.save, size: 16),
                 label: Text(
                     _isSaving
                         ? l10n.createInvoiceSavingEllipsisLabel
                         : l10n.purchaseBillMgmtSavePurchaseBillButton,
-                    style: const TextStyle(color: Colors.white)),
+                    style: const TextStyle()),
               ),
             ],
           ),

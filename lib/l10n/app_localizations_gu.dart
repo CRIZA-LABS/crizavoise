@@ -7375,4 +7375,44 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get shortcutNewRecord => 'યાદીઓ: નવો ગ્રાહક, પ્રોડક્ટ, બિલ…';
+
+  @override
+  String get addonsNotInstalled => 'ઇન્સ્ટોલ નથી';
+
+  @override
+  String get addonsSwitchOn => 'ચાલુ કરો (CrizaVoise સાથે શરૂ થશે)';
+
+  @override
+  String get addonsSwitchOff => 'બંધ કરો';
+
+  @override
+  String get shortcutWhatsApp => 'બિલ: WhatsApp પર મોકલો';
+
+  @override
+  String get customWorkOnlineTitle => 'ઓનલાઇન બિલિંગ સોફ્ટવેર';
+
+  @override
+  String get customWorkOnlineDescription =>
+      'વેબ પર તમારું બિલિંગ: કોઈ પણ બ્રાઉઝર, ફોન કે ઓફિસ PC પરથી, તમારા લોગિન અને ડોમેન સાથે.';
+
+  @override
+  String get customWorkCloudTitle => 'ક્લાઉડ સેટઅપ અને સિંક';
+
+  @override
+  String get customWorkCloudDescription =>
+      'તમારો ડેટા ઓનલાઇન બેકઅપ અને સિંક, જેથી નવું કે બગડેલું PC થોડી મિનિટોમાં ફરી કામ કરે.';
+
+  @override
+  String get customWorkMultiPcTitle => 'ઘણા કમ્પ્યુટર અને બ્રાન્ચ';
+
+  @override
+  String get customWorkMultiPcDescription =>
+      'ઘણા કાઉન્ટર કે દુકાનો એક જ પ્રોડક્ટ, સ્ટોક અને ગ્રાહકો પર બિલ બનાવે.';
+
+  @override
+  String get customWorkMigrationTitle => 'તમારો ડેટા લાવો';
+
+  @override
+  String get customWorkMigrationDescription =>
+      'અમે Excel, Tally, Vyapar કે બીજી એપમાંથી તમારા પ્રોડક્ટ, ગ્રાહકો અને શરૂઆતની બાકી રકમ લાવીએ છીએ.';
 }

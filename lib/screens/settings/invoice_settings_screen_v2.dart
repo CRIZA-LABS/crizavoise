@@ -2213,9 +2213,6 @@ class _InvoiceSettingsScreenV2State
             : Theme.of(context).colorScheme.surfaceContainerHighest,
         appBar: AppBar(
           title: Text(AppLocalizations.of(context)!.invoiceSettingsAppBarTitle),
-          backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-              Theme.of(context).primaryColor,
-          foregroundColor: Colors.white,
           centerTitle: false,
         ),
         body: const Center(child: CircularProgressIndicator()),
@@ -2228,9 +2225,6 @@ class _InvoiceSettingsScreenV2State
           : Theme.of(context).colorScheme.surfaceContainerHighest,
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.invoiceSettingsAppBarTitle),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-            Theme.of(context).primaryColor,
-        foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
       ),

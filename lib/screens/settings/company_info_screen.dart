@@ -390,7 +390,6 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
         title: Text(l10n.companyInfoAppBarTitle),
         backgroundColor:
             Theme.of(context).appBarTheme.backgroundColor ?? primaryColor,
-        foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
         actions: [
@@ -418,10 +417,10 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
               selected: {ref.watch(themeModeProvider)},
               showSelectedIcon: false,
               style: SegmentedButton.styleFrom(
-                foregroundColor: Colors.white,
                 selectedForegroundColor: Theme.of(context).primaryColor,
-                selectedBackgroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white70),
+                selectedBackgroundColor:
+                    Theme.of(context).primaryColor.withValues(alpha: 0.10),
+                side: BorderSide(color: Theme.of(context).colorScheme.outline),
               ),
               onSelectionChanged: (selection) {
                 final mode = selection.first;
