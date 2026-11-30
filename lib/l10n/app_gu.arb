@@ -440,9 +440,11 @@
   "addonsWaLog": "લૉગ ખોલો",
   "itemInfoAddToBill": "બિલમાં ઉમેરો",
   "itemInfoChangeQty": "જથ્થો બદલો",
-  "shortcutBillLines": "નવું બિલ: લાઇન પસંદ કરો",
-  "shortcutLineQty": "નવું બિલ: પસંદ કરેલી લાઇનનો જથ્થો",
-  "shortcutLineQtyEdit": "નવું બિલ: જથ્થો લખો",
-  "shortcutLineRemove": "નવું બિલ: પસંદ કરેલી લાઇન દૂર કરો",
-  "shortcutPickCustomer": "નવું બિલ: ગ્રાહક પસંદ કરો"
+  "shortcutBillLines": "બિલ: લાઇન પસંદ કરો",
+  "shortcutLineQty": "બિલ: જથ્થો બદલો",
+  "shortcutLineQtyEdit": "બિલ: જથ્થો લખો",
+  "shortcutLineRemove": "બિલ: લાઇન દૂર કરો",
+  "shortcutPickCustomer": "બિલ: ગ્રાહક પસંદ કરો (Alt + C પણ)",
+  "shortcutListsMove": "યાદીઓ: ખસો, પંક્તિ ખોલો",
+  "shortcutListsPages": "યાદીઓ: પાછલું / આગળનું પાનું"
 }

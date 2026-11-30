@@ -7347,17 +7347,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String get itemInfoChangeQty => 'मात्रा बदलें';
 
   @override
-  String get shortcutBillLines => 'नया बिल: लाइन चुनें';
+  String get shortcutBillLines => 'बिल: लाइन चुनें';
 
   @override
-  String get shortcutLineQty => 'नया बिल: चुनी लाइन की मात्रा';
+  String get shortcutLineQty => 'बिल: मात्रा बदलें';
 
   @override
-  String get shortcutLineQtyEdit => 'नया बिल: मात्रा लिखें';
+  String get shortcutLineQtyEdit => 'बिल: मात्रा लिखें';
 
   @override
-  String get shortcutLineRemove => 'नया बिल: चुनी लाइन हटाएँ';
+  String get shortcutLineRemove => 'बिल: लाइन हटाएँ';
 
   @override
-  String get shortcutPickCustomer => 'नया बिल: ग्राहक चुनें';
+  String get shortcutPickCustomer => 'बिल: ग्राहक चुनें (Alt + C भी)';
+
+  @override
+  String get shortcutListsMove => 'सूचियाँ: चलें, पंक्ति खोलें';
+
+  @override
+  String get shortcutListsPages => 'सूचियाँ: पिछला / अगला पेज';
 }

@@ -4058,9 +4058,11 @@
   "addonsWaLog": "Open log",
   "itemInfoAddToBill": "Add to bill",
   "itemInfoChangeQty": "Change quantity",
-  "shortcutBillLines": "New bill: pick a line",
-  "shortcutLineQty": "New bill: quantity of the picked line",
-  "shortcutLineQtyEdit": "New bill: type the quantity",
-  "shortcutLineRemove": "New bill: remove the picked line",
-  "shortcutPickCustomer": "New bill: pick the customer"
+  "shortcutBillLines": "Bill: pick a line",
+  "shortcutLineQty": "Bill: change the quantity",
+  "shortcutLineQtyEdit": "Bill: type the quantity",
+  "shortcutLineRemove": "Bill: remove the line",
+  "shortcutPickCustomer": "Bill: pick the customer (also Alt + C)",
+  "shortcutListsMove": "Lists: move, open the row",
+  "shortcutListsPages": "Lists: previous / next page"
 }

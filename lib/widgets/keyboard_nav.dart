@@ -282,7 +282,7 @@ Future<void> showKeyboardKeysDialog(
       return Dialog(
         insetPadding: const EdgeInsets.all(24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560, maxHeight: 520),
+          constraints: const BoxConstraints(maxWidth: 820, maxHeight: 600),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 8, 14),
             child: Column(
@@ -316,11 +316,14 @@ Future<void> showKeyboardKeysDialog(
                 Flexible(
                   child: SingleChildScrollView(
                     child: LayoutBuilder(builder: (context, c) {
-                      final colW = c.maxWidth >= 440
-                          ? (c.maxWidth - 8) / 2
-                          : c.maxWidth;
+                      final cols = c.maxWidth >= 660
+                          ? 3
+                          : c.maxWidth >= 440
+                              ? 2
+                              : 1;
+                      final colW = (c.maxWidth - (cols - 1) * 12) / cols;
                       return Wrap(
-                        spacing: 8,
+                        spacing: 12,
                         children: [
                           for (final (k, label) in rows)
                             SizedBox(
@@ -331,7 +334,7 @@ Future<void> showKeyboardKeysDialog(
                                 child: Row(
                                   children: [
                                     SizedBox(
-                                      width: 70,
+                                      width: 84,
                                       child: Align(
                                         alignment: Alignment.centerLeft,
                                         child: KeyCap(k),
@@ -339,9 +342,12 @@ Future<void> showKeyboardKeysDialog(
                                     ),
                                     Expanded(
                                       child: Text(label,
-                                          maxLines: 1,
+                                          maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.bodyMedium),
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                  fontSize: 13,
+                                                  color: scheme.onSurface)),
                                     ),
                                   ],
                                 ),

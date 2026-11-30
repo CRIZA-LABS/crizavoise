@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:crizavoise/common/constants.dart';
+import 'package:crizavoise/screens/customer_management_screen_v2.dart';
 import 'package:crizavoise/screens/create_invoice_screen_v2.dart';
 import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/database/database_helper.dart';
@@ -69,6 +71,18 @@ Future<void> _loadFonts() async {
 
 Future<void> _shot(WidgetTester tester, String name) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const Key('shot')));
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 1);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    _out.createSync(recursive: true);
+    File('${_out.path}/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
+  });
+}
+
+/// An open dialog on its own (the 'shot' boundary sits below the navigator).
+Future<void> _shotDialog(WidgetTester tester, String name) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.ancestor(of: find.byType(Dialog), matching: find.byType(RepaintBoundary)).first);
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 1);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -221,6 +235,61 @@ void main() {
         await tester.pump();
       }
       await _shot(tester, 'new_invoice_search_$m');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(minutes: 1));
+    }, skip: !_enabled, variant: _windows);
+
+    // Keyboard checks: a list with its highlight, a picked bill line, the keys list.
+    testWidgets('keys_check · $m', (tester) async {
+      await _pumpApp(tester, Scaffold(body: CustomerManagementScreenV2(user: admin)), mode);
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump();
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump(const Duration(milliseconds: 300));
+      await _shot(tester, 'customers_keys_$m');
+      await tester.pumpWidget(const SizedBox());
+
+      await _pumpApp(tester, Scaffold(body: CreateInvoiceScreenV2(user: admin)), mode);
+      final search = find.ancestor(of: find.byIcon(Icons.search), matching: find.byType(TextField)).first;
+      for (final q in ['rice', 'sugar']) {
+        await tester.tap(search);
+        await tester.enterText(search, q);
+        for (var i = 0; i < 6; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        for (var i = 0; i < 6; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        // A quantity prompt may open: accept it.
+        final ok = find.widgetWithText(ElevatedButton, 'Add');
+        if (ok.evaluate().isNotEmpty) {
+          await tester.tap(ok.first);
+          for (var i = 0; i < 6; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+            await tester.pump(const Duration(milliseconds: 200));
+          }
+        }
+      }
+      // Down from the (empty) search box goes to the lines, Down again picks the next one.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump(const Duration(milliseconds: 300));
+      await _shot(tester, 'invoice_line_keys_$m');
+
+      final ctx = tester.element(find.byType(CreateInvoiceScreenV2));
+      showKeyboardKeysDialog(ctx, bindings: [
+        for (final k in ['H', 'N', 'B', 'I', 'Q', 'C', 'P', 'U', 'L', 'R', 'S', 'A', 'K'])
+          KeyNavBinding(LogicalKeyboardKey(k.codeUnitAt(0) + 32), 'Go to $k', () {}),
+      ], ctrlShortcuts: AppShortcuts.all(ctx));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await _shotDialog(tester, 'keys_dialog_$m');
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(minutes: 1));
     }, skip: !_enabled, variant: _windows);

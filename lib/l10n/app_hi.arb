@@ -1891,9 +1891,11 @@
   "addonsWaLog": "लॉग खोलें",
   "itemInfoAddToBill": "बिल में जोड़ें",
   "itemInfoChangeQty": "मात्रा बदलें",
-  "shortcutBillLines": "नया बिल: लाइन चुनें",
-  "shortcutLineQty": "नया बिल: चुनी लाइन की मात्रा",
-  "shortcutLineQtyEdit": "नया बिल: मात्रा लिखें",
-  "shortcutLineRemove": "नया बिल: चुनी लाइन हटाएँ",
-  "shortcutPickCustomer": "नया बिल: ग्राहक चुनें"
+  "shortcutBillLines": "बिल: लाइन चुनें",
+  "shortcutLineQty": "बिल: मात्रा बदलें",
+  "shortcutLineQtyEdit": "बिल: मात्रा लिखें",
+  "shortcutLineRemove": "बिल: लाइन हटाएँ",
+  "shortcutPickCustomer": "बिल: ग्राहक चुनें (Alt + C भी)",
+  "shortcutListsMove": "सूचियाँ: चलें, पंक्ति खोलें",
+  "shortcutListsPages": "सूचियाँ: पिछला / अगला पेज"
 }

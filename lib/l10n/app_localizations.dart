@@ -12472,32 +12472,44 @@ abstract class AppLocalizations {
   /// No description provided for @shortcutBillLines.
   ///
   /// In en, this message translates to:
-  /// **'New bill: pick a line'**
+  /// **'Bill: pick a line'**
   String get shortcutBillLines;
 
   /// No description provided for @shortcutLineQty.
   ///
   /// In en, this message translates to:
-  /// **'New bill: quantity of the picked line'**
+  /// **'Bill: change the quantity'**
   String get shortcutLineQty;
 
   /// No description provided for @shortcutLineQtyEdit.
   ///
   /// In en, this message translates to:
-  /// **'New bill: type the quantity'**
+  /// **'Bill: type the quantity'**
   String get shortcutLineQtyEdit;
 
   /// No description provided for @shortcutLineRemove.
   ///
   /// In en, this message translates to:
-  /// **'New bill: remove the picked line'**
+  /// **'Bill: remove the line'**
   String get shortcutLineRemove;
 
   /// No description provided for @shortcutPickCustomer.
   ///
   /// In en, this message translates to:
-  /// **'New bill: pick the customer'**
+  /// **'Bill: pick the customer (also Alt + C)'**
   String get shortcutPickCustomer;
+
+  /// No description provided for @shortcutListsMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists: move, open the row'**
+  String get shortcutListsMove;
+
+  /// No description provided for @shortcutListsPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists: previous / next page'**
+  String get shortcutListsPages;
 }
 
 class _AppLocalizationsDelegate

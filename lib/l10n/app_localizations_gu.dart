@@ -7315,17 +7315,23 @@ class AppLocalizationsGu extends AppLocalizations {
   String get itemInfoChangeQty => 'જથ્થો બદલો';
 
   @override
-  String get shortcutBillLines => 'નવું બિલ: લાઇન પસંદ કરો';
+  String get shortcutBillLines => 'બિલ: લાઇન પસંદ કરો';
 
   @override
-  String get shortcutLineQty => 'નવું બિલ: પસંદ કરેલી લાઇનનો જથ્થો';
+  String get shortcutLineQty => 'બિલ: જથ્થો બદલો';
 
   @override
-  String get shortcutLineQtyEdit => 'નવું બિલ: જથ્થો લખો';
+  String get shortcutLineQtyEdit => 'બિલ: જથ્થો લખો';
 
   @override
-  String get shortcutLineRemove => 'નવું બિલ: પસંદ કરેલી લાઇન દૂર કરો';
+  String get shortcutLineRemove => 'બિલ: લાઇન દૂર કરો';
 
   @override
-  String get shortcutPickCustomer => 'નવું બિલ: ગ્રાહક પસંદ કરો';
+  String get shortcutPickCustomer => 'બિલ: ગ્રાહક પસંદ કરો (Alt + C પણ)';
+
+  @override
+  String get shortcutListsMove => 'યાદીઓ: ખસો, પંક્તિ ખોલો';
+
+  @override
+  String get shortcutListsPages => 'યાદીઓ: પાછલું / આગળનું પાનું';
 }

@@ -1470,8 +1470,20 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           ],
         ),
       ),
-    ).then((_) => _screenFocusNode.requestFocus());
+    ).then((_) {
+      // Added from the product search: back to the search box for the next
+      // item (Down from there still reaches the bill lines).
+      if (_backToSearchAfterAdd) {
+        _backToSearchAfterAdd = false;
+        _productSearchFocusNodeV2.requestFocus();
+      } else {
+        _screenFocusNode.requestFocus();
+      }
+    });
   }
+
+  /// Set when an item is picked in the product search, so focus returns there.
+  bool _backToSearchAfterAdd = false;
 
   void addInvoiceProduct(InvoiceItem invoiceItem, {int? insertAt}) {
     final isAdHoc = invoiceItem.product.id.startsWith('custom-');
@@ -6794,10 +6806,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   }
 
   void _selectProductFromDropdownV2(Product product) {
+    _backToSearchAfterAdd = true;
     addInvoiceProductPrompt(product);
     searchController.clear();
-    // Focus stays on the bill (not nowhere), so arrows, + / - and Ctrl+I work
-    // on the lines right away.
+    // Never leave focus nowhere: the bill holds it until the quantity window
+    // closes and hands it back to the search box.
     _screenFocusNode.requestFocus();
     if (!mounted) return;
     setState(() => _showProductDropdownV2 = false);

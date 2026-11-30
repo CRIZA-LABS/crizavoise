@@ -7328,17 +7328,23 @@ class AppLocalizationsBo extends AppLocalizations {
   String get itemInfoChangeQty => 'Change quantity';
 
   @override
-  String get shortcutBillLines => 'New bill: pick a line';
+  String get shortcutBillLines => 'Bill: pick a line';
 
   @override
-  String get shortcutLineQty => 'New bill: quantity of the picked line';
+  String get shortcutLineQty => 'Bill: change the quantity';
 
   @override
-  String get shortcutLineQtyEdit => 'New bill: type the quantity';
+  String get shortcutLineQtyEdit => 'Bill: type the quantity';
 
   @override
-  String get shortcutLineRemove => 'New bill: remove the picked line';
+  String get shortcutLineRemove => 'Bill: remove the line';
 
   @override
-  String get shortcutPickCustomer => 'New bill: pick the customer';
+  String get shortcutPickCustomer => 'Bill: pick the customer (also Alt + C)';
+
+  @override
+  String get shortcutListsMove => 'Lists: move, open the row';
+
+  @override
+  String get shortcutListsPages => 'Lists: previous / next page';
 }
