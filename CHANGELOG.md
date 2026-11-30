@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.4 — 2026-11-30
+
+### New
+- **Same keys on every list.** Invoices, Quotations, Receipts, Customers, Products, Suppliers and Purchase bills: Up and Down move the highlight (Down from the search box goes into the list, Up on the first row goes back), Enter opens the row, Left and Right turn the page, Home and End jump to the first or last row, Esc clears the highlight.
+- **Pick the customer with F3** (or Alt+C) from anywhere in a new bill. In the picker, type to search, Up and Down move, Enter picks.
+
+### Changed
+- The product search list in a new bill is a clear panel: the highlighted product stands out, and pointing at a row highlights it too.
+
+### Fixed
+- Key hints (K) no longer shrink the dashboard tiles: each key sits inside the corner of its button or next to its sidebar label.
+- The New invoice tile on the dashboard is the same size as the others.
+
 ## 1.2.3 — 2026-11-30
 
 ### New
