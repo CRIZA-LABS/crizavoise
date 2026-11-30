@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:crizavoise/widgets/arrow_focus.dart';
 import 'package:crizavoise/common/app_config.dart';
 import 'package:crizavoise/common/setting_key.dart';
 import 'package:crizavoise/database/company_registry_service.dart';
@@ -211,7 +212,10 @@ class _MyAppState extends ConsumerState<MyApp> {
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         final reduce = ref.watch(reduceMotionProvider) || mq.disableAnimations;
-        return MediaQuery(data: mq.copyWith(disableAnimations: reduce), child: child!);
+        // Arrow keys move between fields and controls everywhere (lib/widgets/arrow_focus.dart).
+        return MediaQuery(
+            data: mq.copyWith(disableAnimations: reduce),
+            child: ArrowFocus(child: child!));
       },
       home: const SplashScreen(),
     );
