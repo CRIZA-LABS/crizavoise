@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.3 — 2026-11-30
+
+### New
+- **Bill lines by keyboard.** In a new bill, Up and Down pick a line (Down from the product search jumps to the lines), + and - change its quantity, Enter lets you type the quantity, Delete removes the line, E opens the full edit, and Ctrl+I shows that line's prices. Esc clears the pick.
+- **Quick quantity.** Each bill line has a small - [quantity] + box, so you can change it without opening the edit window.
+- **Item info, Enter.** In Ctrl+I, Enter adds the searched item to the bill, or edits the quantity of the picked line. Esc closes.
+- **WhatsApp settings** (Add-ons > WhatsApp Link > WhatsApp settings): live status and QR code, Link again (new QR), Restart, Unlink and the log for support.
+
+### Changed
+- Add-ons are small cards in a grid, with one main button each and the rest in the ⋮ menu. Custom work (own PDF template, custom fields, white label, industry build) moved from Settings to the bottom of Add-ons as small cards.
+- The keys list (? or F1) is a compact two-column window.
+- The sidebar shows the More items all the time, without a dropdown.
+- No scroll bars: pages still scroll with the mouse wheel, touchpad and keys.
+
+### Fixed
+- Add-ons recover from a crash or power cut: programs an add-on left running are closed before it starts, stops, updates or is removed, so these no longer fail halfway.
+- WhatsApp Link 1.2.0 (free update in Add-ons) works again with the latest WhatsApp Web and repairs itself when it gets stuck.
+
 ## 1.2.2 — 2026-11-30
 
 ### New
