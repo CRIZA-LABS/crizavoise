@@ -188,7 +188,8 @@ void main() {
     // One folder only, also after the restore in the first test.
     expect(google.files.values.where((f) => f['mimeType'] == 'application/vnd.google-apps.folder').length, 1);
     expect(before, lessThanOrEqualTo(30));
-  });
+    // 31 full backups against the fake server take 25-35 s on a busy PC; the default 30 s limit made this flaky.
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('signed out when Google no longer accepts the token', () async {
     final service = DriveBackupService(config: cfg());

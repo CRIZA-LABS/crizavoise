@@ -1,6 +1,6 @@
 // New bill, keyboard only: Up/Down picks a line, numpad + changes its
 // quantity, Enter puts the cursor in its quantity box (type, Enter keeps it),
-// Delete removes it. Same ffi sqflite harness as invoice_save_stock_check_test.
+// Delete removes it, Ctrl+D saves the draft. Same ffi sqflite harness as invoice_save_stock_check_test.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -143,5 +143,19 @@ void main() {
     await tester.pump();
     expect(find.text('Product B'), findsNothing);
     expect(quantities(tester), ['3']);
+
+    // Ctrl+D saves the draft with the changes made by keyboard.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyD);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    Invoice? saved;
+    for (var i = 0; i < 100; i++) {
+      await settle(tester);
+      saved = await tester.runAsync<Invoice?>(() => InvoiceService.getInvoiceById('00000001'));
+      if (saved != null && saved.items.length == 1) break;
+    }
+    expect(saved!.isDraft, isTrue);
+    expect(saved.items.map((i) => (i.product.id, i.quantity)).toList(), [('pA', 3.0)]);
   });
 }

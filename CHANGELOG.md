@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.5 — 2026-11-30
+
+### New
+- **Every shortcut on screen.** Switch on key hints (K, or the keyboard icon) and each button shows its key: Create (Ctrl+S), Save draft (Ctrl+D), Preview (Ctrl+O), Print (Ctrl+P), Custom item (Ctrl+M), product search (Ctrl+F), Select customer (F3), New invoice (Ctrl+Q). Lists and bill lines show a short strip of their keys.
+- **Ctrl+D** saves the bill as a draft.
+- **Ctrl+F and Ctrl+N on every list.** Ctrl+F jumps to the list's search box, Ctrl+N makes a new customer, product, supplier, bill or invoice.
+
+### Changed
+- After you add an item from the product search, the cursor goes back to the search box, ready for the next item.
+- The keys list (? or F1) shows three columns, so every key fits without scrolling.
+- Buttons show their names without "(Ctrl+…)"; the keys show with key hints instead, and tooltips write them one way (Ctrl+O).
+
 ## 1.2.4 — 2026-11-30
 
 ### New
