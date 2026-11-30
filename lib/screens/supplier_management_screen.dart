@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:crizavoise/widgets/keyboard_list.dart';
 import 'package:crizavoise/common/constants.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:crizavoise/models/supplier.dart';
@@ -33,6 +34,8 @@ class _SupplierManagementScreenState
   bool _isLoading = false;
   Timer? _searchDebounce;
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
+  final _rows = KeyboardListController();
 
   // Add/Edit overlay panel state
   bool _showAddPanelV2 = false;
@@ -55,6 +58,8 @@ class _SupplierManagementScreenState
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocus.dispose();
+    _rows.dispose();
     _searchDebounce?.cancel();
     _nameController.dispose();
     _businessNameController.dispose();
@@ -70,6 +75,7 @@ class _SupplierManagementScreenState
 
   Future<void> _loadPage() async {
     if (!mounted) return;
+    _rows.clear();
     setState(() => _isLoading = true);
     try {
       final repo = ref.read(supplierRepositoryProvider);
@@ -461,6 +467,7 @@ class _SupplierManagementScreenState
   Widget _searchFilterRowV2() {
     return TextField(
       controller: _searchController,
+      focusNode: _searchFocus,
       decoration: InputDecoration(
         hintText: AppLocalizations.of(context)!.supplierMgmtSearchHint,
         prefixIcon: const Icon(Icons.search, size: 20),
@@ -769,8 +776,10 @@ class _SupplierManagementScreenState
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: _suppliers.length,
-                      itemBuilder: (context, index) =>
-                          _tableRowV2(_suppliers[index]),
+                      itemBuilder: (context, index) => KeyboardListRow(
+                          controller: _rows,
+                          index: index,
+                          child: _tableRowV2(_suppliers[index])),
                     ),
           _paginationV2(),
         ],
@@ -908,6 +917,22 @@ class _SupplierManagementScreenState
 
   @override
   Widget build(BuildContext context) {
+    return KeyboardList(
+      controller: _rows,
+      itemCount: _suppliers.length,
+      searchFocus: _searchFocus,
+      onOpen: (i) => _editSupplierV2(_suppliers[i]),
+      onPrevPage: () {
+        if (_currentPage > 0) _changePage(_currentPage - 1);
+      },
+      onNextPage: () {
+        if (_currentPage + 1 < _totalPages) _changePage(_currentPage + 1);
+      },
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(

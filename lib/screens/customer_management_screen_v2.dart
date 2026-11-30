@@ -17,6 +17,7 @@ import 'package:crizavoise/models/user.dart';
 import 'package:crizavoise/widgets/apply_customer_payment_dialog.dart';
 import 'package:crizavoise/models/customer_field_settings.dart';
 import 'package:crizavoise/widgets/customer_extra_fields.dart';
+import 'package:crizavoise/widgets/keyboard_list.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 import 'package:csv/csv.dart';
@@ -61,6 +62,7 @@ class _CustomerManagementScreenV2State
   List<String> _outstandingCurrencies = [];
   String? _selectedOutstandingCurrency;
   final FocusNode _searchFocusNode = FocusNode();
+  final _rows = KeyboardListController();
   final ScrollController _horizontalScrollController = ScrollController();
 
   // Form controllers
@@ -128,6 +130,7 @@ class _CustomerManagementScreenV2State
     _businessNameController.dispose();
     _extraFields.dispose();
     _searchFocusNode.dispose();
+    _rows.dispose();
     _horizontalScrollController.dispose();
     _searchDebounce?.cancel();
     super.dispose();
@@ -260,6 +263,7 @@ class _CustomerManagementScreenV2State
   // sort in SQL; outstanding tab/sort via _orderedIdsV2, then just this
   // page's customers are fetched.
   Future<void> _loadPageV2() async {
+    _rows.clear();
     final requestId = ++_pageRequestId;
     final repo = ref.read(customerRepositoryProvider);
     try {
@@ -1437,7 +1441,23 @@ class _CustomerManagementScreenV2State
   }
 
   @override
-  Widget build(BuildContext context) => _buildV2(context);
+  Widget build(BuildContext context) {
+    final totalPages =
+        _filteredTotal == 0 ? 1 : (_filteredTotal / _pageSize).ceil();
+    return KeyboardList(
+      controller: _rows,
+      itemCount: _pageCustomers.length,
+      searchFocus: _searchFocusNode,
+      onOpen: (i) => _viewCustomerV2(_pageCustomers[i]),
+      onPrevPage: () {
+        if (_currentPage > 0) _changePage(_currentPage - 1);
+      },
+      onNextPage: () {
+        if (_currentPage + 1 < totalPages) _changePage(_currentPage + 1);
+      },
+      child: _buildV2(context),
+    );
+  }
 
   // ============================================================
   // V2 — flat / modern layout. Reuses all v1 state, controllers,
@@ -2353,8 +2373,10 @@ class _CustomerManagementScreenV2State
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: pageItems.length,
-                      itemBuilder: (context, index) =>
-                          _tableRowV2(pageItems[index], index),
+                      itemBuilder: (context, index) => KeyboardListRow(
+                          controller: _rows,
+                          index: index,
+                          child: _tableRowV2(pageItems[index], index)),
                     ),
           _paginationV2(pageItems, totalPages),
         ],

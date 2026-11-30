@@ -114,6 +114,7 @@ class AppShortcuts {
       ('Ctrl + O', l10n.shortcutPreviewPdfDescription),
       ('Ctrl + P', l10n.shortcutPrintPdfDescription),
       ('Ctrl + I', l10n.itemInfoShortcut),
+      ('F3 / Alt + C', l10n.shortcutPickCustomer),
       ('↑ ↓', l10n.shortcutBillLines),
       ('+ / −', l10n.shortcutLineQty),
       ('Enter', l10n.shortcutLineQtyEdit),

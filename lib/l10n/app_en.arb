@@ -4061,5 +4061,6 @@
   "shortcutBillLines": "New bill: pick a line",
   "shortcutLineQty": "New bill: quantity of the picked line",
   "shortcutLineQtyEdit": "New bill: type the quantity",
-  "shortcutLineRemove": "New bill: remove the picked line"
+  "shortcutLineRemove": "New bill: remove the picked line",
+  "shortcutPickCustomer": "New bill: pick the customer"
 }

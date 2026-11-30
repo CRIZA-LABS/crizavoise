@@ -7357,4 +7357,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get shortcutLineRemove => 'नया बिल: चुनी लाइन हटाएँ';
+
+  @override
+  String get shortcutPickCustomer => 'नया बिल: ग्राहक चुनें';
 }

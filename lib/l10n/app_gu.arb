@@ -443,5 +443,6 @@
   "shortcutBillLines": "નવું બિલ: લાઇન પસંદ કરો",
   "shortcutLineQty": "નવું બિલ: પસંદ કરેલી લાઇનનો જથ્થો",
   "shortcutLineQtyEdit": "નવું બિલ: જથ્થો લખો",
-  "shortcutLineRemove": "નવું બિલ: પસંદ કરેલી લાઇન દૂર કરો"
+  "shortcutLineRemove": "નવું બિલ: પસંદ કરેલી લાઇન દૂર કરો",
+  "shortcutPickCustomer": "નવું બિલ: ગ્રાહક પસંદ કરો"
 }

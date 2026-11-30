@@ -7338,4 +7338,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get shortcutLineRemove => 'New bill: remove the picked line';
+
+  @override
+  String get shortcutPickCustomer => 'New bill: pick the customer';
 }

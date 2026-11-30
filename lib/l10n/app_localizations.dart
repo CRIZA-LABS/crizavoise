@@ -12492,6 +12492,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New bill: remove the picked line'**
   String get shortcutLineRemove;
+
+  /// No description provided for @shortcutPickCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'New bill: pick the customer'**
+  String get shortcutPickCustomer;
 }
 
 class _AppLocalizationsDelegate

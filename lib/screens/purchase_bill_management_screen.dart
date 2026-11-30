@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:crizavoise/widgets/keyboard_list.dart';
 import 'package:crizavoise/common/common.dart';
 import 'package:crizavoise/widgets/license_banner.dart';
 import 'package:crizavoise/common/constants.dart';
@@ -106,6 +107,8 @@ class _PurchaseBillListView extends ConsumerStatefulWidget {
 }
 
 class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
+  final FocusNode _searchFocus = FocusNode();
+  final _rows = KeyboardListController();
   List<PurchaseBill> _bills = [];
   Map<String, double> _paidTotals = {};
   int _totalCount = 0;
@@ -177,6 +180,8 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocus.dispose();
+    _rows.dispose();
     _searchDebounce?.cancel();
     super.dispose();
   }
@@ -190,6 +195,7 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
 
   Future<void> _loadPage() async {
     if (!mounted) return;
+    _rows.clear();
     setState(() => _isLoading = true);
     try {
       final billRepo = ref.read(purchaseBillRepositoryProvider);
@@ -643,6 +649,7 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
     final l10n = AppLocalizations.of(context)!;
     final searchField = TextField(
       controller: _searchController,
+      focusNode: _searchFocus,
       decoration: InputDecoration(
         hintText: l10n.purchaseBillMgmtSearchHint,
         prefixIcon: const Icon(Icons.search, size: 20),
@@ -1045,6 +1052,22 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
 
   @override
   Widget build(BuildContext context) {
+    return KeyboardList(
+      controller: _rows,
+      itemCount: _bills.length,
+      searchFocus: _searchFocus,
+      onOpen: (i) => _viewBill(_bills[i]),
+      onPrevPage: () {
+        if (_currentPage > 0) _changePage(_currentPage - 1);
+      },
+      onNextPage: () {
+        if (_currentPage + 1 < _totalPages) _changePage(_currentPage + 1);
+      },
+      child: _buildList(context),
+    );
+  }
+
+  Widget _buildList(BuildContext context) {
     return LayoutBuilder(builder: (context, outerConstraints) {
       final isWide = outerConstraints.maxWidth >= 900;
       return Scaffold(
@@ -1098,8 +1121,12 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
                                           (_currentPage * _pageSize) +
                                               index +
                                               1;
-                                      return _billRowV2(entry.value,
-                                          globalIndex, index.isEven, isWide);
+                                      return KeyboardListRow(
+                                        controller: _rows,
+                                        index: index,
+                                        child: _billRowV2(entry.value,
+                                            globalIndex, index.isEven, isWide),
+                                      );
                                     }),
                                   ],
                                 ),

@@ -7325,4 +7325,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get shortcutLineRemove => 'નવું બિલ: પસંદ કરેલી લાઇન દૂર કરો';
+
+  @override
+  String get shortcutPickCustomer => 'નવું બિલ: ગ્રાહક પસંદ કરો';
 }

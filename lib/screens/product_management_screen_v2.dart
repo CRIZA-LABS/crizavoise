@@ -1,3 +1,4 @@
+import 'package:crizavoise/widgets/keyboard_list.dart';
 import 'package:crizavoise/widgets/item_info_popup.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -58,18 +59,9 @@ class _ProductManagementScreenV2State
   bool _isLoading = false;
   final FocusNode _searchFocusNode = FocusNode();
 
-  /// Row the item info popup (Ctrl+I) opens for: moved with Up/Down in the
-  /// search box or by pointing at a row. Shown only once it was moved.
-  int _cursorRow = 0;
-  bool _cursorShown = false;
-
-  void _moveCursor(int delta) {
-    if (_products.isEmpty) return;
-    setState(() {
-      _cursorShown = true;
-      _cursorRow = (_cursorRow + delta).clamp(0, _products.length - 1);
-    });
-  }
+  /// Keyboard row (Up/Down, shared with every list): Ctrl+I and Enter act on
+  /// it; pointing at a row moves it there too.
+  final _rows = KeyboardListController();
 
   void _openItemInfo() {
     if (_products.isEmpty) {
@@ -77,8 +69,8 @@ class _ProductManagementScreenV2State
           content: Text(AppLocalizations.of(context)!.itemInfoPickFirst)));
       return;
     }
-    final row = _cursorRow.clamp(0, _products.length - 1);
-    setState(() => _cursorShown = true);
+    final row = (_rows.selected ?? 0).clamp(0, _products.length - 1);
+    _rows.select(row, count: _products.length);
     showItemInfo(context, product: _products[row], user: widget.user);
   }
 
@@ -352,6 +344,7 @@ class _ProductManagementScreenV2State
   @override
   void dispose() {
     _searchFocusNode.dispose();
+    _rows.dispose();
     _horizontalScrollController.dispose();
     _searchDebounce?.cancel();
     super.dispose();
@@ -360,6 +353,7 @@ class _ProductManagementScreenV2State
   // Loads just the visible page — active tab, search, sort and paging all
   // in SQL — plus metadata for those rows only (Issues.md #42).
   Future<void> _loadProducts() async {
+    _rows.clear();
     final requestId = ++_loadRequestId;
     if (!mounted) return;
     setState(() => _isLoading = true);
@@ -1479,7 +1473,23 @@ class _ProductManagementScreenV2State
   }
 
   @override
-  Widget build(BuildContext context) => _buildV2(context);
+  Widget build(BuildContext context) {
+    final totalPages =
+        _totalProducts == 0 ? 1 : ((_totalProducts - 1) ~/ _pageSize) + 1;
+    return KeyboardList(
+      controller: _rows,
+      itemCount: _products.length,
+      searchFocus: _searchFocusNode,
+      onOpen: (i) => _viewProductV2(_products[i]),
+      onPrevPage: () {
+        if (_currentPage > 0) _changePageV2(_currentPage - 1);
+      },
+      onNextPage: () {
+        if (_currentPage + 1 < totalPages) _changePageV2(_currentPage + 1);
+      },
+      child: _buildV2(context),
+    );
+  }
 
   // ============================================================
   // V2 — flat / modern layout. Reuses all v1 state, controllers,
@@ -2121,34 +2131,17 @@ class _ProductManagementScreenV2State
     return Row(
       children: [
         Expanded(
-          child: Focus(
-            // Up/Down move the row cursor for Ctrl+I without leaving the box.
-            onKeyEvent: (node, event) {
-              if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-                return KeyEventResult.ignored;
-              }
-              if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-                _moveCursor(1);
-                return KeyEventResult.handled;
-              }
-              if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-                _moveCursor(-1);
-                return KeyEventResult.handled;
-              }
-              return KeyEventResult.ignored;
+          child: TextField(
+            focusNode: _searchFocusNode,
+            onChanged: (v) {
+              _rows.clear();
+              _onSearchChangedV2(v);
             },
-            child: TextField(
-              focusNode: _searchFocusNode,
-              onChanged: (v) {
-                _cursorRow = 0;
-                _onSearchChangedV2(v);
-              },
-              // Borders and corners come from the app theme, like every other field.
-              decoration: InputDecoration(
-                hintText: l10n.productMgmtSearchHint,
-                prefixIcon: const Icon(Icons.search, size: 20),
-                isDense: true,
-              ),
+            // Borders and corners come from the app theme, like every other field.
+            decoration: InputDecoration(
+              hintText: l10n.productMgmtSearchHint,
+              prefixIcon: const Icon(Icons.search, size: 20),
+              isDense: true,
             ),
           ),
         ),
@@ -2346,17 +2339,15 @@ class _ProductManagementScreenV2State
 
   Widget _tableRowV2(Product p, int index) {
     final serial = _currentPage * _pageSize + index + 1;
-    final cursor = _cursorShown && index == _cursorRow;
     return MouseRegion(
       onEnter: (_) {
-        if (_cursorRow != index) setState(() => _cursorRow = index);
+        if (_rows.selected != null && _rows.selected != index) {
+          _rows.select(index);
+        }
       },
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 9, 4, 9),
         decoration: BoxDecoration(
-          color: cursor
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08)
-              : null,
           border: Border(
             bottom:
                 BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
@@ -2513,8 +2504,10 @@ class _ProductManagementScreenV2State
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: _products.length,
-                      itemBuilder: (context, index) =>
-                          _tableRowV2(_products[index], index),
+                      itemBuilder: (context, index) => KeyboardListRow(
+                          controller: _rows,
+                          index: index,
+                          child: _tableRowV2(_products[index], index)),
                     ),
           _paginationV2(totalPages),
         ],

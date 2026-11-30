@@ -4958,9 +4958,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     if (index < 0 || index >= invoiceItems.length) return;
     setState(() {
       invoiceItems.removeAt(index);
-      _selectedLine = invoiceItems.isEmpty
-          ? null
-          : index.clamp(0, invoiceItems.length - 1);
+      _selectedLine =
+          invoiceItems.isEmpty ? null : index.clamp(0, invoiceItems.length - 1);
     });
   }
 
@@ -4997,8 +4996,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     }
     if (_lockedByCreditNotes) return KeyEventResult.ignored;
     final ch = event.character;
-    if (_showQuantity &&
-        (ch == '+' || key == LogicalKeyboardKey.numpadAdd)) {
+    if (_showQuantity && (ch == '+' || key == LogicalKeyboardKey.numpadAdd)) {
       _setLineQty(sel, invoiceItems[sel].quantity + 1);
       return KeyEventResult.handled;
     }
@@ -5125,6 +5123,15 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           const SingleActivator(LogicalKeyboardKey.keyM, control: true): () {
             if (showingSuccessScreen) return;
             _addAdHocItemDialog();
+          },
+          // Pick the customer (party) from anywhere on the bill.
+          const SingleActivator(LogicalKeyboardKey.f3): () {
+            if (showingSuccessScreen || _lockedByCreditNotes) return;
+            _showCustomerPickerDialogV2();
+          },
+          const SingleActivator(LogicalKeyboardKey.keyC, alt: true): () {
+            if (showingSuccessScreen || _lockedByCreditNotes) return;
+            _showCustomerPickerDialogV2();
           },
           // Drafts can be previewed (number shows DRAFT) but not printed —
           // same rule as the buttons.
@@ -5880,8 +5887,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                           onPressed: _showCustomerPickerDialogV2,
                           icon: const Icon(Icons.person_search_outlined,
                               size: 16),
-                          label: Text(AppLocalizations.of(context)!
-                              .createInvoiceSelectExistingCustomerButton),
+                          label: Text(
+                              '${AppLocalizations.of(context)!.createInvoiceSelectExistingCustomerButton}  (F3)'),
                           style: OutlinedButton.styleFrom(
                             visualDensity: VisualDensity.compact,
                             padding: const EdgeInsets.symmetric(
@@ -6199,6 +6206,21 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   }
 
   void _showCustomerPickerDialogV2() {
+    // Keyboard: type to search, Up/Down move the highlight, Enter picks it,
+    // Esc closes. Same as the product search.
+    var hi = 0;
+    final keys = <int, GlobalKey>{};
+    void reveal(int i) => WidgetsBinding.instance.addPostFrameCallback((_) {
+          final ctx = keys[i]?.currentContext;
+          if (ctx != null) {
+            Scrollable.ensureVisible(ctx,
+                alignmentPolicy:
+                    ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+            Scrollable.ensureVisible(ctx,
+                alignmentPolicy:
+                    ScrollPositionAlignmentPolicy.keepVisibleAtStart);
+          }
+        });
     showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
@@ -6228,18 +6250,44 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  TextField(
-                    controller: customerSearchController,
-                    autofocus: true,
-                    onChanged: (query) {
-                      _filterCustomers(query, onResults: () {
-                        setDialogState(() {});
-                      });
+                  Focus(
+                    onKeyEvent: (node, event) {
+                      if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+                        return KeyEventResult.ignored;
+                      }
+                      final n = filteredCustomers.length;
+                      if (n == 0) return KeyEventResult.ignored;
+                      if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+                        setDialogState(() => hi = (hi + 1).clamp(0, n - 1));
+                        reveal(hi);
+                        return KeyEventResult.handled;
+                      }
+                      if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                        setDialogState(() => hi = (hi - 1).clamp(0, n - 1));
+                        reveal(hi);
+                        return KeyEventResult.handled;
+                      }
+                      return KeyEventResult.ignored;
                     },
-                    decoration: _flatFieldDecorationV2(
-                        AppLocalizations.of(context)!
-                            .createInvoiceSearchCustomerLabel,
-                        prefixIcon: const Icon(Icons.search, size: 18)),
+                    child: TextField(
+                      controller: customerSearchController,
+                      autofocus: true,
+                      onChanged: (query) {
+                        _filterCustomers(query, onResults: () {
+                          setDialogState(() => hi = 0);
+                        });
+                      },
+                      onSubmitted: (_) {
+                        if (filteredCustomers.isEmpty) return;
+                        _selectCustomer(filteredCustomers[
+                            hi.clamp(0, filteredCustomers.length - 1)]);
+                        Navigator.of(dialogContext).pop();
+                      },
+                      decoration: _flatFieldDecorationV2(
+                          AppLocalizations.of(context)!
+                              .createInvoiceSearchCustomerLabel,
+                          prefixIcon: const Icon(Icons.search, size: 18)),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Expanded(
@@ -6260,6 +6308,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                               final isSelected =
                                   selectedCustomer?.id == customer.id;
                               return ListTile(
+                                key: keys.putIfAbsent(index, () => GlobalKey()),
+                                selected: index == hi,
+                                selectedTileColor: Theme.of(context)
+                                    .primaryColor
+                                    .withValues(alpha: 0.08),
                                 leading: CircleAvatar(
                                   backgroundColor:
                                       Theme.of(context).primaryColor,
@@ -6751,17 +6804,27 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   }
 
   Widget _productDropdownListV2() {
-    const itemExtent = 58.0;
+    const itemExtent = 56.0;
+    final scheme = Theme.of(context).colorScheme;
+    final primary = Theme.of(context).primaryColor;
+    // A light panel (thin border, soft shadow), rows highlighted the same way
+    // as every keyboard list: tint + bar on the left.
     return Material(
-      elevation: 6,
-      borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-      color: Theme.of(context).colorScheme.surface,
+      type: MaterialType.transparency,
       child: Container(
-        constraints: const BoxConstraints(maxHeight: 260),
+        constraints: const BoxConstraints(maxHeight: 320),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-          border:
-              Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(AppBorderRadius.medium),
+          border: Border.all(color: scheme.outlineVariant),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         child: filteredProducts.isEmpty
             ? Padding(
@@ -6803,76 +6866,99 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   final hasStorage =
                       storageLocation != null && storageLocation.isNotEmpty;
 
-                  return Material(
-                    type: MaterialType.transparency,
-                    child: ListTile(
-                      dense: true,
-                      selected: isHighlighted,
-                      tileColor: isHighlighted
-                          ? Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: 0.08)
-                          : null,
-                      leading: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ProductThumb(
-                              productId: product.id,
-                              size: 36,
-                              fallback: const SizedBox.shrink(),
-                              trailingGap: 8),
-                          if ((product.quickCode ?? '').isNotEmpty)
-                            QuickCodeBadge(product.quickCode!),
-                        ],
-                      ),
-                      title: Text(
-                        product.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: outOfStock
-                            ? TextStyle(
-                                color: Theme.of(context).colorScheme.error)
+                  final hasThumbOrCode = (product.quickCode ?? '').isNotEmpty;
+                  return InkWell(
+                    onTap: () => _selectProductFromDropdownV2(product),
+                    onHover: (on) {
+                      if (on && _highlightedProductIndexV2 != index) {
+                        setState(() => _highlightedProductIndexV2 = index);
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                      decoration: BoxDecoration(
+                        color: isHighlighted
+                            ? primary.withValues(alpha: 0.08)
                             : null,
-                      ),
-                      // Everything — price, stock, HSN, storage location,
-                      // expiry — on one line. Location and expiry are
-                      // bolded/colored to stand out from the plain price/
-                      // stock/HSN text; an expired date turns red.
-                      subtitle: Text.rich(
-                        TextSpan(
-                          style: TextStyle(fontSize: 11, color: mutedColor),
-                          children: [
-                            TextSpan(
-                                text:
-                                    '$_currencySymbol${AmountFormat.money(product.price)}  ·  Stock: ${product.stock}'
-                                    '${product.hsncode.trim().isEmpty ? '' : '  ·  HSN ${product.hsncode}'}'),
-                            if (hasStorage) ...[
-                              const TextSpan(text: '  ·  '),
-                              TextSpan(
-                                text: '📍 $storageLocation',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: CvSwatch.neutral),
-                              ),
-                            ],
-                            if (expiryDate != null) ...[
-                              const TextSpan(text: '  ·  '),
-                              TextSpan(
-                                text:
-                                    '${isExpired ? 'Expired ' : 'Exp '}${DateFormat(_datePattern).format(expiryDate)}',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: isExpired
-                                      ? CvSwatch.danger
-                                      : CvSwatch.warning,
-                                ),
-                              ),
-                            ],
-                          ],
+                        border: Border(
+                          left: BorderSide(
+                              width: 3,
+                              color:
+                                  isHighlighted ? primary : Colors.transparent),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                      onTap: () => _selectProductFromDropdownV2(product),
+                      child: Row(children: [
+                        ProductThumb(
+                            productId: product.id,
+                            size: 36,
+                            fallback: const SizedBox.shrink(),
+                            trailingGap: 10),
+                        if (hasThumbOrCode) ...[
+                          QuickCodeBadge(product.quickCode!),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                product.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: isHighlighted
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    color: outOfStock
+                                        ? scheme.error
+                                        : scheme.onSurface),
+                              ),
+                              const SizedBox(height: 2),
+                              // Everything — price, stock, HSN, storage location,
+                              // expiry — on one line. Location and expiry are
+                              // bolded/colored to stand out from the plain price/
+                              // stock/HSN text; an expired date turns red.
+                              Text.rich(
+                                TextSpan(
+                                  style: TextStyle(
+                                      fontSize: 11, color: mutedColor),
+                                  children: [
+                                    TextSpan(
+                                        text:
+                                            '$_currencySymbol${AmountFormat.money(product.price)}  ·  Stock: ${product.stock}'
+                                            '${product.hsncode.trim().isEmpty ? '' : '  ·  HSN ${product.hsncode}'}'),
+                                    if (hasStorage) ...[
+                                      const TextSpan(text: '  ·  '),
+                                      TextSpan(
+                                        text: '📍 $storageLocation',
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: CvSwatch.neutral),
+                                      ),
+                                    ],
+                                    if (expiryDate != null) ...[
+                                      const TextSpan(text: '  ·  '),
+                                      TextSpan(
+                                        text:
+                                            '${isExpired ? 'Expired ' : 'Exp '}${DateFormat(_datePattern).format(expiryDate)}',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: isExpired
+                                              ? CvSwatch.danger
+                                              : CvSwatch.warning,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ]),
                     ),
                   );
                 },
@@ -8419,7 +8505,6 @@ class _UnitPickerState extends State<_UnitPicker> {
   }
 }
 
-
 /// Quantity of a bill line, changed in place: - and + buttons, or type in the
 /// box (Up/Down step it, Enter or Tab keeps it, Esc puts back the old value).
 class _QuickQtyField extends StatefulWidget {
@@ -8570,7 +8655,8 @@ class _QuickQtyFieldState extends State<_QuickQtyField> {
               ],
               decoration: const InputDecoration(
                 isDense: true,
-                contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                contentPadding:
+                    EdgeInsets.symmetric(horizontal: 4, vertical: 6),
               ),
               onSubmitted: (_) {
                 _commit();
@@ -8584,8 +8670,7 @@ class _QuickQtyFieldState extends State<_QuickQtyField> {
           Padding(
             padding: const EdgeInsets.only(left: 4),
             child: Text(widget.unit,
-                style:
-                    TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
           ),
       ],
     );

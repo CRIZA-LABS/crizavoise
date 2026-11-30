@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:crizavoise/screens/create_invoice_screen_v2.dart';
 import 'package:crizavoise/widgets/keyboard_nav.dart';
 import 'package:crizavoise/database/database_helper.dart';
 import 'package:crizavoise/l10n/app_localizations.dart';
@@ -208,6 +209,21 @@ void main() {
         await tester.pump(const Duration(minutes: 1)); // let request time-outs run out
       }, skip: !_enabled, variant: _windows);
     }
+
+    // New Invoice with the product search list open (typed "a").
+    testWidgets('new_invoice_search · $m', (tester) async {
+      await _pumpApp(tester, Scaffold(body: CreateInvoiceScreenV2(user: admin)), mode);
+      await tester.tap(find.ancestor(of: find.byIcon(Icons.search), matching: find.byType(TextField)).first);
+      await tester.pump();
+      await tester.enterText(find.ancestor(of: find.byIcon(Icons.search), matching: find.byType(TextField)).first, 'a');
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump();
+      }
+      await _shot(tester, 'new_invoice_search_$m');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(minutes: 1));
+    }, skip: !_enabled, variant: _windows);
 
     testWidgets('all screens · $m', (tester) async {
       await _pumpApp(tester, DashboardScreen(admin), mode);

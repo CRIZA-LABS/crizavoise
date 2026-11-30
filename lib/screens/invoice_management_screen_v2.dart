@@ -12,6 +12,7 @@ import 'package:crizavoise/services/whatsapp_share_service.dart';
 import 'package:crizavoise/services/pdf/pdf_service.dart';
 import 'package:crizavoise/database/invoice_number_service.dart';
 import 'package:crizavoise/widgets/invoice_number_dialogs.dart';
+import 'package:crizavoise/widgets/keyboard_list.dart';
 import 'package:crizavoise/models/customer.dart';
 import 'package:crizavoise/models/invoice.dart';
 import 'package:crizavoise/models/invoice_list_filter.dart';
@@ -112,6 +113,7 @@ class _InvoiceManagementScreenV2State
   final Set<String> _selectedIds = {};
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
+  final _rows = KeyboardListController();
   final ScrollController _statsBarScrollController = ScrollController();
   Timer? _searchDebounce;
 
@@ -207,6 +209,7 @@ class _InvoiceManagementScreenV2State
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _rows.dispose();
     _statsBarScrollController.dispose();
     _searchDebounce?.cancel();
     super.dispose();
@@ -215,6 +218,7 @@ class _InvoiceManagementScreenV2State
   // ─── Data loading ──────────────────────────────────────────────────────────
 
   Future<void> _loadPage() async {
+    _rows.clear();
     setState(() {
       _isLoadingPage = true;
       _selectedIds.clear(); // selection reset on every page/search change
@@ -1351,7 +1355,23 @@ class _InvoiceManagementScreenV2State
   // ─── Build ─────────────────────────────────────────────────────────────────
 
   @override
-  Widget build(BuildContext context) => _buildV2(context);
+  Widget build(BuildContext context) => KeyboardList(
+        controller: _rows,
+        itemCount: _pageInvoices.length,
+        searchFocus: _searchFocusNode,
+        onOpen: (i) => _viewInvoice(_pageInvoices[i]),
+        onPrevPage: () {
+          if (_currentPage == 0) return;
+          setState(() => _currentPage--);
+          _loadPage();
+        },
+        onNextPage: () {
+          if (_currentPage + 1 >= _totalPages) return;
+          setState(() => _currentPage++);
+          _loadPage();
+        },
+        child: _buildV2(context),
+      );
 
   // ============================================================
   // V2 — flat / responsive layout. Reuses all v1 state, controllers,
@@ -2959,8 +2979,12 @@ class _InvoiceManagementScreenV2State
                                             (_currentPage * _pageSize) +
                                                 index +
                                                 1;
-                                        return _invoiceRowV2(invoice,
-                                            globalIndex, index.isEven, isWide);
+                                        return KeyboardListRow(
+                                          controller: _rows,
+                                          index: index,
+                                          child: _invoiceRowV2(invoice,
+                                              globalIndex, index.isEven, isWide),
+                                        );
                                       }),
                                     ],
                                   ),

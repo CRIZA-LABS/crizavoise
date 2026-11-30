@@ -1894,5 +1894,6 @@
   "shortcutBillLines": "नया बिल: लाइन चुनें",
   "shortcutLineQty": "नया बिल: चुनी लाइन की मात्रा",
   "shortcutLineQtyEdit": "नया बिल: मात्रा लिखें",
-  "shortcutLineRemove": "नया बिल: चुनी लाइन हटाएँ"
+  "shortcutLineRemove": "नया बिल: चुनी लाइन हटाएँ",
+  "shortcutPickCustomer": "नया बिल: ग्राहक चुनें"
 }
