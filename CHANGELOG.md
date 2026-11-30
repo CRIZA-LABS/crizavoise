@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 — 2026-11-30
+
+### Changed
+- **New licence: GNU AGPL-3.0.** CrizaVoise stays free to download and use in any business, and its code stays open. Anyone who shares a changed version, or runs it as an online service for others, must publish its source under the same licence and keep the credit. Companies that want to build a closed product or service on it can buy a commercial licence from Criza Labs (connect@criza.dev). Versions up to 1.2.6 keep the Apache License 2.0.
+- The Terms of Use name the new licence; the app asks you to accept them once.
+
 ## 1.2.6 — 2026-11-30
 
 ### New

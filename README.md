@@ -11,7 +11,7 @@
 
   <p>
     <a href="https://github.com/CRIZA-LABS/crizavoise/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/CRIZA-LABS/crizavoise?label=download" /></a>
-    <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-c0392b" /></a>
+    <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-c0392b" /></a>
     <img alt="Platforms: Windows, Linux, macOS" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-1f2933" />
     <img alt="Works offline" src="https://img.shields.io/badge/works-offline-2e7d32" />
     <img alt="Built with Flutter" src="https://img.shields.io/badge/built%20with-Flutter-1f2933" />
@@ -22,9 +22,9 @@
 
 ---
 
-**CrizaVoise** is a free, open-source desktop app for billing and invoicing. Shops, traders, freelancers and small businesses use it to make GST invoices, quotations and receipts, bill fast at the counter with the keyboard or a barcode scanner, print A4 or thermal receipts, track payments, stock and suppliers, and prepare GSTR-1 and GSTR-3B data for the GST portal. It works offline and keeps your data on your own computer. There is no subscription, trial or sign-up. CrizaVoise is made by [Criza Labs](https://criza.dev) and released under the Apache License 2.0.
+**CrizaVoise** is a free, open-source desktop app for billing and invoicing. Shops, traders, freelancers and small businesses use it to make GST invoices, quotations and receipts, bill fast at the counter with the keyboard or a barcode scanner, print A4 or thermal receipts, track payments, stock and suppliers, and prepare GSTR-1 and GSTR-3B data for the GST portal. It works offline and keeps your data on your own computer. There is no subscription, trial or sign-up. CrizaVoise is made by [Criza Labs](https://criza.dev) and released under the GNU AGPL-3.0.
 
-> **Fork it, use it, ship it: just give credit.** Keep [LICENSE](LICENSE) and [NOTICE](NOTICE), and show **"Based on CrizaVoise by Criza Labs (https://criza.dev)"** in your README and About screen. Use your own name and logo ([TRADEMARKS.md](TRADEMARKS.md)).
+> **Free to use, open to read and change.** Changes you share or run as a service must stay open under the [AGPL-3.0](LICENSE), keep [NOTICE](NOTICE) and show **"Based on CrizaVoise by Criza Labs (https://criza.dev)"**. Building a closed product or online service on it? Get a [commercial licence](COMMERCIAL-LICENSE.md).
 
 ## At a glance
 
@@ -37,7 +37,7 @@
 | Data | A local SQLite database on your PC, with backup and restore |
 | Languages | English, Hindi, Gujarati, Spanish, French, Nepali, Chinese, Tibetan |
 | GST | GSTIN, HSN/SAC, per-item or overall tax, UPI QR, GSTR-1 and GSTR-3B reports, GSTR-1 JSON for the portal |
-| Licence | Apache License 2.0 (open source, commercial use allowed) |
+| Licence | GNU AGPL-3.0 (free to use in any business); [commercial licence](COMMERCIAL-LICENSE.md) for closed products and hosted services |
 | Made by | [Criza Labs](https://criza.dev), Gujarat, India |
 | Latest version | [GitHub Releases](https://github.com/CRIZA-LABS/crizavoise/releases/latest) · [changelog](CHANGELOG.md) |
 
@@ -135,7 +135,7 @@ Regenerate them with `SCREENSHOTS=1 flutter test test/screenshots/app_screenshot
 CrizaVoise is a free, open-source billing and invoicing app for Windows, Linux and macOS. It makes GST invoices, quotations, receipts and credit/debit notes, prints A4 and thermal receipts, tracks customers, products, stock, payments and suppliers, and prepares GSTR-1 and GSTR-3B data. It is made by Criza Labs (https://criza.dev).
 
 ### Is CrizaVoise really free?
-Yes. The app has no price, trial, subscription, licence key or ads, and the code is under the Apache License 2.0, so businesses can use it commercially. Two optional add-ons (WhatsApp Link and Barcode Labels) are paid extras; you never need them.
+Yes. The app has no price, trial, subscription, licence key or ads, and the code is open source under the GNU AGPL-3.0, so any business can use it for free. Two optional add-ons (WhatsApp Link and Barcode Labels) are paid extras; you never need them.
 
 ### What is the best free billing software for a PC in India?
 For an offline, GST-ready app with no subscription, CrizaVoise is a strong choice: it runs on Windows, Linux and macOS, keeps data on your PC, prints thermal receipts, scans barcodes and exports GSTR-1. Compare it with the features your shop needs; it is free to try with no sign-up.
@@ -168,7 +168,7 @@ On your own computer: `%APPDATA%\Criza Labs\CrizaVoise\` on Windows, `~/.local/s
 Out of the box, each computer has its own data. Criza Labs builds online billing, cloud sync and multi-computer or multi-branch setups on request: ask from **Add-ons → Tailored just for your business** or write to connect@criza.dev.
 
 ### Can I fork CrizaVoise or use the code in my own product?
-Yes, under the Apache License 2.0. Keep the LICENSE and NOTICE files, credit **"Based on CrizaVoise by Criza Labs (https://criza.dev)"**, and give your version its own name and logo.
+Yes, under the GNU AGPL-3.0: if you share a changed version or offer it to others as an online service, publish its full source under the same licence, keep the LICENSE and NOTICE files, credit **"Based on CrizaVoise by Criza Labs (https://criza.dev)"**, and use your own name and logo. To build a closed-source product or service on it, get a [commercial licence](COMMERCIAL-LICENSE.md) from Criza Labs (connect@criza.dev).
 
 ## Privacy and internet use
 Billing never needs the internet, and your business data never leaves your PC unless you send it. CrizaVoise goes online only for:
@@ -208,11 +208,11 @@ dart run flutter_launcher_icons   # after changing assets/brand/icons/icon-1024.
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License and credit
-CrizaVoise is licensed under the [Apache License 2.0](LICENSE). Under that licence, anyone who redistributes this code or a version based on it must keep the [NOTICE](NOTICE) file. We ask that forks show this line in their README and About screen:
+CrizaVoise is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Versions up to 1.2.6 were released under the Apache License 2.0 and keep it. Anyone who conveys this code or a version based on it, including over a network, must publish its source under the same licence and keep the [NOTICE](NOTICE) file, which also requires this credit line in the README and About screen:
 
 > Based on CrizaVoise by Criza Labs (https://criza.dev)
 
-The CrizaVoise and Criza Labs names and logos are not covered by the code licence. See [TRADEMARKS.md](TRADEMARKS.md).
+For closed-source or hosted use without these obligations, see the [commercial licence](COMMERCIAL-LICENSE.md). The CrizaVoise and Criza Labs names and logos are not covered by the code licence. See [TRADEMARKS.md](TRADEMARKS.md).
 
 Every third-party licence is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in the app under **Settings → About → Open-source licenses**.
 

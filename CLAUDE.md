@@ -30,15 +30,17 @@ dart run flutter_launcher_icons        # regenerate icons from assets/brand/icon
 - Contrast is enforced by `test/theme_contrast_test.dart` (WCAG AA, both themes).
 
 ## Decisions (don't revisit without asking the owner)
-- Version **1.2.6** (bump `pubspec.yaml`, `AppConfig.version`, `installer.iss` and CHANGELOG together; CI takes the tag). App ID **`dev.criza.crizavoise`**. Binary **`crizavoise.exe`**. Windows data dir **`%APPDATA%\Criza Labs\CrizaVoise\`** (it comes from `windows/runner/Runner.rc` CompanyName/ProductName; changing those moves user data).
+- Version **1.3.0** (bump `pubspec.yaml`, `AppConfig.version`, `installer.iss` and CHANGELOG together; CI takes the tag). App ID **`dev.criza.crizavoise`**. Binary **`crizavoise.exe`**. Windows data dir **`%APPDATA%\Criza Labs\CrizaVoise\`** (it comes from `windows/runner/Runner.rc` CompanyName/ProductName; changing those moves user data).
 - **Legacy data migration:** `lib/migration/legacy_data_migration.dart`.
   - `main()` runs `runCopyPhase()` before any DB or SharedPreferences access. It zips the old dir into `backups/` and then COPIES it.
   - `SplashScreen` calls `finalizeAfterSuccessfulOpen()` after the DB opens, which deletes the old dir.
   - The log is `migration.log` and the marker is `.cv_migration.json`, both in the data dir.
   - `LegacyAppPaths` (with its test) is the **only** place old-product names may appear in code.
-- **License: open source, Apache-2.0** (since 2026-11-10; was proprietary). Copyright Criza Labs + AbrarAli S.
-  - `NOTICE` carries the required credit ("Based on CrizaVoise by Criza Labs (https://criza.dev)"), which forks must keep (Apache §4(d)).
-  - `TRADEMARKS.md`: the names and logos are not licensed for forks (Apache §6). `CONTRIBUTING.md` holds the contribution rules.
+- **License: GNU AGPL-3.0-only from 1.3.0** (owner, 2026-11-30; versions up to 1.2.6 stay Apache-2.0). Copyright Criza Labs + AbrarAli S. Dual licensing: a paid commercial licence for closed products and hosted services (`COMMERCIAL-LICENSE.md`, connect@criza.dev).
+  - `NOTICE` carries the licence history and AGPL section 7 additional terms: (b) the credit line "Based on CrizaVoise by Criza Labs (https://criza.dev)" in README and About; (e) no trademark rights.
+  - `CONTRIBUTING.md`: contributions are AGPL **and** grant Criza Labs the right to relicense (needed for the commercial licence). Upstream Invoiso (MIT) and its pre-fork contributors allow this.
+  - `TRADEMARKS.md`: the names and logos are not licensed for forks. `CONTRIBUTING.md` holds the contribution rules.
+  - Dependencies must stay AGPL-compatible: MIT/BSD/Apache-2.0/OFL are fine (the no-GPL-libraries rule is unchanged).
   - The upstream MIT notice is kept word for word in `THIRD_PARTY_NOTICES.md`.
   - LICENSE, NOTICE, TRADEMARKS.md and THIRD_PARTY_NOTICES.md are bundled as Flutter assets and installed next to the exe via CMake.
   - In the app: Settings → About → Open-source licenses (`lib/screens/settings/licenses_screen.dart`).

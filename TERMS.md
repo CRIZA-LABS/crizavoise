@@ -5,14 +5,14 @@ Version 2026-11-29.2 · Effective 29 November 2026
 These Terms are an agreement between **you** (the person or business using CrizaVoise) and **Criza Labs**, the business operated by AbrarAli S. and AkbarAli N. (India) at https://criza.dev ("**Criza Labs**", "**we**", "**us**"), the makers of **CrizaVoise by Criza Labs** (the "**Software**"). By installing, opening or using the Software, you agree to these Terms and to our Privacy Policy. If you use the Software for a business, you confirm you are allowed to accept these Terms for that business. **If you do not agree, do not install or use the Software.**
 
 ## 1. Licence
-1.1 The Software is open source under the **Apache License, Version 2.0** (the LICENSE file that comes with it). Your rights to use, copy, modify and share the code come from that licence, and nothing in these Terms takes them away.
+1.1 The Software is open source under the **GNU Affero General Public License, version 3** (AGPL-3.0, the LICENSE file that comes with it; versions up to 1.2.6 were released under the Apache License 2.0). Your rights to use, copy, modify and share the code come from that licence, and nothing in these Terms takes them away. A separate commercial licence is available from us for closed-source or hosted use (COMMERCIAL-LICENSE.md).
 1.2 If you redistribute the Software or a version based on it, you must keep the LICENSE and NOTICE files and the credit they ask for: **"Based on CrizaVoise by Criza Labs (https://criza.dev)"**. The names CrizaVoise and Criza Labs and their logos are not licensed for use on modified versions (see TRADEMARKS.md).
 1.3 Parts of the Software are other open-source components. They are listed in THIRD_PARTY_NOTICES.md and stay under their own licences.
 1.4 These Terms cover your use of official builds from Criza Labs. Sections 3 to 7 apply to anyone who uses the Software.
 
 ## 2. Price
 2.1 **The Software is free.** There is no trial or subscription, and it needs no licence key.
-2.2 **Optional paid add-ons.** We sell add-ons, for example **WhatsApp Link**. They are separate programs, not part of the open-source Software and not covered by its Apache licence. Each needs a licence key bought from us, for one business, and is used under the price, period and refund terms we give you when you buy it, together with these Terms. The Software works fully without any add-on.
+2.2 **Optional paid add-ons.** We sell add-ons, for example **WhatsApp Link**. They are separate programs, not part of the open-source Software and not covered by its open-source licence. Each needs a licence key bought from us, for one business, and is used under the price, period and refund terms we give you when you buy it, together with these Terms. The Software works fully without any add-on.
 2.3 We may offer other paid services, for example support, custom builds or online backup. They will be optional, and we will tell you the price before you pay. The open-source licence of a version you already have is not withdrawn.
 
 ## 3. Your responsibilities

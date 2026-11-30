@@ -1,6 +1,6 @@
 # Trademarks and brand use
 
-The code of CrizaVoise is open source under the [Apache License 2.0](LICENSE). The **names "CrizaVoise" and "Criza Labs", and their logos and brand artwork** (everything under `assets/brand/` and `brand-kit/`) are trademarks of Criza Labs. They are **not** covered by the code license (Apache 2.0, section 6).
+The code of CrizaVoise is open source under the [GNU AGPL-3.0](LICENSE) (versions up to 1.2.6: Apache License 2.0). The **names "CrizaVoise" and "Criza Labs", and their logos and brand artwork** (everything under `assets/brand/` and `brand-kit/`) are trademarks of Criza Labs. They are **not** covered by the code licence (AGPL-3.0 section 7(e); Apache 2.0 section 6).
 
 ## You may
 - Say that your project is **"based on CrizaVoise by Criza Labs"** and link to https://criza.dev. We ask you to do this (see [NOTICE](NOTICE)).

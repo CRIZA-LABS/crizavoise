@@ -16,7 +16,7 @@ Thanks for helping! CrizaVoise is free, open-source invoicing by [Criza Labs](ht
 - No new network calls, analytics or tracking. The app is offline by design.
 
 ## Licence of contributions
-By sending a contribution, you agree it is licensed under the [Apache License 2.0](LICENSE), like the rest of the project (section 5 of the licence).
+By sending a contribution, you agree that it is licensed under the [GNU AGPL-3.0](LICENSE) like the rest of the project, **and** you grant Criza Labs a perpetual, worldwide, royalty-free licence to use, change and relicense your contribution, including under the [commercial licence](COMMERCIAL-LICENSE.md). You keep the copyright in your work. If you cannot agree to this, please open an issue instead of a pull request.
 
 ## Reporting bugs
 Open a GitHub issue with steps to reproduce, your OS and the app version (Settings → About). Report security problems privately to contact@criza.dev, not in a public issue.
