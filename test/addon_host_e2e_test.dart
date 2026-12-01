@@ -1,6 +1,6 @@
 // Runs the app's add-on host against a real add-on folder (private repo CRIZA-LABS/crizavoise-addons, built with
 // `node tools/package.mjs whatsapp-link`). Skipped unless ADDON_DIR points at it:
-//   ADDON_DIR=E:/CrizaLabs/crizavoise-addons/dist/whatsapp-link flutter test test/addon_host_e2e_test.dart
+//   ADDON_DIR=E:/CrizaLabs/criza-workspace/CrizaVoise/crizavoise-addons/dist/whatsapp-link flutter test test/addon_host_e2e_test.dart
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
