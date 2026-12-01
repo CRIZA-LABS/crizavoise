@@ -81,6 +81,11 @@ class AddonHost {
 
   final _running = <String, _Running>{};
 
+  /// When each add-on last crashed and was started again, to stop a restart loop (owner, 2026-12-01).
+  final _restarts = <String, List<DateTime>>{};
+  static const _maxRestarts = 3;
+  static const _restartWindow = Duration(minutes: 10);
+
   static Future<Directory> addonsFolder() async {
     final dir = Directory(p.join((await getApplicationSupportDirectory()).path, 'addons'));
     await dir.create(recursive: true);
@@ -241,15 +246,36 @@ class AddonHost {
       }
     });
     process.stderr.drain<void>();
-    unawaited(process.exitCode.then((_) {
-      _running.remove(m.id);
+    unawaited(process.exitCode.then((code) {
+      // stop() takes the add-on out of _running before it ends the process, so finding this very process still
+      // there means it ended on its own: a crash, a kill or a power-saving hiccup.
+      final crashed = identical(_running[m.id]?.process, process);
+      if (crashed) _running.remove(m.id);
       if (!ready.isCompleted) ready.completeError(StateError('add-on exited'));
+      if (crashed && licenseKeyOverride == null) unawaited(_restartAfterCrash(m, code));
     }));
     final port = await ready.future.timeout(const Duration(seconds: 20), onTimeout: () {
       process.kill();
       throw TimeoutException('add-on did not start');
     });
     _running[m.id] = _Running(process, port, token);
+  }
+
+  /// Starts an add-on again after it ended by itself, if the person has it switched on. At most three times in ten
+  /// minutes, each after a longer pause, so a broken add-on does not loop.
+  Future<void> _restartAfterCrash(AddonManifest m, int exitCode) async {
+    if (!await autoStart(m.id)) return;
+    final now = DateTime.now();
+    final recent = (_restarts[m.id] ?? []).where((t) => now.difference(t) < _restartWindow).toList();
+    if (recent.length >= _maxRestarts) return;
+    recent.add(now);
+    _restarts[m.id] = recent;
+    await Future<void>.delayed(Duration(seconds: 3 * recent.length));
+    if (_running.containsKey(m.id) || !await autoStart(m.id)) return;
+    try {
+      await start(m);
+      if (m.id == whatsAppLink) _watchWhatsApp();
+    } catch (_) {}
   }
 
   Future<void> stop(String id) async {

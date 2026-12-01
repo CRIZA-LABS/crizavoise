@@ -2,7 +2,7 @@
 ;   flutter build windows --release
 ;   ISCC.exe installer.iss   (winget install JRSoftware.InnoSetup;
 ;   per-user installs put it in %LOCALAPPDATA%\Programs\Inno Setup 6)
-; Output: dist\CrizaVoise-Setup-1.3.1.exe
+; Output: dist\CrizaVoise-Setup-1.3.2.exe
 ;
 ; Installs per user (no admin rights needed) unless the person chooses
 ; "all users". Uninstalling never touches business data, which lives in
@@ -11,7 +11,7 @@
 #define AppName "CrizaVoise"
 ; CI passes the tag's version: ISCC /DAppVersion=1.2.3 installer.iss
 #ifndef AppVersion
-  #define AppVersion "1.3.1"
+  #define AppVersion "1.3.2"
 #endif
 #define AppExe "crizavoise.exe"
 #define BuildDir "build\windows\x64\runner\Release"

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 — 2026-12-01
+
+### Fixed
+- **Add-ons come back by themselves.** If an add-on that is switched on stops unexpectedly (for example WhatsApp Link after a browser problem), CrizaVoise starts it again after a few seconds, up to three times in ten minutes. You no longer need to switch it off and on.
+- WhatsApp Link 1.2.1 (from the add-on store) fixes "start failed" on computers where Edge hands its window to a new process.
+
 ## 1.3.1 — 2026-11-30
 
 ### Changed
