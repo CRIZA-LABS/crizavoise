@@ -4090,5 +4090,6 @@
   "customWorkMultiPcTitle": "Multiple computers and branches",
   "customWorkMultiPcDescription": "Several counters or shops billing into one shared set of products, stock and customers.",
   "customWorkMigrationTitle": "Move your data in",
-  "customWorkMigrationDescription": "We bring your products, customers and opening balances over from Excel, Tally, Vyapar or another app."
+  "customWorkMigrationDescription": "We bring your products, customers and opening balances over from Excel, Tally, Vyapar or another app.",
+  "createInvoiceSavePaidButton": "Save as Paid"
 }

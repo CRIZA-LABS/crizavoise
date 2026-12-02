@@ -12666,6 +12666,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We bring your products, customers and opening balances over from Excel, Tally, Vyapar or another app.'**
   String get customWorkMigrationDescription;
+
+  /// No description provided for @createInvoiceSavePaidButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Paid'**
+  String get createInvoiceSavePaidButton;
 }
 
 class _AppLocalizationsDelegate

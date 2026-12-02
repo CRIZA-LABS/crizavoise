@@ -1940,6 +1940,18 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   /// restock), invoices through _updateInvoice. One run at a time (a
   /// double-click would start two), and a back-dated draft first asks
   /// whether to take today's date.
+  /// One tap for a bill paid in full: sets the Payment section to Paid and
+  /// saves (a new invoice is created, a draft is finalized).
+  Future<void> _savePaid() async {
+    if (invoiceItems.isEmpty || isLoading) return;
+    setState(() => _payStatus = PaymentStatus.paid);
+    if (_invoice == null) {
+      await _createInvoice();
+    } else if (_invoice!.isDraft) {
+      await _finalizeDraft();
+    }
+  }
+
   Future<void> _finalizeDraft() async {
     if (_finalizing) return;
     _finalizing = true;
@@ -5161,6 +5173,14 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             if (showingSuccessScreen) return;
             _addAdHocItemDialog();
           },
+          // Save as Paid: the bill is paid in full and saved in one step.
+          const SingleActivator(LogicalKeyboardKey.keyS,
+              control: true, shift: true): () {
+            if (showingSuccessScreen || invoiceType != 'Invoice') return;
+            if (_invoice != null && !_invoice!.isDraft) return;
+            if (widget.convertFromQuotationId != null) return;
+            _savePaid();
+          },
           const SingleActivator(LogicalKeyboardKey.keyD, control: true): () {
             if (showingSuccessScreen || isLoading) return;
             if (_invoice != null && !_invoice!.isDraft) return;
@@ -8312,6 +8332,40 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         label: Text(
                           AppLocalizations.of(context)!
                               .createInvoiceSaveDraftButton,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.bold),
+                        ),
+                      )),
+                ),
+              ],
+              // Paid in full: one tap sets Payment to Paid and saves.
+              if ((!hasSavedRow || isDraftRow) &&
+                  invoiceType == 'Invoice' &&
+                  widget.convertFromQuotationId == null) ...[
+                const SizedBox(width: 12),
+                Flexible(
+                  child: KeyHint(
+                      keyLabel: 'Ctrl Shift S',
+                      child: OutlinedButton.icon(
+                        onPressed: invoiceItems.isNotEmpty && !isLoading
+                            ? _savePaid
+                            : null,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: CvSwatch.success,
+                          side: BorderSide(
+                              color: CvSwatch.success.withValues(alpha: 0.6)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 18, vertical: 16),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                  AppBorderRadius.xsmall)),
+                        ),
+                        icon: const Icon(Icons.price_check_rounded),
+                        label: Text(
+                          AppLocalizations.of(context)!
+                              .createInvoiceSavePaidButton,
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
                           style: const TextStyle(

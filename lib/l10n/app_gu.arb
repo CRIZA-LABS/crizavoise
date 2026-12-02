@@ -472,5 +472,6 @@
   "customWorkMultiPcTitle": "ઘણા કમ્પ્યુટર અને બ્રાન્ચ",
   "customWorkMultiPcDescription": "ઘણા કાઉન્ટર કે દુકાનો એક જ પ્રોડક્ટ, સ્ટોક અને ગ્રાહકો પર બિલ બનાવે.",
   "customWorkMigrationTitle": "તમારો ડેટા લાવો",
-  "customWorkMigrationDescription": "અમે Excel, Tally, Vyapar કે બીજી એપમાંથી તમારા પ્રોડક્ટ, ગ્રાહકો અને શરૂઆતની બાકી રકમ લાવીએ છીએ."
+  "customWorkMigrationDescription": "અમે Excel, Tally, Vyapar કે બીજી એપમાંથી તમારા પ્રોડક્ટ, ગ્રાહકો અને શરૂઆતની બાકી રકમ લાવીએ છીએ.",
+  "createInvoiceSavePaidButton": "ચૂકવેલ તરીકે સેવ કરો"
 }

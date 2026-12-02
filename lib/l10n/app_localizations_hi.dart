@@ -7445,4 +7445,7 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get customWorkMigrationDescription =>
       'हम Excel, Tally, Vyapar या दूसरे ऐप से आपके प्रोडक्ट, ग्राहक और शुरुआती बैलेंस लाते हैं।';
+
+  @override
+  String get createInvoiceSavePaidButton => 'भुगतान हुआ, सेव करें';
 }

@@ -7415,4 +7415,7 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get customWorkMigrationDescription =>
       'અમે Excel, Tally, Vyapar કે બીજી એપમાંથી તમારા પ્રોડક્ટ, ગ્રાહકો અને શરૂઆતની બાકી રકમ લાવીએ છીએ.';
+
+  @override
+  String get createInvoiceSavePaidButton => 'ચૂકવેલ તરીકે સેવ કરો';
 }

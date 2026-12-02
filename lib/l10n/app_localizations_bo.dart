@@ -7426,4 +7426,7 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get customWorkMigrationDescription =>
       'We bring your products, customers and opening balances over from Excel, Tally, Vyapar or another app.';
+
+  @override
+  String get createInvoiceSavePaidButton => 'Save as Paid';
 }
