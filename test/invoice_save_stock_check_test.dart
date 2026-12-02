@@ -234,4 +234,54 @@ void main() {
     expect(DateTime(saved.date.year, saved.date.month, saved.date.day),
         DateTime(now.year, now.month, now.day));
   });
+
+  testWidgets('Save as Paid finalizes a draft fully paid in one tap',
+      (tester) async {
+    final service = Product(
+      id: 'pC',
+      name: 'Product C',
+      description: '',
+      price: 250,
+      stock: 0,
+      hsncode: '',
+      tax_rate: 0,
+      unlimitedStock: true,
+    );
+    final today = DateTime.now();
+    final draft = (await tester.runAsync(() async {
+      await ProductService.insertProduct(service);
+      await InvoiceService.insertInvoice(Invoice(
+        id: '00000004',
+        customer: customer,
+        items: [InvoiceItem(product: service, quantity: 2)],
+        date: DateTime(today.year, today.month, today.day),
+        type: 'Invoice',
+        isDraft: true,
+      ));
+      return InvoiceService.getInvoiceById('00000004');
+    }))!;
+
+    tester.view.physicalSize = const Size(1800, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sqliteRepositoryOverrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: CreateInvoiceScreenV2(invoiceToEdit: draft)),
+      ),
+    ));
+    await settle(tester);
+
+    // Payment is left at Unpaid; the button alone marks it paid and saves.
+    await tester.tap(find.text('Save as Paid'));
+    await tester.pump();
+    await waitUntil(tester, () async =>
+        !(await InvoiceService.getInvoiceById('00000004'))!.isDraft);
+    final saved = (await tester.runAsync(
+        () => InvoiceService.getInvoiceById('00000004')))!;
+    expect(saved.isDraft, isFalse);
+    expect(saved.outstandingBalance, 0);
+  });
 }
