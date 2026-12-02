@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3 — 2026-12-02
+
+### Added
+- **Save as Paid.** A new green button next to Create Invoice (Ctrl+Shift+S) marks a new bill as paid in full and saves it in one step. It also finalizes a draft as paid. To record a part payment, use the Payment section on the right as before; Save Draft (Ctrl+D) still keeps a bill for later.
+
 ## 1.3.2 — 2026-12-01
 
 ### Fixed
